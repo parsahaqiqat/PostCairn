@@ -171,6 +171,11 @@ services:
       - ./infra/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
     depends_on:
       stalwart: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -w 2 127.0.0.1 2525 </dev/null | grep -qm 1 '^220[ -]'"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
     networks: [edge, mail]
     restart: unless-stopped
     read_only: true

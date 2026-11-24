@@ -20,7 +20,7 @@ const readLocalSecret = (file) => {
   return secret;
 };
 
-async function verifyRelayDenied() {
+async function checkSmtp(subject, body) {
   const connection = createConnection({ host: '127.0.0.1', port: smtpPort });
   connection.setEncoding('utf8');
   connection.setTimeout(20000, () => connection.destroy(new Error('SMTP timeout')));
@@ -47,7 +47,17 @@ async function verifyRelayDenied() {
     assert.equal(await reply('MAIL FROM:<>'), 250);
     const status = await reply('RCPT TO:<unrouted@example.net>');
     assert.ok(status >= 500 && status < 600, 'Anonymous SMTP accepted an off-server recipient.');
-    await reply('QUIT');
+    assert.equal(await reply('RSET'), 250);
+    assert.equal(await reply(`MAIL FROM:<notifications@${primary}>`), 250);
+    assert.equal(await reply(`RCPT TO:<${owner}>`), 250);
+    assert.equal(await reply('DATA'), 354);
+    const message = [
+      `From: Mail check <notifications@${primary}>`, `To: ${owner}`, `Subject: ${subject}`,
+      `Date: ${new Date().toUTCString()}`, `Message-ID: <${randomUUID()}@${primary}>`,
+      'Content-Type: text/plain; charset=utf-8', '', body, '.',
+    ].join('\r\n');
+    assert.equal(await reply(message), 250);
+    assert.equal(await reply('QUIT'), 221);
   } finally {
     connection.destroy();
   }
@@ -104,6 +114,22 @@ try {
   assert.ok((await api('/session')).roles.some(({ role }) => role === 'owner'));
   await api('/mail/folders', 'POST', { name: 'Failed CSRF test' }, { 'x-postcairn-csrf': 'incorrect' }, 403);
   console.log('OAuth, PKCE, authenticated session and owner enrollment verified');
+
+  const inboundSubject = `Incoming SMTP ${randomUUID()}`;
+  const inboundBody = 'This message arrived through the published SMTP listener.';
+  await checkSmtp(inboundSubject, inboundBody);
+  const inboundFolder = (await api('/mail/folders')).find(({ role }) => role === 'inbox');
+  let inbound;
+  for (let attempt = 0; attempt < 20 && !inbound; attempt++) {
+    const { messages } = await api('/mail/messages?folder=' + encodeURIComponent(inboundFolder.id));
+    inbound = messages.find(({ subject }) => subject === inboundSubject);
+    if (!inbound) await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  assert.ok(inbound, 'The published SMTP listener accepted mail that did not reach the inbox');
+  await page.reload();
+  await page.getByRole('button', { name: new RegExp(inboundSubject) }).click();
+  await page.getByRole('region', { name: 'Reading pane' }).getByText(inboundBody, { exact: true }).waitFor();
+  console.log('Published SMTP delivered mail to webmail and rejected anonymous relaying');
 
   const label = 'پیگیری جلسه ' + randomUUID().slice(0, 8);
   await page.getByRole('button', { name: 'Compose', exact: true }).click();
@@ -474,6 +500,3 @@ try {
 } finally {
   await browser.close();
 }
-
-await verifyRelayDenied();
-console.log('Loopback SMTP rejected an anonymous relay recipient');

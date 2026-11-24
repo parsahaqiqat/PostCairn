@@ -31,7 +31,7 @@ Install Docker with the Compose plugin and start the Docker engine. Run this fro
 ./postcairn up
 ```
 
-Open [PostCairn](http://127.0.0.1:8088/). The default installation uses the `example.test` domain, loopback port bindings and delivery to configured local domains. Docker builds the app, provisions secrets, creates the mail store and runs migrations. The command waits for the mail and database readiness check.
+Open [PostCairn](http://127.0.0.1:8088/). The default installation uses the `example.test` domain, loopback port bindings and delivery to configured local domains. Docker builds the app, provisions secrets, creates the mail store and runs migrations. The command waits for the mail and database readiness checks, including a greeting through the SMTP proxy.
 
 For first sign-in, run the following on the Docker host in a private terminal. It displays the owner address, initial password and one-time enrollment code.
 
@@ -139,7 +139,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-`pnpm verify` runs type checks, builds the web app, scans the bundle for embedded Specimen keys, and runs browser workflows in both light and dark mode. It brings up a disposable Compose project on temporary loopback ports to test sign-in, DNS and SMTP diagnostics, aliases and role scoping, bilingual composing, draft and send retries, folder management, search, attachment forwarding, incoming filters, queue operations, the Mail API, sending policies, SMTP relay rejection, MinIO encryption, request-log redaction and restart persistence. It removes the test installation at the end. Run `pnpm test:live` for the live suite, or `pnpm dev` to open the sample mailbox without Docker.
+`pnpm verify` runs type checks, builds the web app, scans the bundle for embedded Specimen keys, and runs browser workflows in both light and dark mode. It brings up a disposable Compose project on temporary loopback ports to test sign-in, DNS and SMTP diagnostics, aliases and role scoping, bilingual composing, draft and send retries, folder management, search, attachment forwarding, incoming filters, queue operations, the Mail API, sending policies, SMTP-to-inbox delivery, anonymous relay rejection, MinIO encryption, request-log redaction and restart persistence. It removes the test installation at the end. Run `pnpm test:live` for the live suite, or `pnpm dev` to open the sample mailbox without Docker.
 
 The suite uses Playwright Chromium or an installed Google Chrome. It installs Playwright Chromium when a browser is needed. Some Linux systems need Chromium's system dependencies installed first. [Playwright browser setup](https://playwright.dev/docs/browsers#install-system-dependencies)
 
