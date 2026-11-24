@@ -1,0 +1,250 @@
+import { lazy, Suspense, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Paperclip, Trash2, UsersRound, X } from './icons';
+import { AlignLeft, AlignRight, PenLine, Send } from 'lucide-react';
+import { Modal } from './ui';
+import { fontStack } from '../../../packages/mail-format/fonts.mjs';
+import { attachmentCount, imageTypes } from '../../../packages/mail-format/attachments.mjs';
+import { MailFontSelect } from './MailFont';
+import { read, RequestError } from './live-api';
+import type { Template } from './Templates';
+import { download, draftEmail, type Alignment, type Direction, type Draft, type UploadedAttachment } from './mail';
+
+const Contacts = lazy(() => import('./Contacts').then(({ Contacts }) => ({ default: Contacts })));
+type RecipientField = 'to' | 'cc' | 'bcc';
+
+const directions = [
+  { value: 'auto', label: 'Auto direction' },
+  { value: 'ltr', label: 'Left-to-right', icon: ArrowRight },
+  { value: 'rtl', label: 'Right-to-left', icon: ArrowLeft },
+] satisfies { value: Direction; label: string; icon?: typeof ArrowRight }[];
+
+const alignments = [
+  { value: 'start', label: 'Align to start' },
+  { value: 'left', label: 'Align left', icon: AlignLeft },
+  { value: 'right', label: 'Align right', icon: AlignRight },
+] satisfies { value: Alignment; label: string; icon?: typeof AlignLeft }[];
+
+export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, onUpload }: {
+  draft: Draft;
+  isSaved: boolean;
+  onSave: (draft: Draft) => void | Promise<void>;
+  onSend?: (draft: Draft, key: string) => Promise<void>;
+  onUpload?: (file: File, inline?: boolean) => Promise<UploadedAttachment>;
+  onClose: (draft: Draft) => void;
+  onDiscard: (id: string) => void | Promise<void>;
+}) {
+  const [pickFor, setPickFor] = useState<RecipientField | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const [value, setValue] = useState(draft);
+  const [showCc, setShowCc] = useState(Boolean(draft.cc));
+  const [showBcc, setShowBcc] = useState(Boolean(draft.bcc));
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const sendAttempt = useRef<{ body: string; key: string } | null>(null);
+  const update = <K extends keyof Draft>(field: K, next: Draft[K]) => {
+    setValue((current) => ({ ...current, [field]: next }));
+  };
+  const hasRecipients = Boolean(value.to.trim() || value.cc.trim() || value.bcc.trim());
+  const hasContent = hasRecipients || Boolean(value.subject.trim() || value.body.trim());
+  const canKeep = hasContent || isSaved || Boolean(value.attachments?.length);
+  async function perform(action: () => void | Promise<void>) {
+    setPending(true);
+    setError('');
+    try {
+      await action();
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'This request could not be completed.');
+    } finally {
+      setPending(false);
+    }
+  }
+  async function send() {
+    const body = JSON.stringify(value);
+    if (sendAttempt.current && sendAttempt.current.body !== body) {
+      throw new Error('The previous send is unconfirmed. Check Sent before sending a changed copy.');
+    }
+    sendAttempt.current ??= { body, key: crypto.randomUUID() };
+    try {
+      await onSend?.(value, sendAttempt.current.key);
+    } catch (error) {
+      if (error instanceof RequestError && error.status < 500 && error.code !== 'IDEMPOTENCY_CONFLICT') sendAttempt.current = null;
+      throw error;
+    }
+  }
+
+  function addFile(file: File | undefined, inline: boolean) {
+    if (!onUpload || !file || pending) return;
+    if ((value.attachments?.length ?? 0) >= attachmentCount) {
+      setError(`A message can contain up to ${attachmentCount} images and attachments.`);
+      return;
+    }
+    void perform(async () => {
+      const saved = await onUpload(file, inline);
+      setValue((current) => {
+        const existing = current.attachments ?? [];
+        return existing.some((part) => part.blobId === saved.blobId && part.inline === saved.inline)
+          ? current : { ...current, attachments: [...existing, saved] };
+      });
+    });
+  }
+
+  const pickButton = (field: RecipientField, label: string) => onSend && <button type="button"
+    aria-label={`Choose ${label} from contacts`} title={`Choose ${label} from contacts`}
+    className="icon-button contact-pick-button" aria-expanded={pickFor === field}
+    onClick={() => setPickFor((current) => current === field ? null : field)}><UsersRound /></button>;
+
+  return (
+    <Modal title="New message" className="compose-dialog" onDismiss={() => {
+      if (pending) return;
+      if (onSend && JSON.stringify(value) !== JSON.stringify(draft) && canKeep) setConfirmClose(true);
+      else onClose(value);
+    }}>
+      <form className="compose-form" onSubmit={(event) => {
+        event.preventDefault();
+        void perform(() => onSave(value));
+      }}>
+        <div className="compose-fields">
+          <div className="compose-field">
+            <label htmlFor="compose-to">To</label>
+            <input id="compose-to" dir="ltr" autoFocus autoComplete="off" value={value.to}
+              onChange={(event) => update('to', event.target.value)} />
+            <div className="recipient-actions">
+              {pickButton('to', 'To')}
+              {!showCc && <button type="button" onClick={() => setShowCc(true)}>Cc</button>}
+              {!showBcc && <button type="button" onClick={() => setShowBcc(true)}>Bcc</button>}
+            </div>
+          </div>
+          {showCc && (
+            <div className="compose-field">
+              <label htmlFor="compose-cc">Cc</label>
+              <input id="compose-cc" dir="ltr" autoFocus={!draft.cc} autoComplete="off" value={value.cc}
+                onChange={(event) => update('cc', event.target.value)} />
+              {pickButton('cc', 'Cc')}
+            </div>
+          )}
+          {showBcc && (
+            <div className="compose-field">
+              <label htmlFor="compose-bcc">Bcc</label>
+              <input id="compose-bcc" dir="ltr" autoFocus={!draft.bcc} autoComplete="off" value={value.bcc}
+                onChange={(event) => update('bcc', event.target.value)} />
+              {pickButton('bcc', 'Bcc')}
+            </div>
+          )}
+          {pickFor && <Suspense fallback={<p role="status">Opening contacts…</p>}>
+            <Contacts onDismiss={() => setPickFor(null)} onPick={(email) => {
+              const previous = value[pickFor].split(/[,;\n]+/).map((item) => item.trim()).filter(Boolean);
+              if (!previous.some((item) => item.toLowerCase() === email.toLowerCase())) update(pickFor, [...previous, email].join(', '));
+              setPickFor(null);
+            }} />
+          </Suspense>}
+          <div className="compose-field">
+            <label htmlFor="compose-subject">Subject</label>
+            <input id="compose-subject" dir="auto" value={value.subject}
+              onChange={(event) => update('subject', event.target.value)} />
+          </div>
+          {showTemplates && <TemplatePicker onPick={(item) => {
+            setValue((current) => ({ ...current, subject: current.subject || item.subject,
+              body: item.body + (current.body.trim() ? `\n\n${current.body.replace(/^\n+/, '')}` : ''),
+              ...(current.body.trim() ? {} : { direction: item.direction, alignment: item.alignment, font: item.font }),
+            }));
+            setShowTemplates(false);
+          }} />}
+        </div>
+        <label className="sr-only" htmlFor="compose-body">Message body</label>
+        <textarea id="compose-body" className="compose-body" placeholder="Write your message…"
+          dir={value.direction} style={{ textAlign: value.alignment, fontFamily: value.font && value.font !== 'alexandria' ? fontStack(value.font) : undefined }} value={value.body}
+          onChange={(event) => update('body', event.target.value)} />
+        <div className="compose-format">
+          <div className="format-group" role="group" aria-label="Text direction">
+            <span>Direction</span>
+            {directions.map(({ value: direction, label, icon: Icon }) => (
+              <button key={direction} type="button" title={label} aria-label={label}
+                aria-pressed={value.direction === direction} onClick={() => update('direction', direction)}>
+                {Icon && <Icon />}{direction === 'auto' ? 'Auto' : direction.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <div className="format-group" role="group" aria-label="Text alignment">
+            <span>Align</span>
+            {alignments.map(({ value: alignment, label, icon: Icon }) => (
+              <button key={alignment} type="button" title={label} aria-label={label}
+                aria-pressed={value.alignment === alignment} onClick={() => update('alignment', alignment)}>
+                {Icon ? <Icon /> : 'Start'}
+              </button>
+            ))}
+          </div>
+          <MailFontSelect label="Font" value={value.font} onChange={(font) => update('font', font)} />
+        </div>
+        {Boolean(value.attachments?.length) && (
+          <div className="compose-uploads">
+            {value.attachments?.map((file) => <span className="folder-tag" key={file.blobId + (file.inline ? ":inline" : ":attachment")}>
+              <bdi>{file.name}</bdi>{file.inline && <small>In message</small>} <button type="button" aria-label={`Remove ${file.name}`}
+                onClick={() => update('attachments', value.attachments?.filter(({ blobId, inline }) => blobId !== file.blobId || inline !== file.inline))}><X size={12} /></button>
+            </span>)}
+          </div>
+        )}
+        {value.skippedForwardAttachments && <p className="compose-note compose-uploads">Some original attachments were skipped because of file limits.</p>}
+        {error && <p role="alert" className="compose-error">{error}</p>}
+        {confirmClose ? (
+          <div className="compose-footer" role="group" aria-label="Unsaved draft changes">
+            <span className="compose-note">Save your changes before closing?</span>
+            <button type="button" className="button secondary" onClick={() => setConfirmClose(false)}>Keep editing</button>
+            <button type="button" className="button danger" disabled={pending} onClick={() => onClose(value)}>Discard changes</button>
+            <button className="button primary" type="submit" disabled={pending}>Save draft</button>
+          </div>
+        ) : confirmDiscard ? (
+          <div className="compose-footer" role="group" aria-label="Confirm discard">
+            <span className="compose-note">Discard this draft?</span>
+            <button type="button" className="button secondary" onClick={() => setConfirmDiscard(false)}>Keep editing</button>
+            <button type="button" className="button danger" disabled={pending} onClick={() => void perform(() => onDiscard(draft.id))}>Discard draft</button>
+          </div>
+        ) : (
+          <footer className="compose-footer">
+            {onSend && <button className="button primary" type="button" disabled={pending || !hasRecipients}
+              onClick={() => void perform(send)}><Send /> Send</button>}
+            <button className={`button ${onSend ? 'secondary' : 'primary'}`} type="submit" disabled={!canKeep || pending}><Check /> Save draft</button>
+            {!onSend && <button className="button secondary" type="button" disabled={!hasContent} onClick={() => {
+              download('PostCairn draft.eml', draftEmail(value), 'message/rfc822');
+            }}><ArrowDownToLine /> <span>Download .eml</span></button>}
+            {onUpload && <>
+              <label className="button secondary upload-button"><Paperclip /> Attach
+                <input type="file" aria-label="Attach file" className="sr-only" disabled={pending} onChange={(event) => {
+                  addFile(event.currentTarget.files?.[0], false);
+                  event.currentTarget.value = '';
+                }} />
+              </label>
+              <label className="button secondary upload-button"><ImagePlus /> Insert image
+                <input type="file" accept={imageTypes.join(',')} aria-label="Insert image"
+                  className="sr-only" disabled={pending} onChange={(event) => {
+                    addFile(event.currentTarget.files?.[0], true);
+                    event.currentTarget.value = '';
+                  }} />
+              </label>
+            </>}
+            {onSend && <button className="button secondary" type="button" aria-expanded={showTemplates} disabled={pending}
+              onClick={() => setShowTemplates(!showTemplates)}><FileText /> Templates</button>}
+            {!onSend && <span className="compose-note"><PenLine /> Saved in this tab until refresh</span>}
+            <button className="icon-button discard-button" type="button" title="Discard draft"
+              aria-label="Discard draft" onClick={() => setConfirmDiscard(true)} disabled={!canKeep}><Trash2 /></button>
+          </footer>
+        )}
+      </form>
+    </Modal>
+  );
+}
+
+function TemplatePicker({ onPick }: { onPick: (template: Template) => void }) {
+  const templates = useQuery({ queryKey: ['message-templates'], queryFn: () => read<Template[]>('/mail/templates') });
+  return <section className="contacts-content" aria-label="Message templates">
+    {templates.error ? <p role="alert">{templates.error.message}</p> : templates.isPending ? <p role="status">Loading templates…</p>
+      : !templates.data.length ? <p>No approved templates are available.</p> : <ul className="grant-list">
+        {templates.data.map((item) => <li key={item.id}>
+          <strong dir="auto">{item.title}</strong><button className="button secondary" type="button" onClick={() => onPick(item)}>
+            Insert<span className="sr-only"> {item.title}</span></button>
+        </li>)}
+      </ul>}
+  </section>;
+}

@@ -1,0 +1,24 @@
+{
+  "source": "https://specimen.ariaashrafi.com/api/v1",
+  "brand": "chartaab",
+  "revision": "1",
+  "brandContentVersion": "c49bdf2ec81cf993113b8715d942d456ea0a794e",
+  "exports": {
+    "css": {
+      "etag": "W/\"5bf1e0d3a2e83ef59b8f3313\"",
+      "version": null,
+      "sha256": "5aab85fb8688c21c3bca0beaa0a9f81289748dc09780151b610092240f9ec47d"
+    },
+    "json": {
+      "etag": "\"1ce65038c1605644bf3fdcff\"",
+      "version": null,
+      "sha256": "b4376b1d2a4ffea1ec986fd41f299765a3221d8187dd42b78ee23bf74608df3c"
+    }
+  },
+  "themeSha256": "8203b5ab10296db1986d8dfb73884ae1dd1eca56371603a57295b37b3d9c585e",
+  "themes": [
+    "system",
+    "light",
+    "dark"
+  ]
+}

@@ -1,0 +1,61 @@
+#!/bin/sh
+set -eu
+cd -P "$(dirname "$0")"
+
+help() {
+  printf '%s\n' 'Usage: ./postcairn <up | owner | status | logs | stop>' \
+    '  up       Build and start PostCairn, then wait for readiness' \
+    '  owner    Display the first-run owner credentials in a private terminal' \
+    '  status   Show the running services and mail readiness' \
+    '  logs     Show the last 100 lines for one service or the whole stack' \
+    '  stop     Stop the containers and preserve their data'
+}
+
+case "${1:-help}" in
+  help|-h|--help) help; exit 0 ;;
+  up|owner|status|logs|stop) ;;
+  *) help >&2; exit 2 ;;
+esac
+if ! docker compose version >/dev/null 2>&1; then
+  printf '%s\n' 'Install Docker with the Compose plugin to run PostCairn.' >&2
+  exit 1
+fi
+if ! docker info --format '{{.ServerVersion}}' >/dev/null 2>&1; then
+  printf '%s\n' 'Start Docker and check that your account can access the Docker engine.' >&2
+  exit 1
+fi
+
+case "$1" in
+  up)
+    if ! docker compose up --build --wait --wait-timeout 180; then
+      printf '%s\n' 'Startup failed. Review docker compose ps -a and docker compose logs.' >&2
+      exit 1
+    fi
+    origin=$(docker compose exec -T api printenv PUBLIC_SITE)
+    printf '\nOpen %s/\nFor first sign-in, run ./postcairn owner in a private terminal.\n' "${origin%/}"
+    ;;
+  owner)
+    if [ ! -t 1 ]; then
+      printf '%s\n' 'Run ./postcairn owner in a private terminal so credentials stay out of logs.' >&2
+      exit 1
+    fi
+    domain=$(docker compose exec -T api node -p 'process.env.MAIL_DOMAIN.trim().toLowerCase()')
+    enrollment=$(docker compose exec -T api node apps/api/dist/enrollment-cli.js)
+    password=$(docker compose run --quiet --rm --no-deps -T --entrypoint cat init-secrets /run/secrets/postcairn/bootstrap/owner)
+    printf 'Username: owner@%s\nInitial password: %s\nEnrollment code: %s\n' "$domain" "$password" "$enrollment"
+    printf '%s\n' 'Sign in, open Owner setup, and enter the enrollment code.'
+    ;;
+  status)
+    docker compose ps -a
+    docker compose exec -T api node --input-type=module -e '
+      const response = await fetch("http://127.0.0.1:3000/api/health/ready", {signal: AbortSignal.timeout(10000)});
+      console.log(response.ok ? "Mail and database are ready." : "Mail or database is unavailable.");
+      process.exitCode = response.ok ? 0 : 1;
+    '
+    ;;
+  logs)
+    shift
+    docker compose logs --tail 100 "$@"
+    ;;
+  stop) docker compose stop ;;
+esac

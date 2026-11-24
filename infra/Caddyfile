@@ -1,0 +1,46 @@
+{$PUBLIC_SITE} {
+  @frontend not path /api/*
+  encode @frontend zstd gzip
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    Strict-Transport-Security "max-age=15552000"
+  }
+  @signIn path /login /login/
+  handle @signIn {
+    redir * /api/v1/auth/login 303
+  }
+  handle /api/* {
+    reverse_proxy api:3000 {
+      header_up X-Forwarded-For {http.request.remote.host}
+    }
+  }
+  handle {
+    reverse_proxy web:8080
+  }
+}
+
+{$MAIL_HTTP_SITE} {
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    Strict-Transport-Security "max-age=15552000"
+  }
+  handle / {
+    redir {$PUBLIC_SITE} 303
+  }
+  handle /api/v1/auth/ui {
+    reverse_proxy api:3000
+  }
+  @portal path /login /login/ /device /device/ /assets/* /brand/*
+  handle @portal {
+    reverse_proxy web:8080
+  }
+  @public path /auth/* /api/auth /api/auth/client /api/discover /.well-known/* /oauth-client.json
+  handle @public {
+    reverse_proxy stalwart:8080
+  }
+  handle {
+    respond 404
+  }
+}

@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+dist/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+packages/ui/src/generated/
+infra/secrets/
+*.pem
+*.key
+*.log

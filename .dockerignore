@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+test-results
+playwright-report
+.git
+.env*
+infra/secrets
+packages/ui/src/generated
+*.log
+**/*.pem
+**/*.key

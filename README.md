@@ -1,0 +1,148 @@
+# PostCairn
+
+PostCairn is a self-hosted webmail and mail operations project. Stalwart manages mail storage, routing and mailbox credentials. The web app uses Chartaab design tokens and Alexandria for Persian and English.
+
+## Features
+
+- Persian and English composition with independent text direction, alignment, font selection, drafts, attachments, inline images, Cc and Bcc.
+- Search, folders, conversations, spam reporting, message actions, personal and shared contacts, signatures, templates and incoming mail filters.
+- Domain and mailbox administration, storage quotas, aliases, delegated roles, temporary passwords, DNS guidance and delivery queue management.
+- Mail API keys, sending policies, structured logs, encrypted message storage in MinIO and encrypted application data.
+- Chartaab design tokens, Alexandria typography, responsive layouts and light and dark themes.
+
+Public deployment verification and the features listed under [Architecture items still open](#architecture-items-still-open) remain outstanding. The default installation is intended for local evaluation.
+
+## Download
+
+Clone the repository with HTTPS or SSH, then enter its directory.
+
+```sh
+git clone https://github.com/Parsahaqiqat/PostCairn.git
+cd PostCairn
+```
+
+With SSH, use `git clone git@github.com:Parsahaqiqat/PostCairn.git` instead. Access requires permission to the repository.
+
+## Run locally
+
+Install Docker with the Compose plugin and start the Docker engine. Run this from the project root.
+
+```sh
+./postcairn up
+```
+
+Open [PostCairn](http://127.0.0.1:8088/). The default installation uses the `example.test` domain, loopback port bindings and delivery to configured local domains. Docker builds the app, provisions secrets, creates the mail store and runs migrations. The command waits for the mail and database readiness check.
+
+For first sign-in, run the following on the Docker host in a private terminal. It displays the owner address, initial password and one-time enrollment code.
+
+```sh
+./postcairn owner
+```
+
+Sign in and select **Owner setup**. Enter the enrollment code to activate **Administration**. Use `./postcairn status` to check the containers and `./postcairn stop` to stop them while keeping the data. `docker compose up --build -d` is also supported. On startup failure, use `docker compose ps -a` and `docker compose logs init-secrets mail-bootstrap db-migrate` to find which setup step needs attention.
+
+For a personal or evaluation installation, start with the loopback defaults and set your mailbox name, signature, default message font and appearance in the UI. For a team, add owned domains, delegate mailbox administration, configure quotas and sending policies, and publish approved templates and shared contacts. The [.env template](.env.example) lists host-level settings for both setups.
+
+## Mailboxes and passwords
+
+Open **Administration → Mailboxes** to see each account’s storage use and quota. Use **Edit quota** to set the limit in MiB. Clear the field to use Stalwart’s default.
+
+Use **Edit aliases** to add alternate addresses in the mailbox's domain. The installation owner can grant and remove installation or domain roles through **Manage roles**. Removing a role signs out the affected user’s PostCairn sessions.
+
+While creating a mailbox or resetting its password, enable **Require password change at next sign-in** to issue a temporary password. The password expires after 24 hours. PostCairn opens the password-change page before granting access to its mailbox and administration routes. After the user sets a new password, Stalwart revokes previous sign-in grants and the user signs in with the new password. The reset workflow also supports setting a permanent password.
+
+## Domains and DNS
+
+Before the first `up`, copy `.env.example` to `.env` and set `MAIL_DOMAIN` if you want a different primary domain. In an existing installation, select **Administration → Domains → Add domain** to add another domain. [Local configuration template](.env.example)
+
+Open **DNS setup** for a domain to see its hostnames, MX destination and priority, SPF and DMARC TXT records, Stalwart's public DKIM records when available, and the PTR record to set with your server provider. `POSTCAIRN_PUBLIC_IPV4` and `POSTCAIRN_PUBLIC_IPV6` populate the server address records. The loopback installation shows a planning view. A public deployment uses its configured hostnames and offers live DNS lookups and TXT-based ownership verification.
+
+### Public deployment
+
+On a fresh production installation, set `POSTCAIRN_MODE=production` and choose an owned `MAIL_DOMAIN`, `MAIL_HOST` and two distinct HTTPS origins in `.env`. `MAIL_HTTP_SITE` must use `MAIL_HOST`. Set `EDGE_PUBLIC_HTTP_PUBLISH=0.0.0.0:80` and `EDGE_HTTPS_PUBLISH=0.0.0.0:443` for Caddy's public HTTPS setup. Publish the DNS address records for both names before certificate issuance.
+
+Use the DNS setup page to verify the ownership challenge, MX, SPF, DKIM, DMARC and PTR. Before enabling public mail ports and outbound SMTP, configure Stalwart's mail certificates and validate them independently of Caddy's web certificates. Preserve the connecting client's IP address in the public SMTP path so Stalwart can apply sender authentication and connection limits correctly. Enable outbound mail networking with `POSTCAIRN_ISOLATE_MAIL_NETWORK=false` when the host can reach external SMTP. The raw Stalwart JMAP endpoint is available on the internal mail network.
+
+Under **Mail transport**, refresh the installation's HTTPS, SMTP STARTTLS, SMTPS and IMAPS probes after changing listeners or certificates. The checks validate the configured names and certificate trust from the installation. From an external network, separately verify that the public ports are reachable. A production mail host needs a stable sending IP with matching forward DNS and PTR, a permitted outbound route on TCP 25, and aligned SPF or DKIM for the visible From domain. Start with DMARC reporting, review legitimate senders, then tighten enforcement. Send controlled tests to inboxes you own at the providers you use and inspect the message's `Authentication-Results` for SPF, DKIM and DMARC. If accepted messages land in spam, review recipient complaints and the sending IP or domain's reputation separately from queue failures. Inbox placement is decided by the receiving provider. [Gmail sender requirements](https://support.google.com/a/answer/81126), [Yahoo sender requirements](https://senders.yahooinc.com/best-practices/)
+
+The verified workflow uses loopback. Public certificate issuance and renewal, Internet mail flow and backup restoration are pending release checks. [Architecture and release gates](PostCairn_Webmail_Architecture_and_Implementation_v1.1.md)
+
+## Compose and appearance
+
+In **Compose**, use **Direction** to choose Auto, LTR or RTL. **Align** controls the writing edge independently. Use **Font** to choose Alexandria, Arial, Tahoma, Georgia or Monospace for the message. Set your default in **Appearance → Writing preferences**. Drafts keep the per-message choices. The sent message includes a plain-text alternative and an HTML body with direction, alignment and a fallback font stack. The recipient's own mail client controls which fonts are available. The PostCairn reader defaults to plain text and loads the formatted view on demand.
+
+Closing a changed draft offers to save, keep editing or discard the pending changes. An unconfirmed send can be retried with the same content in the open composer. PostCairn reuses the original submission key so the retry can recover the result. Check **Sent** before starting a separate copy.
+
+Use **Appearance** to choose System, Light or Dark on sign-in, in the mailbox, and in Administration. Formatted mail uses the active Chartaab colors and reads the bundled Alexandria font. The surrounding application requests the Latin and Arabic subsets from Google Fonts and can fall back to the bundled font. The current Specimen export supplies light and dark palettes. The browser’s forced-colors mode supplies system high-contrast colors and focus indicators.
+
+The Compose build uses the authenticated Chartaab snapshot from Specimen. To update the tokens, edit them in Specimen, then run the following with Node.js 24, pnpm and the dependencies installed. Enter the read-only key at the hidden prompt.
+
+```sh
+printf 'Specimen key: '
+read -rs SPECIMEN_API_KEY
+printf '\n'
+export SPECIMEN_API_KEY
+pnpm design:sync --snapshot
+pnpm design:sync --check
+unset SPECIMEN_API_KEY
+./postcairn up
+```
+
+The sync records the brand and export revisions, ETags and SHA-256 hashes. It uses `If-None-Match` for verified cached responses. The API key stays in the sync process environment. Builds use the snapshot and run without a Specimen credential. [Bundled Chartaab provenance](packages/ui/src/chartaab/metadata.json)
+
+PostCairn uses the official Chartaab symbol, favicon and icon sprite from Specimen. The build checks each asset against its published hash. The sign-in and device verification pages share these assets with the inbox and administration. [Asset provenance](packages/specimen/brands/chartaab-assets.json)
+
+## Images, recipients and contacts
+
+In a live mailbox, **Insert image** adds a PNG, JPEG, GIF or WebP to the email body. The composer accepts up to 4 MiB per embedded image and 12 MiB of embedded images per message. Use **Attach** for a downloadable file. **Show formatted text** displays embedded images in received mail. The formatted view accepts inline images from authenticated message parts and blocks remote image requests.
+
+Open **Cc** and **Bcc** from the recipient row, then type an address or pick from **Contacts**. Each account has a personal list. Every signed-in account can read and use the shared directory. The owner and security administrators can edit it.
+
+Use **Import CSV** with `Name` and `Email` columns to import up to 200 contacts per file. Duplicate addresses in the selected list are skipped. Set a personal signature or a scheduled automatic reply under **Appearance**. Use **Conversation** in the reader to open related messages. Replies preserve the original message references. Forwarding keeps supported files within the current attachment limits and indicates when files were skipped.
+
+## Finding and organizing mail
+
+Start typing in **Search mail**, then select **This folder** or **All folders**. Use **Manage folder** to rename a custom folder or delete it once it is empty. Use **Mark as junk** or **Mark as not junk** to report a classification to the mail engine. **Restore message** moves mail from Trash to Inbox. **Delete permanently** requires confirmation and only applies to messages in Trash.
+
+Open **Appearance → Mail filters** to move incoming mail to a custom folder or Archive when its sender address or subject contains specified text. PostCairn validates the filters before activation and applies the first match. The mail engine runs one active personal script, so turn off automatic replies or an externally managed active filter before enabling PostCairn filters. Disabling PostCairn filters preserves the rules for later use. [Stalwart user filters](https://stalw.art/docs/sieve/jmap/)
+
+## Mail storage and encryption
+
+New Compose installations store mail blobs in a private MinIO bucket using a dedicated Stalwart account. The bucket is reachable only on the internal object storage network. Stalwart applies AES-256-GCM before uploading message bodies, embedded images and attachments. PostgreSQL stores encrypted contact entries, OAuth tokens and queued submission payloads. The corresponding credentials and keys live in the runtime secrets volume.
+
+For an installation from before encrypted storage was added, run `./postcairn stop` before upgrading with `./postcairn up`. Bootstrap enables encryption in the existing blob backend and schedules Stalwart to encrypt previously stored, committed user blobs. Moving an existing store to MinIO requires an offline migration, a verified backup and a test restore before switching the live datastore. Back up the original runtime secrets separately from the bucket. [Stalwart storage migration](https://stalw.art/docs/storage/migration/)
+
+Use encrypted host volumes for the databases, indexes, logs and backups. A public deployment also needs trusted HTTPS and mail TLS. External SMTP uses transport encryption where supported. End-to-end message encryption requires clients configured with S/MIME or OpenPGP keys.
+
+## Mail API and sending policies
+
+Open **Administration → API keys** to issue, rotate or revoke a sending key. A key belongs to the installation’s notification identity. Optional approved networks accept IPv4, IPv6 and CIDR ranges. Optional recipient domains match exact domains across To, Cc and Bcc. Rotation invalidates the old secret while keeping the key's quotas and job history. The current secret is displayed once. The [OpenAPI endpoint](http://127.0.0.1:8088/api/v1/openapi.json) describes the local installation’s public message and key endpoints.
+
+The Mail API accepts plain text and optional HTML. The server keeps allowlisted formatting and HTTPS links and strips active content and remote images before handing the message to the mail engine. A submitted status means the mail engine accepted the job. Final delivery depends on the recipient’s server.
+
+**Administration → Sending policies** sets recipient-count limits and blocked recipient domains for webmail and the Mail API. Installation rules apply alongside domain rules. Preview a revision with test recipients, then save it with a reason. Revision history lets you load earlier values and restore them in a new revision. Native SMTP policy is configured separately in Stalwart.
+
+Under **Administration → Message templates**, an installation owner or security administrator can publish templates for the whole installation. Domain administrators can manage templates within their assigned domains. Users can insert available templates from **Compose → Templates**. A template can supply a subject, message, direction, alignment and font.
+
+## Operations and logs
+
+Use `./postcairn logs api`, `./postcairn logs worker` or `./postcairn logs --follow` from the Docker host. API responses return an `X-Request-ID` you can use to find the matching structured request log. Worker events include submission job identifiers and outcomes. API and worker logs are designed to exclude mail content, request headers, query values and credentials. Use the administration audit view for privileged changes and the mail queue for SMTP delivery details.
+
+The Compose application, edge and mail services use the local Docker logging driver with rotation. Configure `POSTCAIRN_LOG_MAX_SIZE` and `POSTCAIRN_LOG_MAX_FILES` in `.env`. Set `POSTCAIRN_LOG_LEVEL=warn` to suppress informational app events. Restrict Docker access and include log retention in your deployment policy.
+
+## Development and verification
+
+With Node.js 24, pnpm and Docker available, install the dependencies and run the full verification suite.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm verify
+```
+
+`pnpm verify` runs type checks, builds the web app, scans the bundle for embedded Specimen keys, and runs browser workflows in both light and dark mode. It brings up a disposable Compose project on temporary loopback ports to test sign-in, DNS and SMTP diagnostics, aliases and role scoping, bilingual composing, draft and send retries, folder management, search, attachment forwarding, incoming filters, queue operations, the Mail API, sending policies, SMTP relay rejection, MinIO encryption, request-log redaction and restart persistence. It removes the test installation at the end. Run `pnpm test:live` for the live suite, or `pnpm dev` to open the sample mailbox without Docker.
+
+The suite uses Playwright Chromium or an installed Google Chrome. It installs Playwright Chromium when a browser is needed. Some Linux systems need Chromium's system dependencies installed first. [Playwright browser setup](https://playwright.dev/docs/browsers#install-system-dependencies)
+
+## Architecture items still open
+
+The full release contract still calls for selection-level rich-text editing, distribution groups, broader Stalwart policy controls, an MFA posture report, backup automation and restoration drills. The developer contract still needs a supported API attachment flow, approved service-identity HTML templates, generated SDKs and optional webhooks. Production Linux builds, external SMTP interoperability, trusted mail TLS and certificate renewal need verification on an owned deployment. [Full release criteria](PostCairn_Webmail_Architecture_and_Implementation_v1.1.md#18-acceptance-criteria-and-adversarial-test-matrix)
