@@ -174,6 +174,7 @@ async function verify() {
     const liveOnly = process.argv.includes('--live');
     if (!liveOnly) {
       command('pnpm', ['typecheck']);
+      command(process.execPath, ['--test', 'tests/dns-records.mjs']);
       command('pnpm', ['build']);
       await scanBuild();
     }

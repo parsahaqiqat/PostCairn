@@ -6,14 +6,14 @@ import { read, request, type Identity } from './live-api';
 interface DomainEntry { id: string; name: string }
 interface RecordEntry {
   purpose: string; name: string; type: string; value: string | null; priority?: number; note?: string; observed?: string[];
-  status: 'planning' | 'configure' | 'matches' | 'missing' | 'different' | 'unavailable';
+  status: 'planning' | 'configure' | 'matches' | 'missing' | 'different' | 'review' | 'unavailable';
 }
 interface DnsPlan { domain: string; mailHost: string; webHost: string; records: RecordEntry[]; mode: 'local' | 'production'; owned: boolean; dnsPresent: boolean }
 interface TransportCheck { label: string; status: RecordEntry['status']; detail: string; expiresAt?: string }
 
 const statusLabels: Record<RecordEntry['status'], string> = {
   planning: 'Planned', configure: 'Needs a value', matches: 'Matches', missing: 'Missing', different: 'Different value',
-  unavailable: 'Lookup unavailable',
+  review: 'Review', unavailable: 'Lookup unavailable',
 };
 
 export function DnsSetup({ id, user }: { id: string; user: Identity }) {
@@ -55,8 +55,18 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
     {notice && <p role="status" className="admin-note">{notice}</p>}
     {plan.data && <>
       <p className="dns-instructions">{plan.data.mode === 'local'
-        ? 'This is a DNS plan for a public deployment. The loopback installation delivers locally and does not check public DNS.'
-        : 'Add these records at your DNS provider. Set reverse DNS at your server provider, then check the results here.'}</p>
+        ? 'This local installation delivers to local domains. Use the illustrative DNS plan below to prepare a public installation with your own domain.'
+        : 'Use this plan to publish and check the records for your sending domain.'}</p>
+      <section className="dns-guide" aria-labelledby="dns-steps">
+        <h2 id="dns-steps">Set up your DNS records</h2>
+        <ol>
+          <li>For a public installation, publish the address records for <bdi>{plan.data.mailHost}</bdi> and <bdi>{plan.data.webHost}</bdi>.</li>
+          <li>Use <strong>Get ownership record</strong> in public mode, add the TXT record, and select <strong>Verify ownership</strong> once it appears in public DNS.</li>
+          <li>Publish the MX and authentication records in the zones for the listed names. Some DNS providers append the zone to the Name field. For those providers, use <code>@</code> for the zone itself and only the part before the zone for other records.</li>
+          <li>Set reverse DNS at the provider that assigned your outbound IP. The PTR should point to the mail hostname, whose A or AAAA record should point back to that IP.</li>
+          <li>After the DNS changes propagate, select <strong>Check DNS and TLS</strong> in public mode.</li>
+        </ol>
+      </section>
       <div className="admin-toolbar">
         <button className="button secondary" disabled={plan.isFetching || transport.isFetching || busy} onClick={() => { setError(''); void plan.refetch(); void transport.refetch(); }}>
           <RefreshCw /> {plan.data.mode === 'local' ? 'Refresh plan' : 'Check DNS and TLS'}
@@ -67,6 +77,9 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
           {plan.data.owned && <span className="admin-note">Domain ownership verified</span>}
         </>}
       </div>
+      {plan.data.mode === 'production' && <p className="dns-hint" role="status">{plan.data.dnsPresent
+        ? 'All listed DNS records passed the published-record checks.'
+        : 'Review any rows marked Missing, Different value, Needs a value, Review, or Lookup unavailable.'}</p>}
       <div className="table-scroll" role="region" aria-labelledby="dns-records" tabIndex={0}>
         <table className="dns-table">
           <caption className="sr-only" id="dns-records">DNS records for {plan.data.domain}</caption>
@@ -90,7 +103,9 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
               {record.note && <span className="dns-hint">{record.note}</span>}
               </td>
               <td><span className="dns-status" data-status={record.status}>{statusLabels[record.status]}</span>
-                {record.observed?.length && (record.status === 'different' || record.purpose === 'DMARC') ? <small className="dns-hint" dir="ltr">Found {record.observed.join(' · ')}</small> : null}</td>
+                {record.observed?.length && (record.status === 'different' || record.status === 'review' || record.purpose === 'DMARC') ? <small className="dns-hint" dir="ltr">Found {record.observed.join(' · ')}</small> : null}
+                {record.status === 'review' && record.purpose.includes('SPF') && <small className="dns-hint">Confirm that this policy authorizes the actual outbound IPs.</small>}
+              </td>
             </tr>
           ))}</tbody>
         </table>
@@ -106,7 +121,15 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
             </p></div><span className="dns-status" data-status={status}>{status === 'matches' ? 'Available' : statusLabels[status]}</span>
           </li>)}
         </ul>}
-        {plan.data.mode === 'production' && <p className="dns-hint">Test delivery from this domain to an external mailbox and check the received authentication results. DNS and TLS checks do not measure sender reputation or inbox placement.</p>}
+      </section>
+      <section className="dns-guide" aria-labelledby="dns-delivery">
+        <h2 id="dns-delivery">Verify delivery before sending to users</h2>
+        <ol>
+          <li>From the public installation, send a small test from this domain to Gmail and Yahoo inboxes you control. Check the original headers for <code>spf=pass</code>, <code>dkim=pass</code>, and <code>dmarc=pass</code>. DMARC requires the visible From domain to align with the domain that passed SPF or DKIM.</li>
+          <li>Check the received message for SMTP TLS and confirm that the receiving provider saw the expected outbound IP. The transport probes above check the local listeners.</li>
+          <li>Check inbox and spam placement separately. Send to people who expect your mail and monitor bounces and complaints. Bulk marketing and subscribed mail have additional requirements for one-click unsubscribe and complaint rates.</li>
+        </ol>
+        <p className="dns-hint">Receiving providers decide inbox placement. <a className="text-link" href="https://support.google.com/a/answer/81126">Gmail sender guidelines</a> · <a className="text-link" href="https://senders.yahooinc.com/best-practices/">Yahoo sender requirements</a></p>
       </section>
       <p className="dns-hint">Set the primary domain with <code>MAIL_DOMAIN</code> in <code>.env</code> on a fresh installation. Use <strong>Domains → Add domain</strong> to add a domain to this installation.</p>
     </>}

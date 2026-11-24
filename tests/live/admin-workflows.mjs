@@ -100,9 +100,14 @@ try {
   await owner.getByRole('dialog', { name: 'Add domain' }).getByLabel('Domain').fill(domain);
   await owner.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(owner.getByRole('heading', { name: 'DNS setup' })).toBeVisible();
+  await expect(owner.getByRole('heading', { name: 'Set up your DNS records' })).toBeVisible();
+  await expect(owner.getByRole('heading', { name: 'Verify delivery before sending to users' })).toBeVisible();
   const mx = owner.getByRole('row').filter({ has: owner.getByRole('rowheader', { name: 'Incoming mail' }) });
   await expect(mx).toContainText('mail.' + domain);
   await expect(mx).toContainText('Priority 10');
+  const hostSpf = owner.getByRole('row').filter({ has: owner.getByRole('rowheader', { name: 'SMTP hostname SPF' }) });
+  await expect(hostSpf).toContainText('mail.' + domain);
+  await expect(hostSpf).toContainText('v=spf1 a -all');
   await expect(owner.getByRole('rowheader', { name: 'Reverse DNS' })).toBeVisible();
   const dkim = owner.getByRole('row').filter({ has: owner.getByRole('rowheader', { name: 'DKIM' }) });
   await expect(dkim.first()).toBeVisible();

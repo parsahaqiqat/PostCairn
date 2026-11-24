@@ -885,8 +885,10 @@ kbd {
 .inline-form .check-option input { width: auto; }
 .dns-workspace { display: grid; justify-items: start; gap: var(--pc-space-5); width: 100%; min-width: 0; }
 .dns-instructions { max-width: var(--layout-measure, 700px); color: var(--muted); }
-.transport-panel { display: grid; width: min(100%, var(--layout-measure, 700px)); gap: var(--pc-space-3); }
-.transport-panel h2 { font-size: var(--size-title-4, 19px); font-weight: var(--font-weight-semibold, 600); }
+.transport-panel, .dns-guide { display: grid; width: min(100%, var(--layout-measure, 700px)); gap: var(--pc-space-3); }
+.transport-panel h2, .dns-guide h2 { font-size: var(--size-title-4, 19px); font-weight: var(--font-weight-semibold, 600); }
+.dns-guide ol { display: grid; gap: var(--pc-space-2); list-style: decimal; padding-inline-start: var(--pc-space-5); }
+.dns-guide li { overflow-wrap: anywhere; }
 .dns-domain-select { display: flex; align-items: center; gap: var(--pc-space-2); }
 .dns-domain-select { flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .dns-domain-select select { padding: var(--pc-space-2); }
@@ -899,7 +901,7 @@ kbd {
 .dns-status { font-weight: var(--font-weight-semibold, 600); }
 .dns-status[data-status="matches"] { color: var(--pc-color-status-success); }
 .dns-status[data-status="missing"], .dns-status[data-status="different"] { color: var(--pc-color-status-danger); }
-.dns-status[data-status="configure"], .dns-status[data-status="unavailable"] { color: var(--pc-color-status-warning); }
+.dns-status[data-status="configure"], .dns-status[data-status="review"], .dns-status[data-status="unavailable"] { color: var(--pc-color-status-warning); }
 @media (max-width: 600px) {
   .dns-workspace { gap: var(--pc-space-3); }
 }
