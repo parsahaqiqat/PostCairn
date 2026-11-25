@@ -69,7 +69,9 @@ async function checkWeb(origin, authOrigin) {
   const login = await request('/api/v1/auth/login');
   assert.equal(login.status, 303);
   assert.equal(new URL(login.headers.get('location')).origin, authOrigin);
-  assert.match(login.headers.get('set-cookie') ?? '', /Path=\/; Secure; HttpOnly; SameSite=Lax/);
+  const signInCookie = login.headers.get('set-cookie') ?? '';
+  assert.match(signInCookie, /^pc-local-\d+-flow-[\w-]{16}=[\w-]{43}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=480$/);
+  assert.ok(!signInCookie.includes('Domain='), 'The sign-in cookie must be host-only');
   await login.body?.cancel();
   const jmapStatus = await new Promise((resolve, reject) => {
     get(origin + '/jmap/session', { headers: { host: new URL(authOrigin).host }, signal: AbortSignal.timeout(5000) }, (response) => {

@@ -42,6 +42,8 @@ For first sign-in, run the following on the Docker host in a private terminal. I
 
 Sign in and select **Activate owner access**. Enter the enrollment code to activate **Administration**. Use `./postcairn status` to check the containers and `./postcairn stop` to stop them while keeping the data. `docker compose up --build -d` is also supported. On startup failure, use `docker compose ps -a` and `docker compose logs init-secrets mail-bootstrap db-migrate` to find which setup step needs attention.
 
+If a sign-in expires, choose **Start a new sign-in** on the recovery page. Use the URL printed by `./postcairn up` and allow cookies for PostCairn. The HTTP demo uses host-only cookies on the loopback interface so Safari and other browsers can sign in. Production uses Secure cookies over HTTPS.
+
 To check a new installation, open **Administration → Mailboxes** and create a test mailbox on the default domain. Sign in to it in a separate browser session, complete the temporary password change, and send a message to the owner. Confirm the message appears in the owner's inbox and open **Administration → Domains → DNS setup** to see the records for a public deployment. If a default port is in use, copy `.env.example` to `.env` and adjust the affected bindings. For the web port, update both site URLs, `EDGE_HTTP_PUBLISH` and `EDGE_LOCAL_PORT` together.
 
 For a personal or evaluation installation, start with the loopback defaults and set your mailbox name, signature, default message font and appearance in the UI. For a team, add owned domains, delegate mailbox administration, configure quotas and sending policies, and publish approved templates and shared contacts. The [.env template](.env.example) lists host-level settings for both setups.

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, LogOut, Mail, Menu, Pencil, Plus, Search, Settings, Shield, UsersRound, X } from './icons';
 import { AuthLayout, BrandMark, Wordmark } from './Brand';
@@ -16,6 +16,11 @@ const Contacts = lazy(() => import('./Contacts').then(({ Contacts }) => ({ defau
 const Admin = lazy(() => import('./Admin').then((module) => ({ default: module.Admin })));
 
 const cache = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
+const signInProblems: Record<string, string> = {
+  retry: 'This sign-in expired. Start a new sign-in to continue.',
+  cookies: 'This browser did not return the sign-in cookie. Allow cookies for PostCairn, then start a new sign-in in this tab.',
+  unavailable: 'The mail service could not complete sign-in. Try a new sign-in in a moment.',
+};
 
 interface FolderRecord { id: string; name: string; role: string | null; unreadEmails: number; totalEmails: number }
 const folderOrder = ['inbox', 'drafts', 'sent', 'archive', 'junk', 'trash'];
@@ -123,6 +128,8 @@ function LiveSession() {
   }, []);
   if (user.isPending) return <main className="workspace-status"><Wordmark /><p role="status">Checking your session…</p></main>;
   const signInStatus = new URLSearchParams(window.location.search);
+  const signInCode = signInStatus.get('sign-in') ?? '';
+  const signInProblem = Object.hasOwn(signInProblems, signInCode) ? signInProblems[signInCode] : undefined;
   if (signInStatus.get('sso') === 'link') return <SsoLinkPrompt appearance={appearance} />;
   if (!user.data) {
     const signedOut = user.error instanceof RequestError && user.error.status === 401;
@@ -132,10 +139,10 @@ function LiveSession() {
     return <AuthLayout appearance={appearance} title="Your mailbox" subtitle={signedOut ? 'Sign in to read and send mail.' : undefined}>
       {signedOut && signInStatus.get('password') === 'updated'
         && <p role="status">Password changed. Sign in with your new password to continue.</p>}
-      {signedOut && signInStatus.get('sign-in') === 'retry' && <p className="auth-error" role="alert">This sign-in expired. Please sign in again.</p>}
+      {signedOut && signInProblem && <p className="auth-error" role="alert">{signInProblem}</p>}
       {signedOut && signInStatus.get('sso') === 'problem' && <p className="auth-error" role="alert">Single sign-on could not be completed. Start again or sign in to your mailbox.</p>}
       {signedOut
-        ? <LoginChoices theme={appearance.theme} />
+        ? <LoginChoices theme={appearance.theme} restart={Boolean(signInProblem)} />
         : <><p role="alert">The mail service is unavailable.</p><button className="button secondary" onClick={() => void user.refetch()}>Try again</button></>}
     </AuthLayout>;
   }
@@ -152,14 +159,19 @@ function LiveSession() {
 
 function NativeSignIn({ theme }: { theme: ReturnType<typeof useAppearance>['theme'] }) {
   const url = '/api/v1/auth/login?theme=' + encodeURIComponent(theme);
-  useEffect(() => { window.location.replace(url); }, [url]);
+  const navigationStarted = useRef(false);
+  useEffect(() => {
+    if (navigationStarted.current) return;
+    navigationStarted.current = true;
+    window.location.replace(url);
+  }, [url]);
   return <main className="workspace-status"><Wordmark /><p role="status">Opening sign-in…</p></main>;
 }
 
-function LoginChoices({ theme }: { theme: ReturnType<typeof useAppearance>['theme'] }) {
+function LoginChoices({ theme, restart }: { theme: ReturnType<typeof useAppearance>['theme']; restart: boolean }) {
   const providers = useQuery({ queryKey: ['sso-choices'], queryFn: () => read<{ sso: BrandedProvider[] }>('/auth/ui') });
   return <>
-    <a className="button primary" href={'/api/v1/auth/login?theme=' + encodeURIComponent(theme)}>Sign in<ArrowRight /></a>
+    <a className="button primary" href={'/api/v1/auth/login?theme=' + encodeURIComponent(theme)}>{restart ? 'Start a new sign-in' : 'Sign in'}<ArrowRight /></a>
     <SsoButtons providers={providers.data?.sso ?? []} origin={window.location.origin} theme={theme} />
   </>;
 }

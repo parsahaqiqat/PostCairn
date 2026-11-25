@@ -164,7 +164,7 @@ flowchart TD
 
 ### 2.3 Authentication and mail access
 
-**Human:** OIDC/OAuth authorization-code flow with PKCE; prefer Stalwart's own OAuth provider in v1. The backend handles callbacks and stores encrypted upstream access/refresh tokens server-side in a restricted session store. The browser holds only an `HttpOnly`, `Secure`, `SameSite=Lax` session cookie. Validate `state`, PKCE, redirect URI and issuer. Enforce CSRF protection for state-changing cookie-authenticated routes. Sessions have idle and absolute limits, logout and revocation.
+**Human:** OIDC/OAuth authorization-code flow with PKCE; prefer Stalwart's own OAuth provider in v1. The backend handles callbacks and stores encrypted upstream access/refresh tokens server-side in a restricted session store. The browser holds a host-only `HttpOnly`, `SameSite=Lax` session cookie with the `Secure` attribute in production. The loopback-only HTTP demo uses port-specific cookie names for browser compatibility. Validate `state`, PKCE, redirect URI and issuer. Enforce CSRF protection for state-changing cookie-authenticated routes. Sessions have idle and absolute limits, logout and revocation.
 
 **Browser-to-mail:** browser calls a *restricted backend-for-frontend (BFF)* which forwards allowed user JMAP operations under that user's own token. Allow mail methods only; **reject `x:` management methods** on the user proxy, bound request sizes, allowed URLs and attachment types. Do not let a client choose an arbitrary JMAP target (SSRF risk); derive upstream URLs from fixed configuration or validated discovery. Stream large attachments; avoid buffering whole messages.
 

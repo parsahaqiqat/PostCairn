@@ -6,17 +6,18 @@ import { z } from 'zod';
 import { accountPassword, finishTemporaryPassword, passwordRequirement } from './passwords.js';
 import { MailError, mailClient } from '../../../packages/jmap/client.mjs';
 import { ApiError, audit, deployment, equal, hmac, mailBase, pool, randomToken, seal, secret, sha, transaction, unseal } from './system.js';
+import { log } from './log.js';
 
 import { providerClient, ssoCallback } from './sso-oidc.js';
 import { providerSecret, publicSsoProviders, ssoId, type Provider } from './sso-providers.js';
 
 const path = '/api/v1/auth';
-const sessionName = '__Host-pc-session';
-const flowName = '__Host-pc-flow';
-const ssoFlowName = '__Host-pc-sso-flow';
-const ssoPendingName = '__Host-pc-sso-link';
+const sessionName = 'session';
+const ssoPendingName = 'sso-link';
 const appearance = z.enum(['system', 'light', 'dark', 'contrast']).optional();
+const stateToken = z.string().regex(/^[\w-]{43}$/);
 const invalidSession = () => new ApiError(401, 'SIGN_IN_REQUIRED', 'Sign in to continue.');
+const authUnavailable = () => new ApiError(503, 'AUTH_UNAVAILABLE', 'Sign-in is temporarily unavailable. Try again in a moment.');
 const tokenShape = z.object({ access_token: z.string().min(1), refresh_token: z.string().optional(),
   expires_in: z.number().int().positive(), token_type: z.string().transform((value) => value.toLowerCase()).pipe(z.literal('bearer')) });
 type Tokens = z.infer<typeof tokenShape>;
@@ -26,23 +27,45 @@ type Link = Grant & { id: string; account_id: string; username: string };
 type Pending = { provider_id: string; revision: number; subject_hash: string };
 type SsoFlow = { revision: number; nonce: string; verifier: string; theme: string | null };
 
+function cookieScope() {
+  const settings = deployment();
+  const origin = new URL(settings.origin);
+  // WebKit versions can reject Secure cookies over HTTP. Local mode binds to the loopback interface.
+  if (settings.mode === 'local' && origin.protocol === 'http:' && origin.hostname === '127.0.0.1') {
+    return { prefix: 'pc-local-' + (origin.port || '80') + '-', secure: '' };
+  }
+  return { prefix: '__Host-pc-', secure: 'Secure; ' };
+}
+
+const flowName = (state: string, kind = 'flow') => kind + '-' + state.slice(0, 16);
+
 function cookie(request: FastifyRequest, name: string) {
-  const item = request.headers.cookie?.split(';').map((part) => part.trim()).find((part) => part.startsWith(name + '='));
-  const value = item?.slice(name.length + 1);
+  const key = cookieScope().prefix + name + '=';
+  const item = request.headers.cookie?.split(';').map((part) => part.trim()).find((part) => part.startsWith(key));
+  const value = item?.slice(key.length);
   return value && /^[\w-]{43}$/.test(value) ? value : undefined;
 }
 
 function cookieHeader(name: string, value: string, age: number) {
-  return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`;
+  const { prefix, secure } = cookieScope();
+  return `${prefix}${name}=${value}; Path=/; ${secure}HttpOnly; SameSite=Lax; Max-Age=${age}`;
 }
 
 async function exchange(input: Record<string, string>) {
   const response = await fetch(new URL('/auth/token', mailBase()), {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
     body: new URLSearchParams({ client_id: deployment().clientId, ...input }),
-  });
-  if (!response.ok) { await response.body?.cancel(); throw invalidSession(); }
-  return tokenShape.parse(await response.json());
+  }).catch(() => { throw authUnavailable(); });
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    if ((response.status === 400 || response.status === 401) && ['invalid_grant', 'expired_token'].includes(problem?.error)) {
+      throw invalidSession();
+    }
+    throw authUnavailable();
+  }
+  const tokens = tokenShape.safeParse(await response.json().catch(() => undefined));
+  if (!tokens.success) throw authUnavailable();
+  return tokens.data;
 }
 
 
@@ -196,37 +219,50 @@ export function registerAuth(app: FastifyInstance) {
     }).toString();
     if (pendingHash) url.hash = (query.theme ?? 'system') + '/link';
     else if (query.theme) url.hash = query.theme;
-    reply.header('set-cookie', cookieHeader(flowName, browser, 480)).redirect(url.href, 303);
+    return reply.header('set-cookie', cookieHeader(flowName(state), browser, 480)).redirect(url.href, 303);
   });
 
   app.get(path + '/callback', { config: { rateLimit: { max: 45, timeWindow: '1 minute' } } }, async (request, reply) => {
     const parsed = z.object({
-      state: z.string().regex(/^[\w-]{43}$/), code: z.string().min(1).max(4096), iss: z.string().max(2048).optional(),
+      state: stateToken, code: z.string().min(1).max(4096), iss: z.string().max(2048).optional(),
       theme: appearance.catch(undefined),
     }).safeParse(request.query);
-    const retry = () => {
-      if (request.headers.accept?.includes('text/html')) return reply.redirect('/?sign-in=retry', 303);
-      throw invalidSession();
+    const html = request.headers.accept?.includes('text/html');
+    const retry = (reason: 'invalid_callback' | 'issuer_mismatch' | 'missing_cookie' | 'expired_flow' | 'expired_grant' | 'mail_unavailable', clear?: string) => {
+      log(reason === 'mail_unavailable' ? 'warn' : 'info', 'auth.native.retry', { requestId: request.id, reason });
+      if (html) {
+        if (clear) reply.header('set-cookie', cookieHeader(clear, '', 0));
+        const status = reason === 'mail_unavailable' ? 'unavailable' : reason === 'missing_cookie' ? 'cookies' : 'retry';
+        return reply.redirect('/?sign-in=' + status, 303);
+      }
+      throw reason === 'mail_unavailable' ? authUnavailable() : invalidSession();
     };
     if (!parsed.success) {
-      if (request.headers.accept?.includes('text/html')) return retry();
+      if (html) return retry('invalid_callback');
       throw parsed.error;
     }
     const { state, code, iss, theme } = parsed.data;
     const settings = deployment();
-    const browser = cookie(request, flowName);
-    if (!browser || (iss !== undefined && iss.replace(/\/$/, '') !== settings.mailOrigin)) return retry();
+    if (iss !== undefined && iss.replace(/\/$/, '') !== settings.mailOrigin) return retry('issuer_mismatch');
+    const name = flowName(state);
+    const browser = cookie(request, name);
+    if (!browser) return retry('missing_cookie');
     const { rows } = await pool.query<{ verifier: string; sso_pending_hash: string | null }>(
       'DELETE FROM oauth_flows WHERE state_hash=$1 AND browser_hash=$2 AND expires_at>now() RETURNING verifier,sso_pending_hash', [sha(state), sha(browser)]);
-    if (!rows[0]) return retry();
-    const tokens = await exchange({
-      grant_type: 'authorization_code', code, code_verifier: rows[0].verifier, redirect_uri: settings.origin + path + '/callback',
-    }).catch((error) => {
-      if (error instanceof ApiError && error.status === 401) return null;
+    if (!rows[0]) return retry('expired_flow', name);
+    let tokens: Tokens;
+    let account: { id: string; username: string };
+    try {
+      tokens = await exchange({
+        grant_type: 'authorization_code', code, code_verifier: rows[0].verifier, redirect_uri: settings.origin + path + '/callback',
+      });
+      account = await mailClient(mailBase(), `Bearer ${tokens.access_token}`).account();
+    } catch (error) {
+      if (error instanceof ApiError || error instanceof MailError) {
+        return retry(error.status === 401 ? 'expired_grant' : 'mail_unavailable', name);
+      }
       throw error;
-    });
-    if (!tokens) return retry();
-    const account = await mailClient(mailBase(), `Bearer ${tokens.access_token}`).account();
+    }
     const pendingHash = rows[0].sso_pending_hash;
     try {
       if (pendingHash && pendingHash !== pendingFromBrowser(request)) throw linkConflict();
@@ -234,13 +270,13 @@ export function registerAuth(app: FastifyInstance) {
         const linkId = pendingHash ? await linkAccount(db, pendingHash, account, tokens, request.id) : undefined;
         return createSession(db, request, account, tokens, linkId);
       });
-      const headers = [cookieHeader(flowName, '', 0), newSession];
+      const headers = [cookieHeader(name, '', 0), newSession];
       if (pendingHash) headers.push(cookieHeader(ssoPendingName, '', 0));
       return reply.header('set-cookie', headers).redirect(destination(theme), 303);
     } catch (error) {
       if (pendingHash) await revokeNativeToken(tokens.refresh_token ?? tokens.access_token);
       if (pendingHash && error instanceof ApiError && error.code === 'SSO_LINK_CONFLICT') {
-        return reply.header('set-cookie', cookieHeader(ssoPendingName, '', 0)).redirect('/?sso=problem', 303);
+        return reply.header('set-cookie', [cookieHeader(name, '', 0), cookieHeader(ssoPendingName, '', 0)]).redirect('/?sso=problem', 303);
       }
       throw error;
     }
@@ -315,17 +351,19 @@ function registerSsoAuth(app: FastifyInstance) {
     await pool.query('DELETE FROM sso_pending WHERE expires_at<=now()');
     await pool.query("INSERT INTO sso_flows VALUES ($1,$2,$3,$4,$5,$6,$7,now()+interval '8 minutes')",
       [sha(state), sha(browser), id, provider.revision, nonce, verifier, theme ?? null]);
-    return reply.header('set-cookie', [cookieHeader(ssoFlowName, browser, 480), cookieHeader(ssoPendingName, '', 0)])
+    return reply.header('set-cookie', [cookieHeader(flowName(state, 'sso-flow'), browser, 480), cookieHeader(ssoPendingName, '', 0)])
       .redirect(url.href, 303);
   });
 
   app.get(base + '/callback/:id', limit, async (request, reply) => {
     const { id } = z.object({ id: ssoId }).parse(request.params);
-    const state = z.object({ state: z.string().regex(/^[\w-]{43}$/) }).safeParse(request.query);
-    const browser = cookie(request, ssoFlowName);
-    const clearFlow = cookieHeader(ssoFlowName, '', 0);
+    const state = z.object({ state: stateToken }).safeParse(request.query);
+    if (!state.success) return reply.redirect('/?sso=problem', 303);
+    const name = flowName(state.data.state, 'sso-flow');
+    const browser = cookie(request, name);
+    const clearFlow = cookieHeader(name, '', 0);
     const failed = () => reply.header('set-cookie', clearFlow).redirect('/?sso=problem', 303);
-    if (!state.success || !browser) return failed();
+    if (!browser) return failed();
     const { rows: [flow] } = await pool.query<SsoFlow>(
       'DELETE FROM sso_flows WHERE state_hash=$1 AND browser_hash=$2 AND provider_id=$3 AND expires_at>now() '
       + 'RETURNING nonce,verifier,theme,revision', [sha(state.data.state), sha(browser), id]);

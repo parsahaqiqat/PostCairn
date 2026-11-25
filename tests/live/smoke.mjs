@@ -65,7 +65,8 @@ async function checkSmtp(subject, body) {
 
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
 try {
-  const page = await browser.newPage({ colorScheme });
+  const context = await browser.newContext({ colorScheme });
+  const page = await context.newPage();
   await page.goto(base);
   assert.equal((await page.request.get(base + '/api/v1/session')).status(), 401);
   const contract = await (await page.request.get(base + '/api/v1/openapi.json')).json();
@@ -74,13 +75,17 @@ try {
   assert.ok(contract.components.schemas.Submission.properties.html);
   await page.goto(base + '/api/v1/auth/callback');
   await page.getByRole('alert').filter({ hasText: 'This sign-in expired' }).waitFor();
-  await page.getByRole('link', { name: 'Sign in' }).click();
+  await page.getByRole('link', { name: 'Start a new sign-in' }).click();
   await page.getByRole('heading', { name: 'Sign in to your mail' }).waitFor();
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), colorScheme);
   await page.getByLabel('Appearance').selectOption(colorScheme);
   assert.equal(await page.locator('.wordmark').innerText(), 'PostCairn');
   assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'), '/brand/favicon.svg');
   const authOrigin = new URL(page.url()).origin;
+  const otherAttempt = await context.newPage();
+  await otherAttempt.goto(base + '/login');
+  await otherAttempt.getByLabel('Mailbox address').waitFor();
+  await otherAttempt.close();
   const devicePage = await browser.newPage({ colorScheme, viewport: { width: 375, height: 736 } });
   await devicePage.goto(authOrigin + '/device/');
   await devicePage.getByRole('heading', { name: 'Connect a device' }).waitFor();
@@ -118,7 +123,7 @@ try {
   }
   assert.ok((await api('/session')).roles.some(({ role }) => role === 'owner'));
   await api('/mail/folders', 'POST', { name: 'Failed CSRF test' }, { 'x-postcairn-csrf': 'incorrect' }, 403);
-  console.log('OAuth, PKCE, authenticated session and owner enrollment verified');
+  console.log('OAuth recovery, concurrent sign-in tabs, PKCE, session and owner enrollment verified');
 
   const inboundSubject = `Incoming SMTP ${randomUUID()}`;
   const inboundBody = 'This message arrived through the published SMTP listener.';
@@ -449,7 +454,9 @@ try {
     const delivered = await api('/mail/messages/' + apiMessage.id);
     assert.match(delivered.markup, /<strong>سلام<\/strong>/);
     assert.ok(!/<script|<img/i.test(delivered.markup));
-    assert.equal((await page.request.get(base + '/api/v1/admin/mail-queue', { headers })).status(), 401);
+    const serviceOnly = await fetch(base + '/api/v1/admin/mail-queue', { headers, signal: AbortSignal.timeout(5000) });
+    assert.equal(serviceOnly.status, 401);
+    await serviceOnly.body?.cancel();
     await api('/admin/mail-queue');
     const rotated = await api('/admin/api-keys/' + key.id + '/rotate', 'POST', { reason: 'Test rotation' });
     await api('/messages/' + first.id, 'GET', undefined, headers, 401);

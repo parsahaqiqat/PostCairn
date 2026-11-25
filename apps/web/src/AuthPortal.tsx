@@ -123,9 +123,13 @@ export default function AuthPortal() {
         case 'verified':
         case 'denied': setDeviceStatus(result.type); break;
         case 'expired':
-        case 'invalid': setError('This request could not be completed. Check your details or start again.'); break;
+        case 'invalid':
+          setClient(undefined);
+          setConsent('');
+          setError(device ? 'This device request expired. Enter a new device code.' : 'This sign-in could not be completed. Start a new sign-in.');
+          break;
         case 'passkeyUnknown': setError('This passkey is unavailable. Sign in with your password.'); break;
-        default: setError(mfa ? 'Check your verification code and try again.' : 'Check your username and password and try again.');
+        default: setError(mfa ? 'Check your verification code and try again.' : 'Check your mailbox address and password and try again.');
       }
     } catch (problem) {
       setError(problem instanceof DOMException ? 'Sign-in was interrupted. Try again.' : (problem as Error).message);
@@ -145,7 +149,11 @@ export default function AuthPortal() {
   }
 
   const home = config ? new URL('/', config.origin).href : undefined;
-  const newFlow = config ? new URL('/api/v1/auth/login', config.origin).href : undefined;
+  const newFlow = config ? new URL('/api/v1/auth/login', config.origin) : undefined;
+  if (newFlow) {
+    newFlow.searchParams.set('theme', appearance.theme);
+    if (firstParty && signInMode === 'link') newFlow.searchParams.set('sso', 'link');
+  }
   const clientName = firstParty ? 'PostCairn' : client?.name || 'The requesting application';
   const title = deviceStatus === 'verified' ? 'Device connected' : deviceStatus === 'denied' ? 'Request declined'
     : consent ? 'Allow mailbox access?' : device ? 'Connect a device' : 'Sign in to your mail';
@@ -158,7 +166,8 @@ export default function AuthPortal() {
       <label>Device code<input name="code" autoCapitalize="characters" autoComplete="off" maxLength={16} required /></label>
       <button className="button primary">Continue<ArrowRight /></button>
     </form>}
-    {!loading && !device && !client && newFlow && <a className="button primary" href={newFlow}>Start sign-in<ArrowRight /></a>}
+    {!loading && !device && !client && newFlow && <a className="button primary" href={newFlow.href}>Start a new sign-in<ArrowRight /></a>}
+    {!loading && error && !config && <button className="button primary" onClick={() => window.location.reload()}>Try again<ArrowRight /></button>}
     {device && isRequest && !client && !loading && <a className="button secondary" href="/device/">Enter another code</a>}
     {client && !deviceStatus && (consent ? <div className="auth-actions">
       <button className="button primary" disabled={busy} onClick={() => void attempt(() => authorize({ type: 'authConsent', token: consent, query, consent: true }))}>Allow<ArrowRight /></button>
