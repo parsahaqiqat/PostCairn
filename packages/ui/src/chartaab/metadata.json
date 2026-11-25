@@ -1,15 +1,16 @@
 {
   "brand": "chartaab",
-  "revision": "1",
-  "themeSha256": "8203b5ab10296db1986d8dfb73884ae1dd1eca56371603a57295b37b3d9c585e",
+  "product": "postcairn",
+  "revision": "2",
+  "themeSha256": "26102845559f750ec78800d2790da5c586e211b4db7dbd457d5dfa5715e6216b",
   "themes": [
     "system",
     "light",
     "dark"
   ],
   "assets": {
-    "symbol.svg": "4ba8ae47b0c7dabcb6e7013b0a8205acbbcceff3b3fa0a25d9e65e820684a561",
-    "favicon.svg": "cb2e918a09f3fc812266661d0616e9446370de207c1369b0e3d8815d4d333605",
-    "icons.svg": "00f3784678b3e8509997ba1b28c8da8f0c6056f5e83cf4c3d20d5c4289694435"
+    "symbol.svg": "64746c18521172cb02fbb4b8bfb95dde59cf4c1e8eb056b3fa3d08b223a30b33",
+    "favicon.svg": "9f3451383563366447f20e3f8107bf661f79b98625c0ecbadd01d29bd063df30",
+    "icons.svg": "8728af48995a9999fed5e429742a4749c24f6b8a9b4953eb80b7340df16236b1"
   }
 }

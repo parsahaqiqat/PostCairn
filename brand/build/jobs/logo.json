@@ -1,0 +1,140 @@
+[
+{
+"svg": "logo/postcairn.svg",
+"png": "logo/postcairn.png",
+"width": 1600,
+"background": null
+},
+{
+"svg": "logo/postcairn-white.svg",
+"png": "logo/postcairn-white.png",
+"width": 1600,
+"background": "#121316"
+},
+{
+"svg": "logo/postcairn-mono.svg",
+"png": "logo/postcairn-mono.png",
+"width": 1600,
+"background": null
+},
+{
+"svg": "logo/postcairn-grain.svg",
+"png": "logo/postcairn-grain.png",
+"width": 2400,
+"background": null
+},
+{
+"svg": "logo/postcairn-stacked.svg",
+"png": "logo/postcairn-stacked.png",
+"width": 1200,
+"background": null
+},
+{
+"svg": "logo/postcairn-stacked-white.svg",
+"png": "logo/postcairn-stacked-white.png",
+"width": 1200,
+"background": "#121316"
+},
+{
+"svg": "logo/postcairn-wordmark-ink.svg",
+"png": "logo/postcairn-wordmark-ink.png",
+"width": 1600,
+"background": null
+},
+{
+"svg": "logo/postcairn-wordmark-white.svg",
+"png": "logo/postcairn-wordmark-white.png",
+"width": 1600,
+"background": "#121316"
+},
+{
+"svg": "logo/postcairn-endorsed.svg",
+"png": "logo/postcairn-endorsed.png",
+"width": 1600,
+"background": null
+},
+{
+"svg": "logo/postcairn-endorsed-white.svg",
+"png": "logo/postcairn-endorsed-white.png",
+"width": 1600,
+"background": "#121316"
+},
+{
+"svg": "logo/postcairn-clear-space.svg",
+"png": "logo/postcairn-clear-space.png",
+"width": 1600,
+"background": "#FFFFFF"
+},
+{
+"svg": "logo/postcairn-symbol.svg",
+"png": "logo/postcairn-symbol.png",
+"width": 1024,
+"background": null
+},
+{
+"svg": "logo/postcairn-symbol-grain.svg",
+"png": "logo/postcairn-symbol-grain.png",
+"width": 1024,
+"background": null
+},
+{
+"svg": "logo/postcairn-symbol-dark.svg",
+"png": "logo/postcairn-symbol-dark.png",
+"width": 1024,
+"background": "#121316"
+},
+{
+"svg": "logo/postcairn-symbol-small.svg",
+"png": "logo/postcairn-symbol-small.png",
+"width": 1024,
+"background": null
+},
+{
+"svg": "logo/postcairn-symbol-mono.svg",
+"png": "logo/postcairn-symbol-mono.png",
+"width": 1024,
+"background": null
+},
+{
+"svg": "icons/app/apple-touch-icon.svg",
+"png": "icons/app/apple-touch-icon.png",
+"width": 180,
+"background": null
+},
+{
+"svg": "icons/app/icon-512.svg",
+"png": "icons/app/icon-512.png",
+"width": 512,
+"background": null
+},
+{
+"svg": "icons/app/icon-512.svg",
+"png": "icons/app/icon-192.png",
+"width": 192,
+"background": null
+},
+{
+"svg": "icons/app/maskable-512.svg",
+"png": "icons/app/maskable-512.png",
+"width": 512,
+"background": null
+},
+{
+"svg": "icons/app/favicon-16.svg",
+"png": "icons/app/favicon-16.png",
+"width": 16,
+"background": null
+},
+{
+"svg": "icons/app/favicon-16.svg",
+"png": "icons/app/favicon-32.png",
+"width": 32,
+"background": null
+},
+{
+"svg": "icons/app/favicon-16.svg",
+"png": "icons/app/favicon-48.png",
+"width": 48,
+"background": null
+}
+]

@@ -1,0 +1,72 @@
+[
+{
+"html": "screens/html/inbox-light.html",
+"png": "screens/inbox-light.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/inbox-dark.html",
+"png": "screens/inbox-dark.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/compose.html",
+"png": "screens/compose.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/empty-junk.html",
+"png": "screens/empty-junk.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/settings.html",
+"png": "screens/settings.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/signin-light.html",
+"png": "screens/signin-light.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/signin-dark.html",
+"png": "screens/signin-dark.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/admin-overview.html",
+"png": "screens/admin-overview.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/dns-light.html",
+"png": "screens/dns-light.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/dns-dark.html",
+"png": "screens/dns-dark.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/admin-mailboxes.html",
+"png": "screens/admin-mailboxes.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/admin-apikey.html",
+"png": "screens/admin-apikey.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/admin-queue.html",
+"png": "screens/admin-queue.png",
+"sel": "#frame"
+},
+{
+"html": "screens/html/mobile.html",
+"png": "screens/mobile.png",
+"sel": "#frame"
+}
+]

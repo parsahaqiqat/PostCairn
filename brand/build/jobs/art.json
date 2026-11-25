@@ -1,0 +1,26 @@
+[
+{
+"html": "art/html/github-social.html",
+"png": "github/social-preview.png",
+"sel": "#frame",
+"scale": 1
+},
+{
+"html": "art/html/readme-light.html",
+"png": "github/readme-header-light.png",
+"sel": "#frame",
+"scale": 1
+},
+{
+"html": "art/html/readme-dark.html",
+"png": "github/readme-header-dark.png",
+"sel": "#frame",
+"scale": 1
+},
+{
+"html": "art/html/email-logo.html",
+"png": "email/postcairn-email-600.png",
+"sel": "#frame",
+"scale": 1
+}
+]
