@@ -28,7 +28,7 @@ async function signIn(page, address, password) {
 
 async function checkAdminDesign(page) {
   const areas = new Map([
-    ['/admin', 'Overview'], ['/admin/domains', 'Domains'], ['/admin/users', 'Mailboxes'],
+    ['/admin', 'Overview'], ['/admin/domains', 'Domains'], ['/admin/users', 'Mailboxes'], ['/admin/storage-rules', 'Storage rules'],
     ['/admin/api-keys', 'API keys'], ['/admin/operations/mail-queue', 'SMTP delivery queue'],
     ['/admin/send-jobs', 'API submissions'], ['/admin/policies', 'Sending policies'],
     ['/admin/templates', 'Message templates'], ['/admin/audit', 'Audit log'],
@@ -73,7 +73,7 @@ async function checkAdminDesign(page) {
   await expect(page.getByRole('heading', { name: 'Overview', exact: true, level: 1 })).toBeFocused();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await page.setViewportSize({ width: 1280, height: 900 });
-  console.log('Chartaab colors and typography verified on all nine administration sections at desktop and mobile widths');
+  console.log(`Chartaab colors and typography verified on all ${areas.size} administration sections at desktop and mobile widths`);
 }
 
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
@@ -229,9 +229,10 @@ try {
     const domains = await (await fetch('/api/v1/admin/domains')).json();
     const users = await (await fetch('/api/v1/admin/users')).json();
     const denied = await fetch('/api/v1/admin/api-keys');
-    return { domains: domains.data.map(({ name }) => name), users: users.data.map(({ domain }) => domain), denied: denied.status };
+    const retention = await fetch('/api/v1/admin/storage-rules/retention');
+    return { domains: domains.data.map(({ name }) => name), users: users.data.map(({ domain }) => domain), denied: denied.status, retention: retention.status };
   });
-  assert.deepEqual(scoped, { domains: [domain], users: [domain], denied: 403 });
+  assert.deepEqual(scoped, { domains: [domain], users: [domain], denied: 403, retention: 403 });
   await roles.getByRole('button', { name: 'Remove', exact: true }).click();
   await expect(roles.getByText('No delegated roles')).toBeVisible();
   assert.equal(await member.evaluate(async () => (await fetch('/api/v1/session')).status), 401);
@@ -279,6 +280,7 @@ try {
   await owner.getByRole('button', { name: 'Audit log', exact: true }).click();
   await expect(owner.getByRole('row').filter({ hasText: 'account.suspend' }).filter({ hasText: 'Verify mailbox suspension' }).first()).toBeVisible();
   console.log('Mailbox suspension confirmation, sign-in denial, restoration and audit reasons verified');
+
 } finally {
   await browser.close();
 }

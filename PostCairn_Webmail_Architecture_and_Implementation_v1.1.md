@@ -1516,7 +1516,8 @@ The UI does not receive the API key pepper, upstream service-management token or
 | Message processing | Vacation response, forwarding, folder classification | Sieve where available |
 | API sending | Scopes, quotas, IP restrictions, key lifetime | PostCairn gateway |
 | Encryption | TLS policy, user encryption-at-rest option | Stalwart; deployment certificates |
-| Retention | Trash cleanup, logs, backup retention | Stalwart/app policy; compliance review |
+| Retention | Trash and Junk cleanup, logs, backup retention | PostCairn exposes the installation's Stalwart Trash and Junk retention period. Saved messages and their attachments share a retention period. Log and backup retention are managed separately. |
+| Scheduled mailbox actions | Apply a quota change or deactivate a mailbox at a specified time | PostCairn checks scope and mailbox eligibility at execution, records the result, and allows cancellation while pending. |
 | Security events | Alert thresholds, lockout, disable sending | PostCairn + mail engine |
 
 ### 13.2 Type-safe rule schema

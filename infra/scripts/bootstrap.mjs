@@ -22,7 +22,7 @@ if (current) {
     || Object.entries(state).some(([key, value]) => current[key] !== value)) {
     throw new Error('Mail configuration or datastore differs from the bootstrap record. Review migration and restore state.');
   }
-  if (current.managerRoleRevision === 2 && current.storageRevision === 1) {
+  if (current.managerRoleRevision === 3 && current.storageRevision === 1) {
     console.log('Stalwart bootstrap record verified.');
     process.exit(0);
   }
@@ -91,7 +91,8 @@ try {
     'authenticate', 'sysDomainGet', 'sysDomainQuery', 'sysDomainCreate', 'sysDomainUpdate',
     'sysAccountGet', 'sysAccountQuery', 'sysAccountCreate', 'sysAccountUpdate',
     'sysQueuedMessageGet', 'sysQueuedMessageQuery', 'sysQueuedMessageUpdate', 'sysQueuedMessageDestroy',
-    'sysActionCreate', 'actionPauseMtaQueue', 'actionResumeMtaQueue',
+    'sysActionCreate', 'actionPauseMtaQueue', 'actionResumeMtaQueue', 'actionReloadSettings',
+    'sysDataRetentionGet', 'sysDataRetentionUpdate',
   ];
   function explicitPermissions(permissions, mode) {
     return {
@@ -152,7 +153,7 @@ try {
       status: { '@type': 'Pending', due: new Date().toISOString() },
     });
   }
-  identities = { domainId, ownerId, managerId, serviceId, clientId, managerRoleRevision: 2, storageRevision: 1, storageBackend: current?.storageBackend ?? (current ? 'existing' : 'minio') };
+  identities = { domainId, ownerId, managerId, serviceId, clientId, managerRoleRevision: 3, storageRevision: 1, storageBackend: current?.storageBackend ?? (current ? 'existing' : 'minio') };
 } finally {
   server.kill('SIGTERM');
   const force = setTimeout(() => server.kill('SIGKILL'), 8000);

@@ -55,6 +55,14 @@ Use **Suspend access** to block sign-in and end the user's active PostCairn sess
 
 While creating a mailbox or resetting its password, enable **Require password change at next sign-in** to issue a temporary password. The password expires after 24 hours. PostCairn opens the password-change page before granting access to its mailbox and administration routes. After the user sets a new password, Stalwart revokes previous sign-in grants and the user signs in with the new password. The reset workflow also supports setting a permanent password.
 
+### Storage rules and scheduled changes
+
+Open **Administration → Storage rules** to schedule a mailbox quota change or deactivation. Choose a mailbox and time, enter an audit reason, and preview the action before confirming. Domain administrators can schedule changes for eligible mailboxes within their domains. A deactivated mailbox keeps its mail and can be reopened from **Mailboxes → Restore access**. The task list shows scheduled changes and their outcomes. Cancel a pending task there. PostCairn rechecks permissions and the target mailbox when a task runs. A quota task fails if the current limit differs from both its preview and its requested limit.
+
+An installation owner can set how many days messages stay in **Trash and Junk**, or disable automatic cleanup. This affects every mailbox in the installation. The mail engine removes eligible messages and their attachments on its own schedule. Use `365` for a one-year period in these folders. Images and attachments inside saved mail follow the message’s retention period. JMAP does not support removing one part from a stored message in place. [Mail retention](https://stalw.art/docs/email/mailboxes/retention/)
+
+When upgrading from an earlier build, run `./postcairn stop` before `./postcairn up` so the mail bootstrap can update the management permissions while the mail store is offline. Pending tasks stay in the database and resume when the worker starts.
+
 ## Domains and DNS
 
 Before the first `up`, copy `.env.example` to `.env` and set `MAIL_DOMAIN` if you want a different primary domain. In an existing installation, select **Administration → Domains → Add domain** to add another domain. [Local configuration template](.env.example)

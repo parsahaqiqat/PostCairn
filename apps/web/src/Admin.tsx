@@ -8,16 +8,18 @@ import { Modal } from './ui';
 import { DnsSetup } from './DnsSetup';
 import { Policies } from './Policies';
 import { Templates } from './Templates';
+import { StorageRules } from './StorageRules';
 
 type Row = Record<string, unknown>;
 const roleLabels = { security_admin: 'Security administrator', domain_admin: 'Domain administrator',
   mail_operator: 'Mail operator', compliance_reviewer: 'Compliance reviewer' };
 type Grant = { role: keyof typeof roleLabels; domain: string };
-type Area = 'overview' | 'domains' | 'users' | 'api-keys' | 'mail-queue' | 'send-jobs' | 'policies' | 'templates' | 'audit';
+type Area = 'overview' | 'domains' | 'users' | 'storage-rules' | 'api-keys' | 'mail-queue' | 'send-jobs' | 'policies' | 'templates' | 'audit';
 const areas: { id: Area; label: string; profile: string[] }[] = [
   { id: 'overview', label: 'Overview', profile: ['owner'] },
   { id: 'domains', label: 'Domains', profile: ['owner', 'security_admin', 'domain_admin'] },
   { id: 'users', label: 'Mailboxes', profile: ['owner', 'security_admin', 'domain_admin'] },
+  { id: 'storage-rules', label: 'Storage rules', profile: ['owner', 'security_admin', 'domain_admin'] },
   { id: 'api-keys', label: 'API keys', profile: ['owner'] },
   { id: 'mail-queue', label: 'SMTP delivery queue', profile: ['owner', 'security_admin', 'mail_operator'] },
   { id: 'send-jobs', label: 'API submissions', profile: ['owner'] },
@@ -26,7 +28,7 @@ const areas: { id: Area; label: string; profile: string[] }[] = [
   { id: 'audit', label: 'Audit log', profile: ['owner', 'security_admin', 'compliance_reviewer'] },
 ];
 const areaIcons = { overview: Dashboard, domains: Globe, users: UsersRound, 'api-keys': KeyRound,
-  'mail-queue': Server, 'send-jobs': Mail, policies: Shield, templates: Clipboard, audit: Clipboard };
+  'storage-rules': Server, 'mail-queue': Mail, 'send-jobs': Mail, policies: Shield, templates: Clipboard, audit: Clipboard };
 const adminPath = (area: Area) => area === 'overview' ? '/admin' : area === 'mail-queue' ? '/admin/operations/mail-queue' : '/admin/' + area;
 const value = (row: Row, key: string) => typeof row[key] === 'string' ? row[key] as string : '';
 const show = (value: unknown) => value === null || value === undefined || value === '' ? '—'
@@ -86,8 +88,9 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
   if (!security && scopedDomain) queueSearch.set('domain', scopedDomain);
   const queryPath = area === 'mail-queue' ? '?' + queueSearch : area === 'send-jobs' ? '?position=' + position : '';
 
+  const sectionLoadsData = area === 'policies' || area === 'templates' || area === 'storage-rules';
   const result = useQuery({ queryKey: ['admin', area, queryPath], queryFn: () => read<Row | Row[]>('/admin/' + area + queryPath),
-    enabled: !dnsId && area !== 'policies' && area !== 'templates' && allowed.some(({ id }) => id === area) });
+    enabled: !dnsId && !sectionLoadsData && allowed.some(({ id }) => id === area) });
   const domains = useQuery({ queryKey: ['admin', 'domains', ''], queryFn: () => read<Row[]>('/admin/domains'), enabled: modal === 'user' || modal === 'roles' });
   const accountPath = '/admin/users/' + (mailbox ? value(mailbox, 'id') : '');
   const grants = useQuery({ queryKey: ['admin', accountPath, 'roles'], queryFn: () => read<Grant[]>(accountPath + '/roles'), enabled: modal === 'roles' && Boolean(mailbox) });
@@ -189,9 +192,10 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
       <header className="admin-heading"><div><p className="page-context">Administration</p><h1 id="admin-heading" ref={headingRef} tabIndex={-1}>{heading}</h1></div><span className="account-label" dir="ltr"><UsersRound />{user.username}</span></header>
       {note && <p role="status" className="admin-note">{note}</p>}
       {(error || result.error) && <p role="alert" className="compose-error">{error || result.error?.message}</p>}
-      {area !== 'policies' && area !== 'templates' && result.isPending && <p role="status">Loading…</p>}
+      {!sectionLoadsData && result.isPending && <p role="status">Loading…</p>}
       {area === 'policies' && <Policies user={user} />}
       {area === 'templates' && <Templates user={user} />}
+      {area === 'storage-rules' && <StorageRules user={user} />}
       {area === 'overview' && data && !Array.isArray(data) && <div className="overview-cards">
         <article><Shield /><h2>Infrastructure readiness</h2><p className="status-pill"
           data-tone={data.readiness === 'locally_operational' ? 'success' : 'warning'}>{data.readiness === 'locally_operational' ? 'Locally operational' : data.readiness === 'transport_action_required' ? 'Transport action required' : 'DNS action required'}</p></article>
@@ -206,7 +210,10 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
           <a className="button secondary" href={'/admin/domains/' + encodeURIComponent(value(row, 'id')) + '/dns'}>DNS setup</a>} />
       </>}
       {area === 'users' && <>
-        <button className="button primary" onClick={() => { setError(''); setModal('user'); }}>Create mailbox</button>
+        <div className="admin-toolbar">
+          <button className="button primary" onClick={() => { setError(''); setModal('user'); }}>Create mailbox</button>
+          <button className="button secondary" onClick={() => reset('storage-rules')}>Schedule mailbox changes</button>
+        </div>
         <Table rows={rows.map((row) => ({
           ...row, storage: formatStorage(row.usedDiskQuota), quota: mailboxLimit(row) ? formatStorage(mailboxLimit(row)) : 'Server default',
           access: row.passwordChange === 'required' ? 'Password change required'

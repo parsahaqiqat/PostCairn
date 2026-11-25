@@ -824,6 +824,7 @@ kbd {
 .policy-editor { padding: var(--pc-space-4); border: 1px solid var(--line); border-radius: var(--pc-radius-lg); background: var(--quiet); }
 .policy-editor h2 { font-size: var(--size-title-4, 19px); font-weight: var(--font-weight-semibold, 600); }
 .policy-editor .inline-form { padding: 0; }
+.storage-task-summary { display: grid; gap: var(--pc-space-1); min-inline-size: 0; overflow-wrap: anywhere; }
 .admin-workspace { display: grid; grid-template-columns: 64px var(--navigation-width) minmax(0, 1fr); min-height: 100dvh; }
 .admin-rail, .admin-nav { position: sticky; inset-block-start: 0; align-self: start; min-height: 100dvh; }
 .admin-nav { max-height: 100dvh; overflow: auto; padding: 0 var(--pc-space-4) var(--pc-space-4); background: var(--canvas); border-inline-end: 1px solid var(--line); }

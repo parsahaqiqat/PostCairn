@@ -5,6 +5,7 @@ import type { Payload } from './jobs.js';
 import { submitDraft } from './mailbox.js';
 import { ApiError, mailBase, pool, secret, serviceAddress, transaction, unseal } from './system.js';
 import { log } from './log.js';
+import { processStorageTask } from './storage-rules.js';
 
 type Job = { id: string; key_id: string; sealed_payload: string };
 let stopping = false;
@@ -53,6 +54,21 @@ async function processNext() {
   return true;
 }
 
+async function runStorageTasks() {
+  let failed = false;
+  while (!stopping) {
+    try {
+      await processStorageTask();
+      failed = false;
+    } catch {
+      if (!failed) log('warn', 'storage.worker_unavailable');
+      failed = true;
+    }
+    if (!stopping) await sleep(4000);
+  }
+}
+
+const storageTasks = runStorageTasks();
 while (!stopping) {
   try {
     const busy = await processNext();
@@ -64,4 +80,5 @@ while (!stopping) {
     await sleep(5000);
   }
 }
+await storageTasks;
 await pool.end();

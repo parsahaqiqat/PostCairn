@@ -187,7 +187,7 @@ async function verify() {
     for (const colorScheme of ['light', 'dark']) {
       console.log(`Verifying live browser workflows in ${colorScheme} mode.`);
       environment.POSTCAIRN_TEST_COLOR_SCHEME = colorScheme;
-      for (const test of ['smoke', 'admin-workflows', 'media-contacts']) command(process.execPath, [`tests/live/${test}.mjs`]);
+      for (const test of ['smoke', 'admin-workflows', 'storage-rules', 'media-contacts']) command(process.execPath, [`tests/live/${test}.mjs`]);
     }
     command(process.execPath, ['tests/live/storage-codec.mjs']);
     await checkLogs(origin);

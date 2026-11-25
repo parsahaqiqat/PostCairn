@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
-import type { PoolClient } from 'pg';
 import { z } from 'zod';
 import { changed, MailError } from '../../../packages/jmap/client.mjs';
 import { session, type Session } from './auth.js';
+import { domainList, forbidden, lockMailbox, mailboxForAdmin, owns, permits, security,
+  setMailboxAccess, setMailboxQuota, type Account, type Alias, type Domain } from './admin-accounts.js';
+import { registerStorageRules } from './storage-rules.js';
 import { issue, keyPolicy } from './jobs.js';
 import { accountPassword, resetMailboxPassword, type PasswordPhase } from './passwords.js';
 import { canVerify, challengeHost, domainVerification, inspectDns } from './dns.js';
@@ -26,16 +28,6 @@ const queueQuery = z.object({
 const storageLimit = z.number().int().min(0).max(10 * 1024 ** 4).nullable();
 const queueFields = ['id', 'createdAt', 'nextRetry', 'nextNotify', 'envId', 'returnPath', 'recipients', 'priority', 'size'];
 type QueueItem = { id: string; returnPath: string; recipients: Record<string, { retryDue?: string; status?: { '@type'?: string } }>; [key: string]: unknown };
-type Domain = { id: string; name: string; description?: string; aliases?: Record<string, boolean>; dnsZoneFile?: string | null };
-type Alias = { name: string; domainId: string; enable: boolean; description?: string };
-type Account = { '@type'?: string; roles?: { '@type'?: string }; quotas?: { maxDiskQuota?: number }; usedDiskQuota?: number; id: string; name: string; domainId: string; description?: string; aliases?: Record<string, Alias>; permissions?: { '@type': string; disabledPermissions?: Record<string, boolean>; enabledPermissions?: Record<string, boolean> } };
-
-const owns = (user: Session) => user.roles.some(({ role, domain }) => role === 'owner' && domain === '');
-const security = (user: Session) => owns(user) || user.roles.some(({ role, domain }) => role === 'security_admin' && domain === '');
-const permits = (user: Session, domain: string, role: string) => security(user) ||
-  user.roles.some((grant) => grant.role === role && grant.domain === domain);
-
-function forbidden(): never { throw new ApiError(403, 'FORBIDDEN', 'Your role does not permit this action.'); }
 async function requireAdmin(request: FastifyRequest, mutate = false) {
   const user = await session(request, mutate);
   if (!user.roles.length) forbidden();
@@ -59,28 +51,6 @@ function domainOf(address: string) {
   return address.toLowerCase().split('@').at(-1) ?? '';
 }
 
-async function domainList() {
-  const query = await managementCall<{ ids: string[] }>('Domain/query', { limit: 200 });
-  return query.ids.length ? (await managementCall<{ list: Domain[] }>('Domain/get', {
-    ids: query.ids, properties: ['id', 'name', 'description', 'aliases'],
-  })).list : [];
-}
-
-async function mailboxForAdmin(actor: Session, id: string, action: 'access' | 'quota' | 'aliases', db: Pick<PoolClient, 'query'> = pool) {
-  const result = await managementCall<{ list: Account[] }>('Account/get', {
-    ids: [id], properties: ['id', '@type', 'name', 'domainId', 'roles', 'permissions', ...(action === 'aliases' ? ['aliases'] : [])],
-  });
-  const account = result.list[0];
-  const domain = (await domainList()).find((item) => item.id === account?.domainId);
-  if (!account || account['@type'] !== 'User' || !domain || !permits(actor, domain.name, 'domain_admin')) forbidden();
-  const service = domain.name === deployment().domain && ['postcairn-manager', 'notifications'].includes(account.name);
-  const system = domain.name === deployment().domain && account.name === 'owner';
-  const privileged = (account.roles?.['@type'] && account.roles['@type'] !== 'User')
-    || (await db.query('SELECT 1 FROM app_roles WHERE account_id=$1', [id])).rowCount;
-  if (service || ((system || privileged) && (action !== 'quota' || !owns(actor)))) forbidden();
-  return account;
-}
-
 async function delegationTarget(id: string) {
   const { list } = await managementCall<{ list: Account[] }>('Account/get', {
     ids: [id], properties: ['id', '@type', 'name', 'domainId', 'roles'],
@@ -101,6 +71,7 @@ async function changeRole(request: FastifyRequest, grant: boolean) {
     throw new ApiError(404, 'DOMAIN_NOT_FOUND', 'Choose a domain managed by this installation.');
   }
   await transaction(async (db) => {
+    await lockMailbox(db, id);
     const result = await db.query(grant
       ? 'INSERT INTO app_roles(account_id,role,domain) VALUES($1,$2,$3) ON CONFLICT DO NOTHING'
       : 'DELETE FROM app_roles WHERE account_id=$1 AND role=$2 AND domain=$3', [id, role, domain]);
@@ -166,6 +137,7 @@ async function changeQueue(request: FastifyRequest, action: 'retry' | 'reschedul
 }
 
 export function registerAdmin(app: FastifyInstance) {
+  registerStorageRules(app, requireAdmin);
   app.get(prefix + '/overview', async (request) => {
     const actor = await requireOwner(request);
     const counts = await pool.query('SELECT status,count(*)::int AS total FROM send_jobs GROUP BY status');
@@ -291,18 +263,10 @@ export function registerAdmin(app: FastifyInstance) {
     const actor = await requireAdmin(request, true);
     const { id } = z.object({ id: identifier }).parse(request.params);
     const { suspend, reason } = z.object({ suspend: z.boolean(), reason: z.string().trim().min(3).max(500).optional() }).parse(request.body);
-    const account = await mailboxForAdmin(actor, id, 'access');
-    const settings = account.permissions ?? { '@type': 'Inherit' };
-    if (settings['@type'] === 'Replace') throw new ApiError(409, 'CUSTOM_ACCOUNT_POLICY', 'This account uses a custom upstream permission policy.');
-    const disabled = { ...settings.disabledPermissions };
-    if (suspend) disabled.authenticate = true;
-    else delete disabled.authenticate;
-    const result = await managementCall('Account/set', { update: { [id]: { permissions: {
-      '@type': 'Merge', enabledPermissions: settings.enabledPermissions ?? {}, disabledPermissions: disabled,
-    } } } });
-    changed(result, 'updated', id);
     await transaction(async (db) => {
-      if (suspend) await db.query('DELETE FROM oauth_sessions WHERE account_id=$1', [id]);
+      await lockMailbox(db, id);
+      const account = await mailboxForAdmin(actor, id, 'access', db);
+      await setMailboxAccess(db, account, suspend);
       await audit(db, actor.accountId, suspend ? 'account.suspend' : 'account.restore', id, request.id, 'success', reason ? { reason } : {});
     });
     return { data: { id, suspended: suspend } };
@@ -312,10 +276,12 @@ export function registerAdmin(app: FastifyInstance) {
     const actor = await requireAdmin(request, true);
     const { id } = z.object({ id: identifier }).parse(request.params);
     const { quotaBytes } = z.object({ quotaBytes: storageLimit }).strict().parse(request.body);
-    await mailboxForAdmin(actor, id, 'quota');
-    const result = await managementCall('Account/set', { update: { [id]: { 'quotas/maxDiskQuota': quotaBytes || null } } });
-    changed(result, 'updated', id);
-    await audit(pool, actor.accountId, 'account.quota', id, request.id, 'success', { quotaBytes });
+    await transaction(async (db) => {
+      await lockMailbox(db, id);
+      await mailboxForAdmin(actor, id, 'quota', db);
+      await setMailboxQuota(id, quotaBytes);
+      await audit(db, actor.accountId, 'account.quota', id, request.id, 'success', { quotaBytes });
+    });
     return { data: { id, quotaBytes } };
   });
 
