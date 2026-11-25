@@ -1,0 +1,14 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "specimen-api-key"
+description = "Specimen design system API key"
+regex = '''\bdsp_[A-Za-z0-9_-]{24,}\b'''
+keywords = ["dsp_"]
+
+[[rules]]
+id = "postcairn-api-key"
+description = "PostCairn sending API key"
+regex = '''\bpc_live_[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}'''
+keywords = ["pc_live_"]

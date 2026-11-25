@@ -3,9 +3,13 @@
 test-results
 playwright-report
 .git
-.env*
+**/.env*
+**/.netrc
+**/.npmrc
 infra/secrets
 packages/ui/src/generated
 *.log
 **/*.pem
 **/*.key
+**/*.p12
+**/*.pfx

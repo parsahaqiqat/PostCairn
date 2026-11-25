@@ -110,7 +110,12 @@ try {
   }
   const identity = await api('/session');
   csrf = identity.csrf;
-  if (identity.setupAvailable) await api('/setup', 'POST', { token: readLocalSecret('app/enrollment') }, {}, 204);
+  if (identity.setupAvailable) {
+    await page.getByRole('button', { name: 'Owner setup', exact: true }).click();
+    await page.getByLabel('One-time enrollment code').fill(readLocalSecret('app/enrollment'));
+    await page.getByRole('button', { name: 'Activate', exact: true }).click();
+    await page.getByRole('link', { name: 'Administration' }).waitFor();
+  }
   assert.ok((await api('/session')).roles.some(({ role }) => role === 'owner'));
   await api('/mail/folders', 'POST', { name: 'Failed CSRF test' }, { 'x-postcairn-csrf': 'incorrect' }, 403);
   console.log('OAuth, PKCE, authenticated session and owner enrollment verified');

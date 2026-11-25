@@ -25,7 +25,7 @@ With SSH, use `git clone git@github.com:Parsahaqiqat/PostCairn.git` instead. Acc
 
 ## Run locally
 
-Install Docker with the Compose plugin and start the Docker engine. Run this from the project root.
+Install Docker with the Compose plugin and start the Docker engine. Git and Docker are enough for the standard installation. Run this from the project root.
 
 ```sh
 ./postcairn up
@@ -41,6 +41,8 @@ For first sign-in, run the following on the Docker host in a private terminal. I
 
 Sign in and select **Owner setup**. Enter the enrollment code to activate **Administration**. Use `./postcairn status` to check the containers and `./postcairn stop` to stop them while keeping the data. `docker compose up --build -d` is also supported. On startup failure, use `docker compose ps -a` and `docker compose logs init-secrets mail-bootstrap db-migrate` to find which setup step needs attention.
 
+To check a new installation, open **Administration → Mailboxes** and create a test mailbox on the default domain. Sign in to it in a separate browser session, complete the temporary password change, and send a message to the owner. Confirm the message appears in the owner's inbox and open **Administration → Domains → DNS setup** to see the records for a public deployment. If a default port is in use, copy `.env.example` to `.env` and adjust the affected bindings. For the web port, update both site URLs, `EDGE_HTTP_PUBLISH` and `EDGE_LOCAL_PORT` together.
+
 For a personal or evaluation installation, start with the loopback defaults and set your mailbox name, signature, default message font and appearance in the UI. For a team, add owned domains, delegate mailbox administration, configure quotas and sending policies, and publish approved templates and shared contacts. The [.env template](.env.example) lists host-level settings for both setups.
 
 ## Mailboxes and passwords
@@ -48,6 +50,8 @@ For a personal or evaluation installation, start with the loopback defaults and 
 Open **Administration → Mailboxes** to see each account’s storage use and quota. Use **Edit quota** to set the limit in MiB. Clear the field to use Stalwart’s default.
 
 Use **Edit aliases** to add alternate addresses in the mailbox's domain. The installation owner can grant and remove installation or domain roles through **Manage roles**. Removing a role signs out the affected user’s PostCairn sessions.
+
+Use **Suspend access** to block sign-in and end the user's active PostCairn sessions. The confirmation shows the affected address and asks for a reason, which appears in **Administration → Audit log**. Use **Restore access** to allow sign-in again.
 
 While creating a mailbox or resetting its password, enable **Require password change at next sign-in** to issue a temporary password. The password expires after 24 hours. PostCairn opens the password-change page before granting access to its mailbox and administration routes. After the user sets a new password, Stalwart revokes previous sign-in grants and the user signs in with the new password. The reset workflow also supports setting a permanent password.
 
@@ -134,6 +138,10 @@ Use `./postcairn logs api`, `./postcairn logs worker` or `./postcairn logs --fol
 
 The Compose application, edge and mail services use the local Docker logging driver with rotation. Configure `POSTCAIRN_LOG_MAX_SIZE` and `POSTCAIRN_LOG_MAX_FILES` in `.env`. Set `POSTCAIRN_LOG_LEVEL=warn` to suppress informational app events. Restrict Docker access and include log retention in your deployment policy.
 
+Plan backups around the Compose volumes `postgres_data`, `stalwart_etc`, `stalwart_data`, `minio_data`, `runtime_secrets`, `caddy_data` and `caddy_config`, along with your private deployment configuration. Keep the original runtime secrets in encrypted backups with separately controlled access. Stop the stack for a coordinated offline snapshot, or follow supported database and mail backup procedures. Verify restoration in an isolated deployment before upgrading the live stack. `./postcairn stop` preserves volumes. `docker compose down --volumes` deletes them. [Backup and recovery requirements](PostCairn_Webmail_Architecture_and_Implementation_v1.1.md#152-backups)
+
+Keep `.env`, certificate keys and credentials out of Git and Docker build contexts. Runtime secrets are generated on the host. Store issued sending keys in an application secret store and supply a read-only Specimen token only when refreshing the design snapshot. If a secret is shared or committed, revoke and replace it at the issuer.
+
 ## Development and verification
 
 With Node.js 24, pnpm and Docker available, install the dependencies and run the full verification suite.
@@ -143,10 +151,12 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-`pnpm verify` runs type checks, builds the web app, scans the bundle for embedded Specimen keys, and runs browser workflows in both light and dark mode. It brings up a disposable Compose project on temporary loopback ports to test sign-in, DNS and SMTP diagnostics, aliases and role scoping, bilingual composing, draft and send retries, folder management, search, attachment forwarding, incoming filters, queue operations, the Mail API, sending policies, SMTP-to-inbox delivery, anonymous relay rejection, MinIO encryption, request-log redaction and restart persistence. It removes the test installation at the end. Run `pnpm test:live` for the live suite, or `pnpm dev` to open the sample mailbox without Docker.
+`pnpm verify` runs type checks, builds the web app, scans the bundle for embedded API keys, and runs browser workflows in both light and dark mode. It brings up a disposable Compose project on temporary loopback ports to test owner enrollment, DNS and SMTP diagnostics, mailbox suspension and restoration, aliases and role scoping, bilingual composing, draft and send retries, folder management, search, attachment forwarding, incoming filters, queue operations, the Mail API, sending policies, SMTP-to-inbox delivery, anonymous relay rejection, MinIO encryption, request-log redaction and restart persistence. It removes the test installation at the end. Run `pnpm test:live` for the live suite, or `pnpm dev` to open the sample mailbox without Docker.
+
+GitHub Actions runs verification on Linux and scans Git history with Gitleaks, including rules for Specimen and PostCairn API keys. To repeat the history scan locally with Gitleaks installed, run `gitleaks git --redact=100 --log-opts=--all .`.
 
 The suite uses Playwright Chromium or an installed Google Chrome. It installs Playwright Chromium when a browser is needed. Some Linux systems need Chromium's system dependencies installed first. [Playwright browser setup](https://playwright.dev/docs/browsers#install-system-dependencies)
 
 ## Architecture items still open
 
-The full release contract still calls for selection-level rich-text editing, distribution groups, broader Stalwart policy controls, an MFA posture report, backup automation and restoration drills. The developer contract still needs a supported API attachment flow, approved service-identity HTML templates, generated SDKs and optional webhooks. Production Linux builds, external SMTP interoperability, trusted mail TLS and certificate renewal need verification on an owned deployment. [Full release criteria](PostCairn_Webmail_Architecture_and_Implementation_v1.1.md#18-acceptance-criteria-and-adversarial-test-matrix)
+Prioritize a backup and restore drill, public mail and certificate renewal on an owned domain, and stronger admin controls for MFA and failed submission jobs. The release contract also calls for distribution groups, broader mail policy controls, selection-level rich-text formatting, API attachments, approved HTML templates for service identities, generated SDKs and optional webhooks. Native Linux images still need release validation on both supported architectures. [Implementation status and release criteria](PostCairn_Webmail_Architecture_and_Implementation_v1.1.md#implementation-status)

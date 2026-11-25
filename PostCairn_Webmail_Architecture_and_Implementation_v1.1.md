@@ -11,6 +11,22 @@
 
 ---
 
+## Implementation status
+
+Use the [README](README.md#run-locally) to install the current checkout. The version 1.1 sections below define the target architecture and release contract.
+
+| Area | Current implementation | Next verification or improvement |
+|---|---|---|
+| Installation | Compose provisions secrets, database migrations, Stalwart, MinIO and the web service. The verification suite exercises clean loopback setup, owner enrollment and restart with preserved data. | Run native Linux release checks on `amd64` and `arm64`, and rehearse a complete restore before a release. |
+| Administration | Domain and DNS setup, mailboxes, aliases, quotas, scoped delegation, password resets, suspension, audit, SMTP queue controls and a separate API submission view. | Add server-side mailbox search and pagination. The current directory reads up to 200 upstream accounts before role filtering. Add admin MFA posture and safe failed-submission recovery. Verify suspension across native mail clients. |
+| Webmail and design | Bilingual direction, alignment and font controls, incoming mail, drafts, folders, filters, contacts, and inline images. Builds verify the bundled Specimen Chartaab stylesheet and brand asset hashes. Browser checks cover light and dark appearance. | Add selection-level rich-text formatting and distribution groups. |
+| Delivery | Local inbound SMTP and anonymous relay rejection have automated checks. The admin DNS guide and transport probes expose required records and TLS checks. | Verify external delivery, SPF/DKIM/DMARC alignment and certificate renewal on an owned deployment. |
+| Security and recovery | Runtime generated secrets, an encrypted private mail blob store, selected encrypted database fields, redacted application logs and repository credential scanning. | Automate encrypted off-host backups and verify recovery of data and encryption material together. |
+
+Confirm the project license before public distribution. Complete the release checks in [§18](#18-acceptance-criteria-and-adversarial-test-matrix) before publishing a stable release.
+
+---
+
 ## 0. Important decisions and boundaries
 
 1. **Do not write a mail-transfer agent from scratch.** Use **Stalwart Community** for SMTP, IMAP, JMAP, mailbox storage, mail routing, spam filtering and DKIM. Build PostCairn's own webmail, management experience and developer-facing API on top.
@@ -379,13 +395,15 @@ All external endpoints have OpenAPI schemas and stable machine-readable error co
 ### 5.3 Example: programmatic email
 
 ```bash
-export POSTCAIRN_API_KEY='pc_live_REPLACE_WITH_KEY_ISSUED_IN_ADMIN'
+read -rsp 'PostCairn sending key: ' POSTCAIRN_API_KEY
+printf '\n'
+idempotency_key=$(openssl rand -hex 16)
 
 curl --fail-with-body -X POST \
   'https://webmail.example.com/api/v1/messages' \
   -H "Authorization: Bearer ${POSTCAIRN_API_KEY}" \
   -H 'Content-Type: application/json' \
-  -H 'Idempotency-Key: 3784a00c-e42b-48cc-851b-a67a9e804f15' \
+  -H "Idempotency-Key: ${idempotency_key}" \
   --data '{
     "from": "notifications@example.com",
     "to": [{"email": "recipient@example.net", "name": "Recipient"}],
@@ -394,7 +412,10 @@ curl --fail-with-body -X POST \
     "html": "<p>The report is available in your account.</p>",
     "tags": {"application": "reports", "event": "report.ready"}
   }'
+unset POSTCAIRN_API_KEY
 ```
+
+Reuse the same idempotency key when retrying the same logical send.
 
 Example accepted response (not proof of final delivery):
 

@@ -290,7 +290,7 @@ export function registerAdmin(app: FastifyInstance) {
   app.patch(prefix + '/users/:id', async (request) => {
     const actor = await requireAdmin(request, true);
     const { id } = z.object({ id: identifier }).parse(request.params);
-    const { suspend } = z.object({ suspend: z.boolean() }).parse(request.body);
+    const { suspend, reason } = z.object({ suspend: z.boolean(), reason: z.string().trim().min(3).max(500).optional() }).parse(request.body);
     const account = await mailboxForAdmin(actor, id, 'access');
     const settings = account.permissions ?? { '@type': 'Inherit' };
     if (settings['@type'] === 'Replace') throw new ApiError(409, 'CUSTOM_ACCOUNT_POLICY', 'This account uses a custom upstream permission policy.');
@@ -303,7 +303,7 @@ export function registerAdmin(app: FastifyInstance) {
     changed(result, 'updated', id);
     await transaction(async (db) => {
       if (suspend) await db.query('DELETE FROM oauth_sessions WHERE account_id=$1', [id]);
-      await audit(db, actor.accountId, suspend ? 'account.suspend' : 'account.restore', id, request.id);
+      await audit(db, actor.accountId, suspend ? 'account.suspend' : 'account.restore', id, request.id, 'success', reason ? { reason } : {});
     });
     return { data: { id, suspended: suspend } };
   });

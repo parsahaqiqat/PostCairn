@@ -75,7 +75,8 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
   const [revealed, setRevealed] = useState('');
   const [reason, setReason] = useState('');
   const [retryDate, setRetryDate] = useState('');
-  const [change, setChange] = useState<{ path: string; title: string; etag?: string; at?: string; rotate?: boolean } | null>(null);
+  const [change, setChange] = useState<{ path: string; title: string; etag?: string; at?: string; rotate?: boolean;
+    mailboxAccess?: { address: string; suspend: boolean } } | null>(null);
   const client = useQueryClient();
   const scopedDomain = user.roles.find(({ role }) => role === 'mail_operator')?.domain;
   const owner = user.roles.some(({ role }) => role === 'owner');
@@ -222,10 +223,11 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
               <button className="button secondary" onClick={() => { setError(''); setMailbox(row); setModal('password'); }}>Reset password</button>
               <button className="button secondary" onClick={() => { setError(''); setMailbox(row); setModal('aliases'); }}>Edit aliases</button>
               {owner && <button className="button secondary" onClick={() => { setError(''); setMailbox(row); setRole('domain_admin'); setModal('roles'); }}>Manage roles</button>}
-              <button className="button secondary" onClick={() => run(async () => {
-                await changeRecord('/admin/users/' + value(row, 'id'), { suspend: !disabled }, 'PATCH');
-                setNote(disabled ? 'Mailbox access restored' : 'Mailbox suspended');
-              })}>{disabled ? 'Restore access' : 'Suspend access'}</button>
+              <button className="button secondary" onClick={() => {
+                setError(''); setReason('');
+                setChange({ path: '/admin/users/' + value(row, 'id'), title: disabled ? 'Restore mailbox access' : 'Suspend mailbox access',
+                  mailboxAccess: { address: `${value(row, 'name')}@${value(row, 'domain')}`, suspend: !disabled } });
+              }}>{disabled ? 'Restore access' : 'Suspend access'}</button>
             </>}
             {managed && <span className="dns-hint">Managed mailbox</span>}
           </div>;
@@ -259,7 +261,8 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
           })}>Inspect</button>} />
       </>}
       {area === 'send-jobs' && <Table rows={rows} columns={[[ 'id', 'Job ID' ], [ 'status', 'Status' ], [ 'recipient_count', 'Recipients' ], [ 'updated_at', 'Updated' ], [ 'failure_code', 'Failure' ]]} />}
-      {area === 'audit' && <Table rows={rows} columns={[[ 'time', 'Time' ], [ 'actor', 'Actor' ], [ 'action', 'Action' ], [ 'target', 'Target' ], [ 'outcome', 'Outcome' ]]} />}
+      {area === 'audit' && <Table rows={rows.map((row) => ({ ...row, reason: (row.metadata as Row | undefined)?.reason }))}
+        columns={[[ 'time', 'Time' ], [ 'actor', 'Actor' ], [ 'action', 'Action' ], [ 'target', 'Target' ], [ 'outcome', 'Outcome' ], [ 'reason', 'Reason' ]]} />}
       {(area === 'mail-queue' || area === 'send-jobs') && <div className="admin-toolbar">
         <button className="button secondary" disabled={!position} onClick={() => setPosition(position - 50)}>Previous page</button>
         <button className="button secondary" disabled={(area === 'mail-queue' ? queued : rows).length < 50} onClick={() => setPosition(position + 50)}>Next page</button>
@@ -358,19 +361,39 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
         <button className="button secondary" disabled={!retryDate} onClick={() => requestQueueChange('/admin/mail-queue/' + value(queueItem.row, 'id') + '/reschedule', 'Reschedule queued delivery', queueItem.etag, new Date(retryDate).toISOString())}>Reschedule</button>
       </div>
     </Modal>}
-    {change && <Modal title={change.title} onDismiss={() => setChange(null)}>
+    {change && <Modal title={change.title} onDismiss={() => { if (!saving) setChange(null); }}>
       <form className="inline-form" onSubmit={(event) => {
         event.preventDefault();
+        if (saving) return;
+        setSaving(true);
         run(async () => {
-          const outcome = await changeRecord<{ secret?: string }>(change.path, { reason, at: change.at }, 'POST', change.etag);
-          if (outcome?.secret) setRevealed(outcome.secret);
-          setChange(null); setQueueItem(null); setNote('Action confirmed');
+          try {
+            if (change.mailboxAccess) {
+              const { suspend } = change.mailboxAccess;
+              await changeRecord(change.path, { suspend, reason }, 'PATCH');
+              setNote(suspend ? 'Mailbox suspended' : 'Mailbox access restored');
+            } else {
+              const outcome = await changeRecord<{ secret?: string }>(change.path, { reason, at: change.at }, 'POST', change.etag);
+              if (outcome?.secret) setRevealed(outcome.secret);
+              setNote('Action confirmed');
+            }
+            setChange(null); setQueueItem(null);
+          } finally {
+            setSaving(false);
+          }
         });
       }}>
         {change.rotate && <p>The old secret stops working as soon as you confirm.</p>}
+        {change.mailboxAccess && <>
+          <p><bdi>{change.mailboxAccess.address}</bdi></p>
+          <p>{change.mailboxAccess.suspend ? 'Sign-in will be blocked and active PostCairn sessions will be signed out.'
+            : 'The mailbox user will be able to sign in again.'}</p>
+        </>}
         <label>Reason<input value={reason} onChange={(event) => setReason(event.target.value)} minLength={3} maxLength={500} required /></label>
         {error && <p role="alert">{error}</p>}
-        <button className="button primary">Confirm</button>
+        <button className={`button ${change.mailboxAccess?.suspend ? 'danger' : 'primary'}`} disabled={saving}>
+          {saving ? 'Saving…' : 'Confirm'}
+        </button>
       </form>
     </Modal>}
   </main>;

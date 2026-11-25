@@ -116,7 +116,7 @@ async function scanBuild() {
   for (const file of files) {
     if (!file.isFile() || !/\.(?:html|css|js|map)$/.test(file.name)) continue;
     const contents = await readFile(join(file.parentPath, file.name), 'utf8');
-    assert.ok(!/\bdsp_[A-Za-z0-9_-]{24,}\b/.test(contents), `Specimen credential found in ${file.name}`);
+    assert.ok(!/\b(?:dsp_[A-Za-z0-9_-]{24,}|pc_live_[0-9a-f-]{36}\.[A-Za-z0-9_-]{43})/.test(contents), `API credential found in ${file.name}`);
   }
 }
 

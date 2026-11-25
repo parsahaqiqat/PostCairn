@@ -236,6 +236,49 @@ try {
   await expect(roles.getByText('No delegated roles')).toBeVisible();
   assert.equal(await member.evaluate(async () => (await fetch('/api/v1/session')).status), 401);
   console.log('Mailbox aliases, delivery, domain-scoped delegation and session revocation verified');
+
+  await roles.getByRole('button', { name: 'Close' }).click();
+  await member.reload();
+  const address = localPart + '@' + domain;
+  await signIn(member, address, next);
+  await expect(member.getByRole('heading', { name: 'Inbox', exact: true })).toBeVisible();
+
+  await row.getByRole('button', { name: 'Suspend access' }).click();
+  const suspend = owner.getByRole('dialog', { name: 'Suspend mailbox access' });
+  await expect(suspend.getByText(address, { exact: true })).toBeVisible();
+  await suspend.getByRole('button', { name: 'Close' }).click();
+  assert.equal(await member.evaluate(async () => (await fetch('/api/v1/session')).status), 200);
+  await row.getByRole('button', { name: 'Suspend access' }).click();
+  await suspend.getByLabel('Reason').fill('Verify mailbox suspension');
+  await suspend.getByRole('button', { name: 'Confirm' }).click();
+  await expect(row.getByRole('button', { name: 'Restore access' })).toBeVisible();
+  assert.equal(await member.evaluate(async () => (await fetch('/api/v1/session')).status), 401);
+
+  await member.reload();
+  await member.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await member.getByLabel('Username').fill(address);
+  await member.getByLabel('Password', { exact: true }).fill(next);
+  await member.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(member.getByRole('alert')).toBeVisible();
+
+  await row.getByRole('button', { name: 'Restore access' }).click();
+  const restore = owner.getByRole('dialog', { name: 'Restore mailbox access' });
+  await restore.getByLabel('Reason').fill('Verify mailbox restoration');
+  await restore.getByRole('button', { name: 'Confirm' }).click();
+  await expect(row.getByRole('button', { name: 'Suspend access' })).toBeVisible();
+  await member.goto(base);
+  await signIn(member, address, next);
+  await expect(member.getByRole('heading', { name: 'Inbox', exact: true })).toBeVisible();
+
+  const actions = await owner.evaluate(async () => {
+    const { data } = await (await fetch('/api/v1/admin/audit')).json();
+    return data.filter(({ metadata }) => /^Verify mailbox (suspension|restoration)$/.test(metadata?.reason))
+      .slice(0, 2).map(({ action }) => action);
+  });
+  assert.deepEqual(actions, ['account.restore', 'account.suspend']);
+  await owner.getByRole('button', { name: 'Audit log', exact: true }).click();
+  await expect(owner.getByRole('row').filter({ hasText: 'account.suspend' }).filter({ hasText: 'Verify mailbox suspension' }).first()).toBeVisible();
+  console.log('Mailbox suspension confirmation, sign-in denial, restoration and audit reasons verified');
 } finally {
   await browser.close();
 }
