@@ -172,7 +172,7 @@ flowchart TD
 
 **Service API:** `Authorization: Bearer pc_live_...` identifies one service identity and its key record, not a human session. Reject human session cookies as API-key substitutes. Authentication against the PostCairn gateway is independent from optional native Stalwart API keys.
 
-**Corporate SSO:** external OIDC / LDAP integration is a future supported option, not a one-click promise. Verify how upstream directory group mapping, role assignment and revocation behave. Stalwart's docs note that deleting a user from an external directory does not automatically delete its stored mailbox; define offboarding steps accordingly.
+**Corporate SSO:** the installation owner can configure multiple external OpenID Connect providers with branded sign-in buttons. The backend verifies the signed ID token, PKCE, browser-bound state, and nonce. It links the provider subject only after a native mailbox sign-in and stores a dedicated encrypted Stalwart mail grant. Existing mailbox roles and offboarding rules continue to apply. Native LDAP and group provisioning are separate integrations. [SSO setup](README.md#single-sign-on)
 
 ### 2.4 Version and licensing policy
 

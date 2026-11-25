@@ -7,6 +7,7 @@ PostCairn is a self-hosted webmail and mail operations project. Stalwart manages
 - Persian and English composition with independent text direction, alignment, font selection, drafts, attachments, inline images, Cc and Bcc.
 - Search, folders, conversations, spam reporting, message actions, personal and shared contacts, signatures, templates and incoming mail filters.
 - Domain and mailbox administration, storage quotas, aliases, delegated roles, temporary passwords, DNS guidance and delivery queue management.
+- Multiple OpenID Connect sign-in providers with configurable button names and logos.
 - Mail API keys, sending policies, structured logs, encrypted message storage in MinIO and encrypted application data.
 - Chartaab design tokens, Alexandria typography, responsive layouts and light and dark themes.
 
@@ -62,6 +63,18 @@ Open **Administration → Storage rules** to schedule a mailbox quota change or 
 An installation owner can set how many days messages stay in **Trash and Junk**, or disable automatic cleanup. This affects every mailbox in the installation. The mail engine removes eligible messages and their attachments on its own schedule. Use `365` for a one-year period in these folders. Images and attachments inside saved mail follow the message’s retention period. JMAP does not support removing one part from a stored message in place. [Mail retention](https://stalw.art/docs/email/mailboxes/retention/)
 
 When upgrading from an earlier build, run `./postcairn stop` before `./postcairn up` so the mail bootstrap can update the management permissions while the mail store is offline. Pending tasks stay in the database and resume when the worker starts.
+
+## Single sign-on
+
+1. As the installation owner, open **Administration → Single sign-on → Add provider**. Choose a provider ID, then copy the **Redirect URI** shown in the form.
+2. Register a web client at your identity provider and add that exact redirect URI. Use the provider's exact OIDC issuer, client ID, and client authentication method. Supply the client secret if the provider uses one. PostCairn uses Authorization Code with S256 PKCE and a signed ID token.
+3. Enter the name to show on the button. You can upload a PNG up to 256 × 256 pixels and 64 KiB. Select **Show on sign-in page** and save. Repeat for each provider.
+
+Use a tenant specific issuer for Microsoft Entra ID. Google, Okta, Keycloak, Authentik, and other services can be configured through their OIDC interfaces. A SAML-only identity provider needs a broker that exposes an OIDC interface. Public discovery, token, and signing-key endpoints require HTTPS. For a privately hosted provider, add its exact HTTPS origins to `POSTCAIRN_SSO_PRIVATE_ORIGINS` in `.env`, separated by commas, and restart the stack.
+
+On first use, a user chooses the provider, then signs into an existing PostCairn mailbox once to link it. Later sign-ins use the linked identity. PostCairn binds the issuer's stable subject to that mailbox and does not provision accounts or grant roles from identity-provider claims. Users can disconnect a provider under **Appearance → Connected sign-ins**. Keep native mailbox sign-in available for first use and recovery.
+
+The edit form can change the button branding or rotate the write-only client secret. Disabling a provider hides its button and ends its PostCairn sessions. Removing it also removes its mailbox links. To offboard an individual, suspend their PostCairn mailbox as well as removing their identity-provider access. PostCairn sign-out ends its browser session. Manage the provider session through the provider.
 
 ## Domains and DNS
 

@@ -32,6 +32,9 @@
   handle /api/v1/auth/ui {
     reverse_proxy api:3000
   }
+  handle /api/v1/auth/sso/logo/* {
+    reverse_proxy api:3000
+  }
   @portal path /login /login/ /device /device/ /assets/* /brand/*
   handle @portal {
     reverse_proxy web:8080

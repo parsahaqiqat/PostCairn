@@ -28,7 +28,7 @@ async function signIn(page, address, password) {
 
 async function checkAdminDesign(page) {
   const areas = new Map([
-    ['/admin', 'Overview'], ['/admin/domains', 'Domains'], ['/admin/users', 'Mailboxes'], ['/admin/storage-rules', 'Storage rules'],
+    ['/admin', 'Overview'], ['/admin/domains', 'Domains'], ['/admin/users', 'Mailboxes'], ['/admin/storage-rules', 'Storage rules'], ['/admin/sso', 'Single sign-on'],
     ['/admin/api-keys', 'API keys'], ['/admin/operations/mail-queue', 'SMTP delivery queue'],
     ['/admin/send-jobs', 'API submissions'], ['/admin/policies', 'Sending policies'],
     ['/admin/templates', 'Message templates'], ['/admin/audit', 'Audit log'],

@@ -6,6 +6,7 @@ import { session, type Session } from './auth.js';
 import { domainList, forbidden, lockMailbox, mailboxForAdmin, owns, permits, security,
   setMailboxAccess, setMailboxQuota, type Account, type Alias, type Domain } from './admin-accounts.js';
 import { registerStorageRules } from './storage-rules.js';
+import { registerSsoProviders } from './sso-providers.js';
 import { issue, keyPolicy } from './jobs.js';
 import { accountPassword, resetMailboxPassword, type PasswordPhase } from './passwords.js';
 import { canVerify, challengeHost, domainVerification, inspectDns } from './dns.js';
@@ -138,6 +139,7 @@ async function changeQueue(request: FastifyRequest, action: 'retry' | 'reschedul
 
 export function registerAdmin(app: FastifyInstance) {
   registerStorageRules(app, requireAdmin);
+  registerSsoProviders(app, requireOwner);
   app.get(prefix + '/overview', async (request) => {
     const actor = await requireOwner(request);
     const counts = await pool.query('SELECT status,count(*)::int AS total FROM send_jobs GROUP BY status');

@@ -780,6 +780,9 @@ kbd {
 .auth-field .icon-button { width: 28px; height: 28px; }
 .auth-panel .button { min-height: var(--layout-target, 44px); font-size: var(--size-small, 13px); }
 .auth-panel .primary { justify-content: space-between; }
+.sso-buttons { display: grid; gap: var(--pc-space-2); }
+.sso-buttons .button { justify-content: center; white-space: normal; overflow-wrap: anywhere; }
+.sso-buttons img { inline-size: var(--layout-icon, 20px); block-size: var(--layout-icon, 20px); object-fit: contain; flex-shrink: 0; }
 .auth-actions { display: grid; gap: var(--pc-space-2); }
 .auth-error { color: var(--pc-color-status-danger); border-radius: var(--pc-radius-sm); padding: var(--pc-space-3); background: var(--color-status-bad-bg, var(--quiet)); }
 .appearance-select { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pc-space-2); color: var(--muted); font-size: var(--size-small, 13px); }

@@ -3,8 +3,9 @@ import { useAppearance, type Theme } from './appearance';
 import { AuthLayout } from './Brand';
 import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail } from './icons';
 import { IconButton } from './ui';
+import { SsoButtons, type BrandedProvider } from './SsoButtons';
 
-type AuthConfig = { origin: string; mailOrigin: string; clientId: string };
+type AuthConfig = { origin: string; mailOrigin: string; clientId: string; sso: BrandedProvider[] };
 type Client = { name?: string; verified?: boolean; error?: string };
 type LoginResult =
   | { type: 'authenticated' | 'redirect'; location: string }
@@ -16,6 +17,7 @@ const query = window.location.search.slice(1);
 const parameters = new URLSearchParams(query);
 const device = window.location.pathname.replace(/\/$/, '') === '/device';
 const deviceCode = parameters.get('code')?.trim().toUpperCase() ?? '';
+const [themeFromLink, signInMode] = window.location.hash.slice(1).split('/');
 
 async function json<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(path, { redirect: 'error', cache: 'no-store', ...options });
@@ -72,7 +74,7 @@ async function passkey() {
 }
 
 export default function AuthPortal() {
-  const appearance = useAppearance(window.location.hash.slice(1));
+  const appearance = useAppearance(themeFromLink);
   const [startingTheme] = useState(appearance.theme);
   const [config, setConfig] = useState<AuthConfig>();
   const [client, setClient] = useState<Client>();
@@ -149,7 +151,7 @@ export default function AuthPortal() {
     : consent ? 'Allow mailbox access?' : device ? 'Connect a device' : 'Sign in to your mail';
   return <AuthLayout home={home} title={title} appearance={appearance} subtitle={consent ? `${clientName} is requesting access to your mailbox.`
     : deviceStatus ? 'Return to your device to continue.' : device && client ? `Sign in to connect ${clientName}.`
-      : !device && client ? 'Use your mailbox address and password.' : undefined}>
+      : !device && client ? signInMode === 'link' ? 'Sign in to your mailbox to finish linking your identity.' : 'Use your mailbox address and password.' : undefined}>
     {loading && <p className="auth-note" role="status">Opening sign-in…</p>}
     {error && <p className="auth-error" role="alert">{error}</p>}
     {!loading && !isRequest && device && config && <form className="auth-form" action="/device/" method="get">
@@ -177,6 +179,8 @@ export default function AuthPortal() {
         ...(device ? { type: 'authDevicePasskey', code: deviceCode, consent: true } : { type: 'authCodePasskey', query }),
         credential: await passkey(),
       }))}><KeyRound /> Use a passkey</button>}
+      {firstParty && config && !mfa && !busy && signInMode !== 'link'
+        && <SsoButtons providers={config.sso} origin={config.origin} theme={appearance.theme} />}
       {device && <button className="button secondary" disabled={busy}
         onClick={() => void attempt(() => authorize({ type: 'authDevice', code: deviceCode, consent: false }))}>Decline</button>}
     </>)}

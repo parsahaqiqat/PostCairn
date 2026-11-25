@@ -137,20 +137,36 @@ async function prepareBrowser() {
 }
 
 async function verify() {
-  const [web, http, https, smtp, smtps, imaps, preview] = await availablePorts(7);
+  const [web, http, https, smtp, smtps, imaps, preview, idp] = await availablePorts(8);
   const temporary = await mkdtemp(join(tmpdir(), 'postcairn-verify-'));
   const config = join(temporary, 'compose.env');
+  const fixture = join(temporary, 'oidc.compose.json');
   const origin = `http://127.0.0.1:${web}`;
   const authOrigin = `http://mail.localhost:${web}`;
   await writeFile(config, '', { mode: 0o600 });
+  const issuer = 'http://sso.localhost:' + idp;
+  const fixtureSecret = randomUUID();
+  await writeFile(fixture, JSON.stringify({ services: {
+    api: { environment: { POSTCAIRN_SSO_LOCAL_ORIGIN: issuer } },
+    'sso-fixture': {
+      image: 'node:24-alpine',
+      command: ['node', '/oidc-fixture.mjs'],
+      volumes: [join(root, 'tests/live/oidc-fixture.mjs') + ':/oidc-fixture.mjs:ro'],
+      ports: ['127.0.0.1:' + idp + ':' + idp],
+      networks: { edge: { aliases: ['sso.localhost'] } },
+      environment: { FIXTURE_ORIGIN: issuer, FIXTURE_CALLBACK: origin + '/api/v1/auth/sso/callback/fixture-sso',
+        FIXTURE_SECRET: fixtureSecret, FIXTURE_MAIL_DOMAIN: 'office.test' },
+    },
+  } }), { mode: 0o600 });
   Object.assign(environment, {
-    COMPOSE_ENV_FILES: config, COMPOSE_PROJECT_NAME: project, POSTCAIRN_MODE: 'local',
+    COMPOSE_ENV_FILES: config, COMPOSE_FILE: join(root, 'compose.yaml') + ':' + fixture, COMPOSE_PROJECT_NAME: project, POSTCAIRN_MODE: 'local',
     MAIL_DOMAIN: 'office.test', MAIL_HOST: 'mail.localhost', PUBLIC_SITE: origin, MAIL_HTTP_SITE: authOrigin,
     EDGE_HTTP_PUBLISH: `127.0.0.1:${web}`, EDGE_LOCAL_PORT: String(web),
     EDGE_PUBLIC_HTTP_PUBLISH: `127.0.0.1:${http}`, EDGE_HTTPS_PUBLISH: `127.0.0.1:${https}`,
     SMTP_25_PUBLISH: `127.0.0.1:${smtp}`, SMTPS_465_PUBLISH: `127.0.0.1:${smtps}`, IMAPS_993_PUBLISH: `127.0.0.1:${imaps}`,
     POSTCAIRN_ISOLATE_MAIL_NETWORK: 'true', POSTCAIRN_PUBLIC_IPV4: '', POSTCAIRN_PUBLIC_IPV6: '',
-    POSTCAIRN_LOG_LEVEL: 'info',
+    POSTCAIRN_LOG_LEVEL: 'info', POSTCAIRN_TEST_SSO_ISSUER: issuer, POSTCAIRN_TEST_SSO_SECRET: fixtureSecret,
+    POSTCAIRN_SSO_PRIVATE_ORIGINS: '',
     POSTCAIRN_TEST_URL: origin, POSTCAIRN_TEST_SMTP_PORT: String(smtp), POSTCAIRN_PREVIEW_PORT: String(preview),
   });
   delete environment.STALWART_IMAGE;
@@ -164,7 +180,7 @@ async function verify() {
     for (const [service, settings] of Object.entries(projectConfig.services)) {
       assert.ok(!Object.hasOwn(settings.environment ?? {}, 'SPECIMEN_API_KEY'));
       for (const port of settings.ports ?? []) {
-        assert.ok(['edge', 'mail-ports'].includes(service));
+        assert.ok(['edge', 'mail-ports', 'sso-fixture'].includes(service));
         assert.equal(port.host_ip, '127.0.0.1');
       }
     }
@@ -184,6 +200,7 @@ async function verify() {
     started = true;
     command('sh', ['./postcairn', 'up']);
     await checkWeb(origin, authOrigin);
+    command(process.execPath, ['tests/live/sso.mjs']);
     for (const colorScheme of ['light', 'dark']) {
       console.log(`Verifying live browser workflows in ${colorScheme} mode.`);
       environment.POSTCAIRN_TEST_COLOR_SCHEME = colorScheme;

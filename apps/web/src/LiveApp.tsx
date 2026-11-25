@@ -11,10 +11,12 @@ import { defaultFont, fontName, type MailFont } from '../../../packages/mail-for
 import { attachmentCount, attachmentLimit, attachmentTypes } from '../../../packages/mail-format/attachments.mjs';
 import { MailFontSelect } from './MailFont';
 import { read, request, RequestError, type Identity } from './live-api';
+import { SsoButtons, type BrandedProvider } from './SsoButtons';
 const Contacts = lazy(() => import('./Contacts').then(({ Contacts }) => ({ default: Contacts })));
 const Admin = lazy(() => import('./Admin').then((module) => ({ default: module.Admin })));
 const AutoReply = lazy(() => import('./AutoReply').then(({ AutoReply }) => ({ default: AutoReply })));
 const MailRules = lazy(() => import('./MailRules').then(({ MailRules }) => ({ default: MailRules })));
+const SsoLinks = lazy(() => import('./SsoLinks').then(({ SsoLinks }) => ({ default: SsoLinks })));
 
 const cache = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
 
@@ -123,15 +125,17 @@ function LiveSession() {
     return () => window.removeEventListener('postcairn-session-ended', returnToSignIn);
   }, []);
   if (user.isPending) return <main className="workspace-status"><Wordmark /><p role="status">Checking your session…</p></main>;
+  const signInStatus = new URLSearchParams(window.location.search);
+  if (signInStatus.get('sso') === 'link') return <SsoLinkPrompt appearance={appearance} />;
   if (!user.data) {
     const signedOut = user.error instanceof RequestError && user.error.status === 401;
-    const signInStatus = new URLSearchParams(window.location.search);
     return <AuthLayout appearance={appearance} title="Your mailbox" subtitle={signedOut ? 'Sign in to read and send mail.' : undefined}>
       {signedOut && signInStatus.get('password') === 'updated'
         && <p role="status">Password changed. Sign in with your new password to continue.</p>}
       {signedOut && signInStatus.get('sign-in') === 'retry' && <p className="auth-error" role="alert">This sign-in expired. Please sign in again.</p>}
+      {signedOut && signInStatus.get('sso') === 'problem' && <p className="auth-error" role="alert">Single sign-on could not be completed. Start again or sign in to your mailbox.</p>}
       {signedOut
-        ? <a className="button primary" href={`/api/v1/auth/login?theme=${encodeURIComponent(appearance.theme)}`}>Sign in<ArrowRight /></a>
+        ? <LoginChoices theme={appearance.theme} />
         : <><p role="alert">The mail service is unavailable.</p><button className="button secondary" onClick={() => void user.refetch()}>Try again</button></>}
     </AuthLayout>;
   }
@@ -141,6 +145,25 @@ function LiveSession() {
     <Admin user={user.data} appearance={appearance} />
   </Suspense>;
   return <LiveMailbox user={user.data} {...appearance} />;
+}
+
+function LoginChoices({ theme }: { theme: ReturnType<typeof useAppearance>['theme'] }) {
+  const providers = useQuery({ queryKey: ['sso-choices'], queryFn: () => read<{ sso: BrandedProvider[] }>('/auth/ui') });
+  return <>
+    <a className="button primary" href={'/api/v1/auth/login?theme=' + encodeURIComponent(theme)}>Sign in<ArrowRight /></a>
+    <SsoButtons providers={providers.data?.sso ?? []} origin={window.location.origin} theme={theme} />
+  </>;
+}
+
+function SsoLinkPrompt({ appearance }: { appearance: ReturnType<typeof useAppearance> }) {
+  const link = useQuery({ queryKey: ['sso-pending'], queryFn: () => read<{ label: string } | null>('/auth/sso/pending') });
+  return <AuthLayout appearance={appearance} title="Link your mailbox">
+    {link.isPending ? <p role="status">Checking your sign-in…</p> : link.data ? <>
+      <p>Connect your <bdi>{link.data.label}</bdi> identity to an existing PostCairn mailbox. Sign in to that mailbox once to confirm the link.</p>
+      <a className="button primary" href={'/api/v1/auth/login?sso=link&theme=' + encodeURIComponent(appearance.theme)}>Link to my mailbox<ArrowRight /></a>
+    </> : <p className="auth-error" role="alert">This linking request expired. Start a new sign-in.</p>}
+    <a className="button secondary" href="/">Return to PostCairn</a>
+  </AuthLayout>;
 }
 
 function ChangePassword({ user, appearance }: { user: Identity; appearance: ReturnType<typeof useAppearance> }) {
@@ -199,7 +222,7 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
   const [oldest, setOldest] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [mobileReader, setMobileReader] = useState(false);
-  const [modal, setModal] = useState<'appearance' | 'folder' | 'manage-folder' | 'delete-folder' | 'delete-message' | 'setup' | 'contacts' | 'signature' | 'auto-reply' | 'rules' | null>(null);
+  const [modal, setModal] = useState<'appearance' | 'folder' | 'manage-folder' | 'delete-folder' | 'delete-message' | 'setup' | 'contacts' | 'signature' | 'auto-reply' | 'rules' | 'sso-links' | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [modalError, setModalError] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -417,7 +440,7 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
     {modal === 'contacts' && <Suspense fallback={<p className="toast" role="status">Opening contacts…</p>}>
       <Contacts csrf={user.csrf} onDismiss={() => setModal(null)} />
     </Suspense>}
-    {modal && modal !== 'contacts' && <Modal title={{ setup: 'Activate owner access', appearance: 'Appearance', signature: 'Writing preferences', 'auto-reply': 'Automatic reply', rules: 'Mail filters', folder: 'New folder',
+    {modal && modal !== 'contacts' && <Modal title={{ setup: 'Activate owner access', appearance: 'Appearance', signature: 'Writing preferences', 'auto-reply': 'Automatic reply', rules: 'Mail filters', 'sso-links': 'Connected sign-ins', folder: 'New folder',
       'manage-folder': 'Manage folder', 'delete-folder': 'Delete folder', 'delete-message': 'Delete message permanently' }[modal]} onDismiss={() => { if (!confirming) setModal(null); }}>
       {modal === 'appearance' ? <fieldset className="theme-options">
         {themeOptions.map(({ value, label }) => <label key={value}><input type="radio" name="theme" checked={theme === value}
@@ -428,8 +451,11 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
           }}>Writing preferences</button>
           <button className="button secondary" onClick={() => setModal('auto-reply')}>Automatic reply</button>
           <button className="button secondary" onClick={() => setModal('rules')}>Mail filters</button>
+          <button className="button secondary" onClick={() => setModal('sso-links')}>Connected sign-ins</button>
         </div>
-      </fieldset> : modal === 'rules' ? <Suspense fallback={<p className="inline-form" role="status">Opening mail filters…</p>}>
+      </fieldset> : modal === 'sso-links' ? <Suspense fallback={<p className="inline-form" role="status">Opening connected sign-ins…</p>}>
+        <SsoLinks accountId={user.accountId} csrf={user.csrf} />
+      </Suspense> : modal === 'rules' ? <Suspense fallback={<p className="inline-form" role="status">Opening mail filters…</p>}>
         <MailRules csrf={user.csrf} accountId={user.accountId} folders={allBoxes.filter((box) => !box.role || box.role === 'archive')}
           onSaved={() => { setModal(null); setStatus('Mail filters saved'); }} />
       </Suspense> : modal === 'auto-reply' ? <Suspense fallback={<p className="inline-form" role="status">Opening automatic reply…</p>}>
