@@ -126,6 +126,12 @@ try {
     const saved = await update;
     assert.equal(saved.status(), 200, 'Retention was not applied: ' + (await saved.json()).error?.code);
     await expect(owner.getByText(days === null ? 'The saved setting disables automatic Trash and Junk cleanup.' : `Saved retention: ${days} days.`)).toBeVisible();
+    assert.ok(saved.headers().etag, 'The saved retention must include its version for the next edit.');
+    await expect.poll(() => owner.evaluate(async () => {
+      const current = await fetch('/api/v1/admin/storage-rules/retention', { cache: 'no-store' });
+      const result = await current.json();
+      return { status: current.status, days: result.data?.days, etag: current.headers.get('etag') };
+    }), { timeout: 10000 }).toEqual({ status: 200, days, etag: saved.headers().etag });
   }
   await setRetention(retentionDays);
   await setRetention(null);

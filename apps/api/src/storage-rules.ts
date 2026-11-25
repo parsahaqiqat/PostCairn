@@ -126,7 +126,7 @@ export function registerStorageRules(app: FastifyInstance, requireAdmin: (reques
     return reply.header('etag', retentionTag(current.duration)).send({ data: { days: current.duration === null ? null : current.duration / day } });
   });
 
-  app.put(path + '/retention', async (request) => {
+  app.put(path + '/retention', async (request, reply) => {
     const actor = await requireAdmin(request, true);
     if (!owns(actor)) forbidden();
     const { days, reason } = z.object({ days: z.number().int().min(1).max(3650).nullable(), reason: reasonField }).strict().parse(request.body);
@@ -160,7 +160,7 @@ export function registerStorageRules(app: FastifyInstance, requireAdmin: (reques
       return reloaded;
     });
     if (!applied) throw new ApiError(503, 'RETENTION_RELOAD_UNCONFIRMED', 'The setting was saved. Reload the form and apply it again to retry the mail server reload.');
-    return { data: { days } };
+    return reply.header('etag', retentionTag(duration)).send({ data: { days } });
   });
 }
 

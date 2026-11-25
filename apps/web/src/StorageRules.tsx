@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { read, request, type Identity } from './live-api';
 import { Modal } from './ui';
 
@@ -10,6 +10,7 @@ type Preview = { address: string; usedBytes: number | null; quotaBytes: number |
 type Task = { id: string; address: string; action: Change['action']; quotaBytes: number | null; runAt: string;
   status: 'scheduled' | 'completed' | 'cancelled' | 'failed'; reason: string; attempts: number; failure: string | null };
 type Retention = { days: number | null };
+type RetentionSnapshot = { data: Retention; etag: string | null };
 const storage = (bytes: number) => new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(bytes / mib) + ' MiB';
 const limit = (bytes: number | null) => bytes === null ? 'Server default' : storage(bytes);
 const taskName = (action: Change['action'], bytes: number | null) => action === 'suspend' ? 'Deactivate mailbox' : 'Set storage limit to ' + limit(bytes);
@@ -24,11 +25,13 @@ const failures: Record<string, string> = {
 };
 
 export function StorageRules({ user }: { user: Identity }) {
+  const client = useQueryClient();
   const canManageRetention = user.roles.some(({ role, domain }) => role === 'owner' && !domain);
   const users = useQuery({ queryKey: ['storage-mailboxes', user.accountId],
     queryFn: () => read<{ id: string; name: string; domain: string; systemAccount: boolean }[]>('/admin/users') });
   const tasks = useQuery({ queryKey: ['storage-tasks', user.accountId], queryFn: () => read<Task[]>(path + '/tasks'), refetchInterval: 5000 });
-  const retention = useQuery({ queryKey: ['storage-retention', user.accountId],
+  const retentionKey = ['storage-retention', user.accountId];
+  const retention = useQuery({ queryKey: retentionKey,
     queryFn: () => request<Retention>(path + '/retention'), enabled: canManageRetention });
   const [action, setAction] = useState<Change['action']>('quota');
   const [review, setReview] = useState<{ change: Change; preview: Preview; runAt: string; reason: string }>();
@@ -116,7 +119,11 @@ export function StorageRules({ user }: { user: Identity }) {
         from Trash and Junk, including their attachments, during scheduled cleanup.</p>
       {retention.error ? <p role="alert">{retention.error.message}</p> : retention.data
         ? <RetentionForm key={retention.data.etag} current={retention.data.data.days} etag={retention.data.etag ?? ''} csrf={user.csrf}
-            reload={() => void retention.refetch()} />
+            reload={() => void retention.refetch()} onSaved={async (saved) => {
+              await client.cancelQueries({ queryKey: retentionKey });
+              client.setQueryData(retentionKey, saved);
+              setNotice('Retention saved.');
+            }} />
         : <p role="status">Loading retention…</p>}
     </section>}
     <section className="policy-editor">
@@ -147,7 +154,9 @@ export function StorageRules({ user }: { user: Identity }) {
   </div>;
 }
 
-function RetentionForm({ current, etag, csrf, reload }: { current: number | null; etag: string; csrf: string; reload: () => void }) {
+function RetentionForm({ current, etag, csrf, reload, onSaved }: {
+  current: number | null; etag: string; csrf: string; reload: () => void; onSaved: (saved: RetentionSnapshot) => Promise<void>;
+}) {
   const [days, setDays] = useState(current === null ? '' : String(current));
   const [enabled, setEnabled] = useState(current !== null);
   const [review, setReview] = useState<{ days: number | null; reason: string }>();
@@ -177,9 +186,11 @@ function RetentionForm({ current, etag, csrf, reload }: { current: number | null
         <button className="button danger" disabled={busy} onClick={async () => {
           setBusy(true); setError('');
           try {
-            await request(path + '/retention', { method: 'PUT', csrf, headers: { 'If-Match': etag }, body: JSON.stringify(review) });
+            const saved = await request<Retention>(path + '/retention', {
+              method: 'PUT', csrf, headers: { 'If-Match': etag }, body: JSON.stringify(review),
+            });
             setReview(undefined);
-            reload();
+            await onSaved(saved);
           } catch (problem) { setError((problem as Error).message); }
           finally { setBusy(false); }
         }}>Apply retention</button>
