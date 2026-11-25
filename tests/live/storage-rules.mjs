@@ -17,8 +17,9 @@ function installationSecret(file) {
 }
 
 async function signIn(page, address, password) {
-  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
-  await page.getByLabel('Username').fill(address);
+  await page.getByRole('textbox', { name: 'Mailbox address' }).or(page.getByRole('link', { name: 'Sign in', exact: true })).first().waitFor();
+  if (await page.getByRole('link', { name: 'Sign in', exact: true }).isVisible()) await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await page.getByLabel('Mailbox address').fill(address);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const allow = page.getByRole('button', { name: 'Allow', exact: true });
@@ -32,7 +33,7 @@ try {
   await owner.goto(base);
   await signIn(owner, 'owner@' + primary, installationSecret('bootstrap/owner'));
   await expect(owner.getByRole('button', { name: 'Compose', exact: true })).toBeVisible();
-  const activate = owner.getByRole('button', { name: 'Owner setup', exact: true });
+  const activate = owner.getByRole('button', { name: 'Activate owner access', exact: true });
   if (await activate.isVisible()) {
     await activate.click();
     await owner.getByLabel('One-time enrollment code').fill(installationSecret('app/enrollment'));

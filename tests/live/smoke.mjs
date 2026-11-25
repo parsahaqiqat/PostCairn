@@ -87,7 +87,7 @@ try {
   await devicePage.getByLabel('Device code').waitFor();
   assert.equal(await devicePage.evaluate(() => document.documentElement.scrollWidth), 375);
   await devicePage.close();
-  await page.getByLabel('Username').fill(owner);
+  await page.getByLabel('Mailbox address').fill(owner);
   await page.getByLabel('Password', { exact: true }).fill(readLocalSecret('bootstrap/owner'));
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const allow = page.getByRole('button', { name: 'Allow', exact: true });
@@ -111,7 +111,7 @@ try {
   const identity = await api('/session');
   csrf = identity.csrf;
   if (identity.setupAvailable) {
-    await page.getByRole('button', { name: 'Owner setup', exact: true }).click();
+    await page.getByRole('button', { name: 'Activate owner access', exact: true }).click();
     await page.getByLabel('One-time enrollment code').fill(readLocalSecret('app/enrollment'));
     await page.getByRole('button', { name: 'Activate', exact: true }).click();
     await page.getByRole('link', { name: 'Administration' }).waitFor();
@@ -134,6 +134,10 @@ try {
   await page.reload();
   await page.getByRole('button', { name: new RegExp(inboundSubject) }).click();
   await page.getByRole('region', { name: 'Reading pane' }).getByText(inboundBody, { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Move to Trash', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.getByText('Move undone', { exact: true }).waitFor();
+  assert.deepEqual(Object.keys((await api('/mail/messages/' + inbound.id)).mailboxIds), [inboundFolder.id]);
   console.log('Published SMTP delivered mail to webmail and rejected anonymous relaying');
 
   const label = 'پیگیری جلسه ' + randomUUID().slice(0, 8);
@@ -218,7 +222,7 @@ try {
   }
   await page.setViewportSize(viewport);
   await page.getByRole('button', { name: 'Forward', exact: true }).click();
-  const forwarding = page.getByRole('dialog', { name: 'New message' });
+  const forwarding = page.getByRole('dialog', { name: /^Fwd:/i });
   assert.equal(await forwarding.getByRole('textbox', { name: 'To', exact: true }).inputValue(), '');
   await forwarding.getByRole('button', { name: 'Remove PostCairn check.txt' }).waitFor();
   await forwarding.getByRole('textbox', { name: 'To', exact: true }).fill('notifications@' + primary);
@@ -328,15 +332,16 @@ try {
     await api('/mail/rules', 'PUT', { enabled: false, rules: [] }, { 'if-match': previousFilters.etag });
   }
   await page.reload();
-  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Mail filters', exact: true }).click();
-  const ruleDialog = page.getByRole('dialog', { name: 'Mail filters' });
+  const ruleDialog = page.getByRole('region', { name: 'Mail filters' });
   await ruleDialog.getByRole('button', { name: 'Add rule', exact: true }).click();
   await ruleDialog.getByRole('textbox', { name: 'Contains', exact: true }).fill(ruleSubject);
   await ruleDialog.getByRole('combobox', { name: 'Move to', exact: true }).selectOption(ruleFolder.id);
   await ruleDialog.getByRole('checkbox', { name: 'Apply filters to incoming mail', exact: true }).check();
   await ruleDialog.getByRole('button', { name: 'Save filters', exact: true }).click();
-  await ruleDialog.waitFor({ state: 'hidden', timeout: 12000 });
+  await page.getByText('Mail filters saved.', { exact: true }).waitFor();
+  await page.getByRole('link', { name: 'Back to mail' }).click();
   const filters = await ruleState();
   assert.deepEqual(filters.data, { enabled: true, blocked: false, rules: [{ field: 'subject', contains: ruleSubject, folder: ruleFolder.id }] });
   await api('/mail/auto-reply', 'PUT', { isEnabled: true, subject: null, textBody: 'Vacation reply', fromDate: null, toDate: null }, {}, 409);
@@ -455,7 +460,7 @@ try {
     await page.reload();
     await page.getByRole('button', { name: new RegExp(payload.subject) }).click();
     await page.getByRole('button', { name: 'Reply', exact: true }).click();
-    const reply = page.getByRole('dialog', { name: 'New message' });
+    const reply = page.getByRole('dialog', { name: /^Re:/i });
     assert.equal(await reply.getByLabel('To', { exact: true }).inputValue(), key.sender);
     await reply.getByLabel('Message body', { exact: true }).fill('This reply belongs to the conversation.');
     const sentReply = page.waitForResponse((response) => response.url().endsWith('/mail/submit') && response.request().method() === 'POST');

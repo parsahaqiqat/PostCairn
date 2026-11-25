@@ -1,22 +1,19 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, LogOut, Mail, Menu, Pencil, Plus, Search, Settings, Shield, UsersRound } from './icons';
+import { ArrowRight, LogOut, Mail, Menu, Pencil, Plus, Search, Settings, Shield, UsersRound, X } from './icons';
 import { AuthLayout, BrandMark, Wordmark } from './Brand';
 import { Compose } from './Compose';
 import { Reader, MailList, folders, type MessageAction } from './Mailbox';
 import { newDraft, type Alignment, type Contact, type Direction, type Draft, type Folder, type Message, type UploadedAttachment } from './mail';
 import { IconButton, Modal } from './ui';
-import { themeOptions, useAppearance } from './appearance';
-import { defaultFont, fontName, type MailFont } from '../../../packages/mail-format/fonts.mjs';
+import { useAppearance } from './appearance';
+import { fontName, type MailFont } from '../../../packages/mail-format/fonts.mjs';
 import { attachmentCount, attachmentLimit, attachmentTypes } from '../../../packages/mail-format/attachments.mjs';
-import { MailFontSelect } from './MailFont';
 import { read, request, RequestError, type Identity } from './live-api';
 import { SsoButtons, type BrandedProvider } from './SsoButtons';
+const AccountSettings = lazy(() => import('./AccountSettings').then(({ AccountSettings }) => ({ default: AccountSettings })));
 const Contacts = lazy(() => import('./Contacts').then(({ Contacts }) => ({ default: Contacts })));
 const Admin = lazy(() => import('./Admin').then((module) => ({ default: module.Admin })));
-const AutoReply = lazy(() => import('./AutoReply').then(({ AutoReply }) => ({ default: AutoReply })));
-const MailRules = lazy(() => import('./MailRules').then(({ MailRules }) => ({ default: MailRules })));
-const SsoLinks = lazy(() => import('./SsoLinks').then(({ SsoLinks }) => ({ default: SsoLinks })));
 
 const cache = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
 
@@ -129,6 +126,9 @@ function LiveSession() {
   if (signInStatus.get('sso') === 'link') return <SsoLinkPrompt appearance={appearance} />;
   if (!user.data) {
     const signedOut = user.error instanceof RequestError && user.error.status === 401;
+    if (signedOut && !signInStatus.has('password') && !signInStatus.has('sign-in') && !signInStatus.has('sso')) {
+      return <NativeSignIn theme={appearance.theme} />;
+    }
     return <AuthLayout appearance={appearance} title="Your mailbox" subtitle={signedOut ? 'Sign in to read and send mail.' : undefined}>
       {signedOut && signInStatus.get('password') === 'updated'
         && <p role="status">Password changed. Sign in with your new password to continue.</p>}
@@ -144,7 +144,16 @@ function LiveSession() {
   if (admin) return <Suspense fallback={<main className="workspace-status"><Wordmark /><p role="status">Opening administration…</p></main>}>
     <Admin user={user.data} appearance={appearance} />
   </Suspense>;
-  return <LiveMailbox user={user.data} {...appearance} />;
+  if (window.location.pathname === '/settings') return <Suspense fallback={<p role="status">Opening settings…</p>}>
+    <AccountSettings user={user.data} appearance={appearance} />
+  </Suspense>;
+  return <LiveMailbox user={user.data} />;
+}
+
+function NativeSignIn({ theme }: { theme: ReturnType<typeof useAppearance>['theme'] }) {
+  const url = '/api/v1/auth/login?theme=' + encodeURIComponent(theme);
+  useEffect(() => { window.location.replace(url); }, [url]);
+  return <main className="workspace-status"><Wordmark /><p role="status">Opening sign-in…</p></main>;
 }
 
 function LoginChoices({ theme }: { theme: ReturnType<typeof useAppearance>['theme'] }) {
@@ -209,7 +218,7 @@ function ChangePassword({ user, appearance }: { user: Identity; appearance: Retu
   </AuthLayout>;
 }
 
-function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<typeof useAppearance>) {
+function LiveMailbox({ user }: { user: Identity }) {
   const client = useQueryClient();
   const [selectedFolder, setFolder] = useState('');
   const [selectedId, setMessage] = useState('');
@@ -222,18 +231,33 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
   const [oldest, setOldest] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const [mobileReader, setMobileReader] = useState(false);
-  const [modal, setModal] = useState<'appearance' | 'folder' | 'manage-folder' | 'delete-folder' | 'delete-message' | 'setup' | 'contacts' | 'signature' | 'auto-reply' | 'rules' | 'sso-links' | null>(null);
+  const [modal, setModal] = useState<'folder' | 'manage-folder' | 'delete-folder' | 'delete-message' | 'setup' | 'contacts' | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [modalError, setModalError] = useState('');
   const [draft, setDraft] = useState<Draft | null>(null);
-  const [message, setStatus] = useState('');
+  const [toast, setToast] = useState<{ message: string; error?: boolean; undo?: { id: string; token: string } }>();
+  const setStatus = (message: string) => setToast({ message });
   const [modalInput, setInput] = useState('');
-  const [preferredFont, setPreferredFont] = useState<MailFont>(defaultFont);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setSearch(query), 220);
     return () => window.clearTimeout(timer);
   }, [query]);
+  useEffect(() => {
+    if (!toast || toast.error) return;
+    const timer = window.setTimeout(() => setToast(undefined), 6000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if (event.key !== '/' || event.altKey || event.ctrlKey || event.metaKey
+        || !(event.target instanceof HTMLElement) || event.target.closest('input, textarea, select, [contenteditable], dialog')) return;
+      event.preventDefault();
+      document.getElementById('mailbox-search')?.focus();
+    }
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, []);
 
   const mailbox = useQuery({ queryKey: ['folders', user.accountId], queryFn: () => read<FolderRecord[]>('/mail/folders') });
   type Preferences = { signature: string; font: MailFont };
@@ -274,8 +298,8 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
   const selected = detail.data ? model(detail.data, boxFor(detail.data)) : undefined;
   const index = rows.findIndex(({ id }) => id === selectedId);
 
-  async function mutate(path: string, method: string, body?: unknown, headers?: HeadersInit) {
-    return request(path, { method, csrf: user.csrf, body: body === undefined ? undefined : JSON.stringify(body), headers });
+  async function mutate<T = unknown>(path: string, method: string, body?: unknown, headers?: HeadersInit) {
+    return request<T>(path, { method, csrf: user.csrf, body: body === undefined ? undefined : JSON.stringify(body), headers });
   }
 
   function refresh() {
@@ -286,7 +310,7 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
   }
 
   function run(action: () => Promise<void>) {
-    void action().catch((error: Error) => setStatus(error.message));
+    void action().catch((error: Error) => setToast({ message: error.message, error: true }));
   }
 
   function folder(id: string) {
@@ -316,8 +340,14 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
   }
   function patch(id: string, data: Record<string, unknown>) {
     run(async () => {
-      await mutate('/mail/messages/' + encodeURIComponent(id), 'PATCH', data);
-      if (data.moveTo || data.moveRole) { setMessage(''); setMobileReader(false); }
+      const moving = Boolean(data.moveTo || data.moveRole);
+      const result = await mutate<{ undo?: string }>('/mail/messages/' + encodeURIComponent(id), 'PATCH',
+        moving ? { ...data, captureUndo: true } : data);
+      if (moving) {
+        setMessage(''); setMobileReader(false);
+        const message = data.moveRole === 'archive' ? 'Message archived' : data.moveRole === 'junk' ? 'Message moved to Junk' : 'Message moved';
+        setToast({ message, undo: result.data?.undo ? { id, token: result.data.undo } : undefined });
+      }
       refresh();
     });
   }
@@ -329,7 +359,7 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
     if (operation === 'junk') return patch(selected.id, { moveRole: selected.folder === 'junk' ? 'not-junk' : 'junk' });
     const target = operation === 'restore' || operation === 'archive' ? 'inbox' : operation;
     const box = allBoxes.find(({ role }) => role === target);
-    if (!box) { setStatus('This mailbox does not have the selected folder.'); return; }
+    if (!box) { setToast({ message: 'This mailbox does not have the selected folder.', error: true }); return; }
     patch(selected.id, { moveTo: box.id });
   }
 
@@ -355,7 +385,8 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
     {allBoxes.map((box) => {
       const Icon = folders[ownRole(box.role)].icon;
       return <button key={box.id} className="folder-link" aria-current={!starred && active?.id === box.id ? 'page' : undefined}
-        onClick={() => folder(box.id)}><Icon /><span dir="auto">{box.name}</span>{box.unreadEmails > 0 && <span className="folder-count">{box.unreadEmails}</span>}</button>;
+        onClick={() => folder(box.id)}><Icon /><span dir="auto">{box.name}</span>{box.unreadEmails > 0 &&
+          <span className="folder-count">{box.unreadEmails}<span className="sr-only"> unread</span></span>}</button>;
     })}
     <button className="folder-link" aria-current={starred ? 'page' : undefined} onClick={() => folder('starred')}><folders.starred.icon /><span>Starred</span></button>
     <button className="folder-link" onClick={() => { setMobileNav(false); setModal('folder'); setInput(''); }}><Plus /><span>New folder</span></button>
@@ -367,7 +398,7 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
       <IconButton label="Contacts" onClick={() => setModal('contacts')}><UsersRound /></IconButton>
       {user.roles.length > 0 && <a className="icon-button" href="/admin" aria-label="Administration"><Shield /></a>}
       <div className="rail-bottom">
-        <IconButton label="Appearance" onClick={() => setModal('appearance')}><Settings /></IconButton>
+        <a className="icon-button" href="/settings" aria-label="Settings"><Settings /></a>
         <IconButton label="Sign out" onClick={() => run(async () => {
           await mutate('/auth/logout', 'POST');
           client.clear();
@@ -386,14 +417,14 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
       <header className="topbar">
         <IconButton label="Open folders" className="mobile-menu" onClick={() => setMobileNav(true)}><Menu /></IconButton>
         <a className="mobile-brand" href="/" aria-label="PostCairn home"><BrandMark /></a>
-        <div role="search" className="mail-search"><Search /><input type="search" dir="auto" aria-label="Search mail"
+        <div role="search" className="mail-search"><Search /><input id="mailbox-search" type="search" dir="auto" aria-label="Search mail"
           placeholder="Search mail" value={query} onChange={(event) => { setQuery(event.target.value); setPosition(0); setMessage(''); setMobileReader(false); }} />
           {query.trim() && <select aria-label="Search scope" className="search-scope" value={searchScope} onChange={(event) => {
             setSearchScope(event.target.value === 'all' ? 'all' : 'folder'); setPosition(0); setMessage(''); setMobileReader(false);
           }}><option value="folder">This folder</option><option value="all">All folders</option></select>}
         </div>
         <div className="topbar-actions">
-          {user.setupAvailable && <button className="button secondary" onClick={() => { setModal('setup'); setInput(''); }}>Owner setup</button>}
+          {user.setupAvailable && <button className="button secondary mobile-activate-owner" onClick={() => { setModal('setup'); setInput(''); }}>Activate owner access</button>}
           <IconButton className="mobile-compose" label="Compose" onClick={() => composeDraft()}><Pencil /></IconButton>
         </div>
       </header>
@@ -402,6 +433,8 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
           {(mailbox.error || list.error) && <p role="alert" className="compose-error">{(mailbox.error ?? list.error)?.message}</p>}
           <MailList folder={acrossFolders ? 'inbox' : role} title={acrossFolders ? 'Search results' : starred ? 'Starred' : active?.name} selectedId={selectedId}
             messages={items} drafts={role === 'drafts' ? rows.map(draftModel) : []} filter={filter} search={search} oldestFirst={oldest}
+            unreadCount={!search.trim() && !starred && active?.role === 'inbox' ? active.unreadEmails : undefined}
+            totalCount={list.data?.total} pending={mailbox.isPending || list.isLoading}
             onFilter={(value) => { setFilter(value); setPosition(0); }} onSort={() => { setOldest(!oldest); setPosition(0); }}
             onOpen={open} onStar={(item) => patch(item.id, { flagged: !item.starred })}
             onDraft={(item) => openDraft(item.remoteId ?? item.id)}
@@ -431,7 +464,7 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
       <div className="drawer-actions">
         {user.roles.length > 0 && <a className="button secondary" href="/admin"><Shield /> Administration</a>}
         <button className="button secondary" onClick={() => { setMobileNav(false); setModal('contacts'); }}><UsersRound /> Contacts</button>
-        <button className="button secondary" onClick={() => { setMobileNav(false); setModal('appearance'); }}><Settings /> Appearance</button>
+        <a className="button secondary" href="/settings"><Settings /> Settings</a>
         <button className="button secondary" onClick={() => run(async () => {
           await mutate('/auth/logout', 'POST'); client.clear(); window.location.assign('/');
         })}><LogOut /> Sign out</button>
@@ -440,39 +473,9 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
     {modal === 'contacts' && <Suspense fallback={<p className="toast" role="status">Opening contacts…</p>}>
       <Contacts csrf={user.csrf} onDismiss={() => setModal(null)} />
     </Suspense>}
-    {modal && modal !== 'contacts' && <Modal title={{ setup: 'Activate owner access', appearance: 'Appearance', signature: 'Writing preferences', 'auto-reply': 'Automatic reply', rules: 'Mail filters', 'sso-links': 'Connected sign-ins', folder: 'New folder',
+    {modal && modal !== 'contacts' && <Modal title={{ setup: 'Activate owner access', folder: 'New folder',
       'manage-folder': 'Manage folder', 'delete-folder': 'Delete folder', 'delete-message': 'Delete message permanently' }[modal]} onDismiss={() => { if (!confirming) setModal(null); }}>
-      {modal === 'appearance' ? <fieldset className="theme-options">
-        {themeOptions.map(({ value, label }) => <label key={value}><input type="radio" name="theme" checked={theme === value}
-          onChange={() => setTheme(value)} /> {label}</label>)}
-        <div className="admin-toolbar">
-          <button className="button secondary" disabled={!preferences.data} onClick={() => {
-            setInput(preferences.data?.signature ?? ''); setPreferredFont(preferences.data?.font ?? defaultFont); setModal('signature');
-          }}>Writing preferences</button>
-          <button className="button secondary" onClick={() => setModal('auto-reply')}>Automatic reply</button>
-          <button className="button secondary" onClick={() => setModal('rules')}>Mail filters</button>
-          <button className="button secondary" onClick={() => setModal('sso-links')}>Connected sign-ins</button>
-        </div>
-      </fieldset> : modal === 'sso-links' ? <Suspense fallback={<p className="inline-form" role="status">Opening connected sign-ins…</p>}>
-        <SsoLinks accountId={user.accountId} csrf={user.csrf} />
-      </Suspense> : modal === 'rules' ? <Suspense fallback={<p className="inline-form" role="status">Opening mail filters…</p>}>
-        <MailRules csrf={user.csrf} accountId={user.accountId} folders={allBoxes.filter((box) => !box.role || box.role === 'archive')}
-          onSaved={() => { setModal(null); setStatus('Mail filters saved'); }} />
-      </Suspense> : modal === 'auto-reply' ? <Suspense fallback={<p className="inline-form" role="status">Opening automatic reply…</p>}>
-        <AutoReply csrf={user.csrf} accountId={user.accountId} onSaved={() => { setModal(null); setStatus('Automatic reply saved'); }} />
-      </Suspense> : modal === 'signature' ? <form className="inline-form" onSubmit={(event) => {
-        event.preventDefault();
-        run(async () => {
-          const { data } = await request<Preferences>('/mail/preferences', { method: 'PUT', csrf: user.csrf, body: JSON.stringify({ signature: modalInput, font: preferredFont }) });
-          client.setQueryData(['mail-preferences', user.accountId], data);
-          setModal(null);
-          setStatus('Writing preferences saved');
-        });
-      }}>
-        <label>Signature<textarea rows={5} maxLength={2000} dir="auto" value={modalInput} onChange={(event) => setInput(event.target.value)} /></label>
-        <MailFontSelect label="Default message font" value={preferredFont} onChange={setPreferredFont} />
-        <button className="button primary">Save preferences</button>
-      </form> : modal === 'manage-folder' && active ? <form className="inline-form" onSubmit={(event) => {
+      {modal === 'manage-folder' && active ? <form className="inline-form" onSubmit={(event) => {
         event.preventDefault();
         void manage('/mail/folders/' + encodeURIComponent(active.id), 'PATCH', { name: modalInput });
       }}>
@@ -531,6 +534,17 @@ function LiveMailbox({ user, theme, setTheme }: { user: Identity } & ReturnType<
           csrf: user.csrf, method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' },
         })).data;
       }} />}
-    {message && <button className="toast" role="status" title="Dismiss" onClick={() => setStatus('')}>{message}</button>}
+    {toast && <div className="toast mailbox-toast" data-tone={toast.error ? 'danger' : 'success'}>
+      <span role={toast.error ? 'alert' : 'status'}>{toast.message}</span>
+      {toast.undo && <button className="button secondary" type="button" onClick={() => {
+        const action = toast.undo!;
+        setToast(undefined);
+        run(async () => {
+          await mutate('/mail/messages/' + encodeURIComponent(action.id) + '/undo-move', 'POST', { undo: action.token });
+          refresh(); setStatus('Move undone');
+        });
+      }}>Undo</button>}
+      <IconButton label="Dismiss notification" onClick={() => setToast(undefined)}><X /></IconButton>
+    </div>}
   </div>;
 }

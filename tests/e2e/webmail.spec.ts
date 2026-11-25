@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
-test('uses the Chartaab palette and visible focus in system and explicit themes', async ({ page }, project) => {
+test('uses the PostCairn palette and visible focus in system and explicit themes', async ({ page }, project) => {
   await page.goto('/');
   const compose = page.getByRole('button', { name: 'Compose', exact: true }).first();
   const theme = project.project.name;
@@ -35,6 +35,11 @@ test('keeps Persian and English body direction separate from physical alignment'
   await page.getByRole('button', { name: 'Compose', exact: true }).click();
   const composer = page.getByRole('dialog', { name: 'New message' });
   const body = composer.getByRole('textbox', { name: 'Message body' });
+  const recipient = composer.getByRole('textbox', { name: 'To', exact: true });
+  await recipient.fill('nima@example.invalid');
+  await recipient.press('Enter');
+  await expect(composer).toBeVisible();
+  await expect(composer.getByRole('button', { name: 'Remove nima@example.invalid' })).toBeVisible();
   const text = 'سلام نیما، جلسه فردا برگزار می‌شود.\n\nPlease bring the release checklist. <Review>';
   await composer.getByRole('textbox', { name: 'Subject' }).fill('پیگیری جلسه');
   await body.fill(text);
@@ -81,7 +86,7 @@ test('switches between message list, reading pane, folders and composer on mobil
   await expect(page.getByRole('heading', { name: 'Inbox' })).toBeHidden();
 
   await page.getByRole('button', { name: 'Reply all' }).click();
-  const composer = page.getByRole('dialog', { name: 'New message' });
+  const composer = page.getByRole('dialog', { name: /^Re:/i });
   await expect(composer.getByRole('textbox', { name: 'To', exact: true })).toHaveValue('darya@example.invalid');
   await expect(composer.getByRole('textbox', { name: 'Cc', exact: true })).toHaveValue('leila@example.invalid');
   await composer.getByRole('button', { name: 'Save draft' }).click();

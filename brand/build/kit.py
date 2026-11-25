@@ -27,7 +27,7 @@ def main():
         m.add("screens", f"screens/{s['name']}.png", s["name"], t, d, ["screen"])
     m.add("ui-kit", "ui/postcairn.css", "postcairn-css", "postcairn.css", "The components the screens are built from, on theme.css. Plain CSS: lift rules into app.css.", ["css"])
     m.add("ui-kit", "ui-inventory.md", "ui-inventory", "UI inventory and audit", "Every current screen and state, the status vocabulary, and 40 UX problems with file and line.", ["audit"])
-    for f, name, desc in [("Vazirmatn[wght].ttf", "Vazirmatn, variable", "The interface and mail: Persian and English in one face."),
+    for f, name, desc in [("Vazirmatn-Variable.ttf", "Vazirmatn, variable", "The interface and mail: Persian and English in one face."),
                           ("Alexandria[wght].ttf", "Alexandria, variable", "Titles, as in Chartaab.")]:
         m.add("fonts", f"fonts-src/{f}", f.split("[")[0].lower(), name, desc + " SIL Open Font License.", ["font"])
     m.save()

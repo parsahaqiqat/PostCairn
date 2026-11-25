@@ -161,7 +161,7 @@
  },
  {
   "collection": "fonts",
-  "file": "fonts-src/Vazirmatn[wght].ttf",
+  "file": "fonts-src/Vazirmatn-Variable.ttf",
   "slug": "vazirmatn",
   "name": "Vazirmatn, variable",
   "description": "The interface and mail: Persian and English in one face. SIL Open Font License.",

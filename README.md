@@ -1,6 +1,6 @@
 # PostCairn
 
-PostCairn is a self-hosted webmail and mail operations project. Stalwart manages mail storage, routing and mailbox credentials. The web app uses Alexandria for Persian and English and the design system from [Chartaab](https://chartaab.ir).
+PostCairn is a self-hosted webmail and mail operations project. Stalwart manages mail storage, routing and mailbox credentials. The web app uses the PostCairn design system from [Chartaab](https://chartaab.ir), with Vazirmatn for the interface and Alexandria for headings and the default message font.
 
 ## Features
 
@@ -9,7 +9,7 @@ PostCairn is a self-hosted webmail and mail operations project. Stalwart manages
 - Domain and mailbox administration, storage quotas, aliases, delegated roles, temporary passwords, DNS guidance and delivery queue management.
 - Multiple OpenID Connect sign-in providers with configurable button names and logos.
 - Mail API keys, sending policies, structured logs, encrypted message storage in MinIO and encrypted application data.
-- Chartaab design tokens, Alexandria typography, responsive layouts and light and dark themes.
+- PostCairn design tokens and artwork, Vazirmatn and Alexandria typography, responsive layouts, and light and dark themes.
 
 Public deployment verification and the features listed under [Architecture items still open](#architecture-items-still-open) remain outstanding. The default installation is intended for local evaluation.
 
@@ -40,7 +40,7 @@ For first sign-in, run the following on the Docker host in a private terminal. I
 ./postcairn owner
 ```
 
-Sign in and select **Owner setup**. Enter the enrollment code to activate **Administration**. Use `./postcairn status` to check the containers and `./postcairn stop` to stop them while keeping the data. `docker compose up --build -d` is also supported. On startup failure, use `docker compose ps -a` and `docker compose logs init-secrets mail-bootstrap db-migrate` to find which setup step needs attention.
+Sign in and select **Activate owner access**. Enter the enrollment code to activate **Administration**. Use `./postcairn status` to check the containers and `./postcairn stop` to stop them while keeping the data. `docker compose up --build -d` is also supported. On startup failure, use `docker compose ps -a` and `docker compose logs init-secrets mail-bootstrap db-migrate` to find which setup step needs attention.
 
 To check a new installation, open **Administration → Mailboxes** and create a test mailbox on the default domain. Sign in to it in a separate browser session, complete the temporary password change, and send a message to the owner. Confirm the message appears in the owner's inbox and open **Administration → Domains → DNS setup** to see the records for a public deployment. If a default port is in use, copy `.env.example` to `.env` and adjust the affected bindings. For the web port, update both site URLs, `EDGE_HTTP_PUBLISH` and `EDGE_LOCAL_PORT` together.
 
@@ -72,7 +72,7 @@ When upgrading from an earlier build, run `./postcairn stop` before `./postcairn
 
 Use a tenant specific issuer for Microsoft Entra ID. Google, Okta, Keycloak, Authentik, and other services can be configured through their OIDC interfaces. A SAML-only identity provider needs a broker that exposes an OIDC interface. Public discovery, token, and signing-key endpoints require HTTPS. For a privately hosted provider, add its exact HTTPS origins to `POSTCAIRN_SSO_PRIVATE_ORIGINS` in `.env`, separated by commas, and restart the stack.
 
-On first use, a user chooses the provider, then signs into an existing PostCairn mailbox once to link it. Later sign-ins use the linked identity. PostCairn binds the issuer's stable subject to that mailbox and does not provision accounts or grant roles from identity-provider claims. Users can disconnect a provider under **Appearance → Connected sign-ins**. Keep native mailbox sign-in available for first use and recovery.
+On first use, a user chooses the provider, then signs into an existing PostCairn mailbox once to link it. Later sign-ins use the linked identity. PostCairn binds the issuer's stable subject to that mailbox and does not provision accounts or grant roles from identity-provider claims. Users can disconnect a provider under **Settings → Connected sign-ins**. Keep native mailbox sign-in available for first use and recovery.
 
 The edit form can change the button branding or rotate the write-only client secret. Disabling a provider hides its button and ends its PostCairn sessions. Removing it also removes its mailbox links. To offboard an individual, suspend their PostCairn mailbox as well as removing their identity-provider access. PostCairn sign-out ends its browser session. Manage the provider session through the provider.
 
@@ -80,7 +80,7 @@ The edit form can change the button branding or rotate the write-only client sec
 
 Before the first `up`, copy `.env.example` to `.env` and set `MAIL_DOMAIN` if you want a different primary domain. In an existing installation, select **Administration → Domains → Add domain** to add another domain. [Local configuration template](.env.example)
 
-Open **DNS setup** for a domain for a step-by-step guide to address records, ownership verification, MX, SPF, DKIM, DMARC and reverse DNS. `POSTCAIRN_PUBLIC_IPV4` and `POSTCAIRN_PUBLIC_IPV6` populate the server address records. The loopback installation shows a planning view. A public deployment checks records for its configured hostnames.
+Open **DNS setup** for a domain to see progress through the address records, ownership verification, MX, SPF, DKIM, DMARC and reverse DNS. Select a record in the checklist to find its values and verification status. `POSTCAIRN_PUBLIC_IPV4` and `POSTCAIRN_PUBLIC_IPV6` populate the server address records. The loopback installation shows a planning view. A public deployment checks records for its configured hostnames.
 
 Keep one SPF record per hostname. The suggested domain policy assumes the MX servers are the only senders. The separate SMTP hostname policy assumes its A and AAAA records contain the actual outbound IPs. If you use a relay or another sending service, merge its authorization into your existing policy and verify it against a received message. A custom SPF policy is marked **Review** so you can check its sending sources. Publish every DKIM selector listed by PostCairn. Keep chunks of a long key together in one TXT record. [Stalwart DNS records](https://stalw.art/docs/install/dns/)
 
@@ -98,13 +98,13 @@ The verified workflow uses loopback. Public certificate issuance and renewal, In
 
 ## Compose and appearance
 
-In **Compose**, use **Direction** to choose Auto, LTR or RTL. **Align** controls the writing edge independently. Use **Font** to choose Alexandria, Arial, Tahoma, Georgia or Monospace for the message. Set your default in **Appearance → Writing preferences**. Drafts keep the per-message choices. The sent message includes a plain-text alternative and an HTML body with direction, alignment and a fallback font stack. The recipient's own mail client controls which fonts are available. The PostCairn reader defaults to plain text and loads the formatted view on demand.
+In **Compose**, use **Direction** to choose Auto, LTR or RTL. **Align** controls the writing edge independently. Use **Font** to choose Alexandria, Arial, Tahoma, Georgia or Monospace for the message. Set your default in **Settings → Writing**. Drafts keep the per-message choices. The sent message includes a plain-text alternative and an HTML body with direction, alignment and a fallback font stack. The recipient's own mail client controls which fonts are available. The PostCairn reader defaults to plain text and loads the formatted view on demand.
 
 Closing a changed draft offers to save, keep editing or discard the pending changes. An unconfirmed send can be retried with the same content in the open composer. PostCairn reuses the original submission key so the retry can recover the result. Check **Sent** before starting a separate copy.
 
-Use **Appearance** to choose System, Light or Dark on sign-in, in the mailbox, and in Administration. Formatted mail uses the active Chartaab colors and reads the bundled Alexandria font. The surrounding application requests the Latin and Arabic subsets from Google Fonts and can fall back to the bundled font. The bundled theme supplies light and dark palettes. The browser’s forced-colors mode supplies system high-contrast colors and focus indicators.
+Choose System, Light or Dark under **Settings → Appearance** in the mailbox, or use **Appearance** on sign-in and administration pages. The application loads Vazirmatn and Alexandria through Google Fonts and includes local fallback files. The formatted message view uses the active PostCairn colors and bundled Alexandria. The browser’s forced-colors mode supplies system high-contrast colors and focus indicators.
 
-PostCairn builds from the bundled Chartaab stylesheet, symbol, favicon, and icon sprite. The build checks the stylesheet and assets against the checksums in the local manifest. The sign-in and device verification pages share these assets with the inbox and administration. [Chartaab theme manifest](packages/ui/src/chartaab/metadata.json)
+The build checks the bundled PostCairn theme, symbol, icon sprite, sign-in artwork and web app icons against the local manifest. Sign-in, device verification, the mailbox and administration share the theme. [Theme manifest](packages/ui/src/chartaab/metadata.json) · [Brand kit and guidelines](brand/guidelines/15-hand-off.md)
 
 ## Images, recipients and contacts
 
@@ -112,13 +112,13 @@ In a live mailbox, **Insert image** adds a PNG, JPEG, GIF or WebP to the email b
 
 Open **Cc** and **Bcc** from the recipient row, then type an address or pick from **Contacts**. Each account has a personal list. Every signed-in account can read and use the shared directory. The owner and security administrators can edit it.
 
-Use **Import CSV** with `Name` and `Email` columns to import up to 200 contacts per file. Duplicate addresses in the selected list are skipped. Set a personal signature or a scheduled automatic reply under **Appearance**. Use **Conversation** in the reader to open related messages. Replies preserve the original message references. Forwarding keeps supported files within the current attachment limits and indicates when files were skipped.
+Use **Import CSV** with `Name` and `Email` columns to import up to 200 contacts per file. Duplicate addresses in the selected list are skipped. Set your signature under **Settings → Writing** or schedule a vacation responder under **Settings → Automatic reply**. Use **Conversation** in the reader to open related messages. Replies preserve the original message references. Forwarding keeps supported files within the current attachment limits and indicates when files were skipped.
 
 ## Finding and organizing mail
 
-Start typing in **Search mail**, then select **This folder** or **All folders**. Use **Manage folder** to rename a custom folder or delete it once it is empty. Use **Mark as junk** or **Mark as not junk** to report a classification to the mail engine. **Restore message** moves mail from Trash to Inbox. **Delete permanently** requires confirmation and only applies to messages in Trash.
+Start typing in **Search mail**, then select **This folder** or **All folders**. Use **Manage folder** to rename a custom folder or delete it once it is empty. Use **Mark as junk** or **Mark as not junk** to report a classification to the mail engine. Use **Undo** after a move to return the message to its previous folders. **Restore message** moves mail from Trash to Inbox. **Delete permanently** requires confirmation and only applies to messages in Trash.
 
-Open **Appearance → Mail filters** to move incoming mail to a custom folder or Archive when its sender address or subject contains specified text. PostCairn validates the filters before activation and applies the first match. The mail engine runs one active personal script, so turn off automatic replies or an externally managed active filter before enabling PostCairn filters. Disabling PostCairn filters preserves the rules for later use. [Stalwart user filters](https://stalw.art/docs/sieve/jmap/)
+Open **Settings → Mail filters** to move incoming mail to a custom folder or Archive when its sender address or subject contains specified text. PostCairn validates the filters before activation and applies the first match. The mail engine runs one active personal script, so turn off automatic replies or an externally managed active filter before enabling PostCairn filters. Disabling PostCairn filters preserves the rules for later use. [Stalwart user filters](https://stalw.art/docs/sieve/jmap/)
 
 ## Mail storage and encryption
 

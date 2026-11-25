@@ -15,10 +15,11 @@ export default defineConfig(() => {
   const snapshot = JSON.parse(readFileSync(new URL('metadata.json', brand), 'utf8'));
   const actualHash = createHash('sha256').update(readFileSync(theme)).digest('hex');
   if (actualHash !== snapshot.themeSha256 || !Array.isArray(snapshot.themes)
-    || snapshot.brand !== 'chartaab' || !snapshot.revision) {
+    || snapshot.brand !== 'chartaab' || snapshot.product !== 'postcairn' || !snapshot.revision) {
     throw new Error('The bundled Chartaab theme and its metadata do not match.');
   }
-  for (const file of ['symbol.svg', 'favicon.svg', 'icons.svg']) {
+  for (const file of ['symbol.svg', 'wordmark.svg', 'favicon.svg', 'icons.svg', 'trail-map.svg', 'manifest.webmanifest',
+    'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']) {
     const artwork = readFileSync(new URL(`./public/brand/${file}`, import.meta.url));
     if (createHash('sha256').update(artwork).digest('hex') !== snapshot.assets?.[file]) {
       throw new Error(`The Chartaab asset ${file} does not match the bundled snapshot.`);
@@ -31,7 +32,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       {
-        name: 'alexandria-license',
+        name: 'font-licenses',
         apply: 'build',
         generateBundle() {
           const license = new URL('../../Alexandria/OFL.txt', import.meta.url);
@@ -40,6 +41,8 @@ export default defineConfig(() => {
             fileName: 'Alexandria-OFL.txt',
             source: readFileSync(license, 'utf8'),
           });
+          this.emitFile({ type: 'asset', fileName: 'Vazirmatn-OFL.txt',
+            source: readFileSync(new URL('../../brand/fonts-src/Vazirmatn-OFL.txt', import.meta.url), 'utf8') });
         },
       },
     ],

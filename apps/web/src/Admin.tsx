@@ -35,6 +35,15 @@ const adminPath = (area: Area) => area === 'overview' ? '/admin' : area === 'mai
 const value = (row: Row, key: string) => typeof row[key] === 'string' ? row[key] as string : '';
 const show = (value: unknown) => value === null || value === undefined || value === '' ? '—'
   : typeof value === 'object' ? JSON.stringify(value) : String(value);
+const jobLabels: Record<string, string> = { accepted: 'Accepted', processing: 'Processing', submitted: 'Submitted',
+  cancelled: 'Cancelled', failed: 'Failed', submission_unknown: 'Confirmation pending' };
+function tableValue(key: string, value: unknown) {
+  if (['createdAt', 'nextRetry', 'last_used_at', 'expires_at', 'revoked_at', 'updated_at', 'time'].includes(key) && typeof value === 'string') {
+    const date = new Date(value);
+    if (Number.isFinite(date.getTime())) return <time dateTime={value}>{new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date)}</time>;
+  }
+  return show(value);
+}
 const deliveryState: Record<string, string> = { Scheduled: 'Scheduled', Completed: 'Accepted by server', TemporaryFailure: 'Deferred', PermanentFailure: 'Delivery ended' };
 
 function formatStorage(bytes: unknown) {
@@ -46,12 +55,13 @@ function formatStorage(bytes: unknown) {
 }
 const mailboxLimit = (row: Row) => (row.quotas as { maxDiskQuota?: number } | undefined)?.maxDiskQuota ?? 0;
 
-function Table({ columns, rows, actions }: { columns: [key: string, label: string][]; rows: Row[]; actions?: (row: Row) => ReactNode }) {
+function Table({ columns, rows, actions, cell }: { columns: [key: string, label: string][]; rows: Row[]; actions?: (row: Row) => ReactNode;
+  cell?: (row: Row, key: string) => ReactNode }) {
   if (!rows.length) return <p className="admin-empty">No records to display.</p>;
   return <div className="table-scroll" role="region" aria-labelledby="admin-heading" tabIndex={0}><table>
     <thead><tr>{columns.map(([key, label]) => <th scope="col" key={key}>{label}</th>)}{actions && <th scope="col">Actions</th>}</tr></thead>
     <tbody>{rows.map((row, index) => <tr key={value(row, 'id') || index}>
-      {columns.map(([key]) => <td key={key}><bdi>{show(row[key])}</bdi></td>)}
+      {columns.map(([key]) => <td key={key}>{cell?.(row, key) ?? <bdi>{tableValue(key, row[key])}</bdi>}</td>)}
       {actions && <td>{actions(row)}</td>}
     </tr>)}</tbody>
   </table></div>;
@@ -217,15 +227,25 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
           <button className="button primary" onClick={() => { setError(''); setModal('user'); }}>Create mailbox</button>
           <button className="button secondary" onClick={() => reset('storage-rules')}>Schedule mailbox changes</button>
         </div>
-        <Table rows={rows.map((row) => ({
-          ...row, storage: formatStorage(row.usedDiskQuota), quota: mailboxLimit(row) ? formatStorage(mailboxLimit(row)) : 'Server default',
-          access: row.passwordChange === 'required' ? 'Password change required'
-            : row.passwordChange === 'pending' ? 'Password reset pending' : '—',
-        }))} columns={[[ 'name', 'Mailbox' ], [ 'domain', 'Domain' ], [ 'storage', 'Storage used' ], [ 'quota', 'Storage limit' ], ['access', 'Password status']]} actions={(row) => {
+        <Table rows={rows} columns={[[ 'name', 'Mailbox' ], [ 'domain', 'Domain' ], [ 'storage', 'Storage used' ], [ 'quota', 'Storage limit' ], ['access', 'Status']]}
+          cell={(row, key) => {
+            const quota = mailboxLimit(row);
+            if (key === 'quota') return quota ? formatStorage(quota) : 'Server default';
+            if (key === 'storage') return <div className="mailbox-storage"><span>{formatStorage(row.usedDiskQuota)}</span>
+              {quota > 0 && typeof row.usedDiskQuota === 'number' && <meter aria-label="Quota used" min={0} max={quota}
+                high={quota * .9} optimum={0} value={Math.min(row.usedDiskQuota, quota)} />}</div>;
+            if (key === 'access') {
+              const disabled = (row.permissions as { disabledPermissions?: Record<string, boolean> } | undefined)?.disabledPermissions?.authenticate;
+              const status = disabled ? 'Suspended' : row.passwordChange === 'required' ? 'Password change required'
+                : row.passwordChange === 'pending' ? 'Password reset pending' : 'Active';
+              return <span className="status-pill" data-tone={status === 'Active' ? 'success' : 'warning'}>{status}</span>;
+            }
+          }} actions={(row) => {
           const managed = Boolean(row.systemAccount);
           const service = managed && ['notifications', 'postcairn-manager'].includes(value(row, 'name'));
           const disabled = (row.permissions as { disabledPermissions?: Record<string, boolean> } | undefined)?.disabledPermissions?.authenticate;
-          return <div className="admin-toolbar">
+          if (service || managed && !owner) return <span className="dns-hint">Managed mailbox</span>;
+          return <details className="mailbox-actions"><summary>Mailbox actions</summary><div className="admin-toolbar">
             {!service && (!managed || owner) && <button className="button secondary" onClick={() => {
               setError(''); setMailbox(row); setModal('quota');
             }}>Edit quota</button>}
@@ -240,7 +260,7 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
               }}>{disabled ? 'Restore access' : 'Suspend access'}</button>
             </>}
             {managed && <span className="dns-hint">Managed mailbox</span>}
-          </div>;
+          </div></details>;
         }} />
       </>}
       {area === 'api-keys' && <>
@@ -270,7 +290,8 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
             if (item.etag) setQueueItem({ row: item.data, etag: item.etag });
           })}>Inspect</button>} />
       </>}
-      {area === 'send-jobs' && <Table rows={rows} columns={[[ 'id', 'Job ID' ], [ 'status', 'Status' ], [ 'recipient_count', 'Recipients' ], [ 'updated_at', 'Updated' ], [ 'failure_code', 'Failure' ]]} />}
+      {area === 'send-jobs' && <Table rows={rows.map((row) => ({ ...row, status: jobLabels[value(row, 'status')] ?? row.status }))}
+        columns={[[ 'id', 'Job ID' ], [ 'status', 'Status' ], [ 'recipient_count', 'Recipients' ], [ 'updated_at', 'Updated' ], [ 'failure_code', 'Failure' ]]} />}
       {area === 'audit' && <Table rows={rows.map((row) => ({ ...row, reason: (row.metadata as Row | undefined)?.reason }))}
         columns={[[ 'time', 'Time' ], [ 'actor', 'Actor' ], [ 'action', 'Action' ], [ 'target', 'Target' ], [ 'outcome', 'Outcome' ], [ 'reason', 'Reason' ]]} />}
       {(area === 'mail-queue' || area === 'send-jobs') && <div className="admin-toolbar">

@@ -1,7 +1,7 @@
 """PostCairn's tokens (DTCG 2025.10) and the drop-in theme for the repo.
 
     python tokens.py ->
-      tokens/postcairn.{foundations,light,dark}.tokens.json   for Specimen (modes)
+      tokens/postcairn.{foundations,light,dark}.tokens.json   by mode
       tokens/theme.css                                         drop-in for packages/ui/src/chartaab/theme.css: every variable
                                                                the app reads today (raw Chartaab names and the --pc-* layer)
       tokens/metadata.json                                     drop-in for the same folder, with the new SHA-256s
@@ -288,7 +288,7 @@ def main():
         raise SystemExit(f"{failed} pairs fail")
     m = Manifest("tokens")
     for k in docs:
-        m.add("data", f"tokens/postcairn.{k}.tokens.json", f"tokens-{k}", f"postcairn.{k}.tokens.json", "DTCG 2025.10. Also published as Specimen tokens.", ["tokens"])
+        m.add("data", f"tokens/postcairn.{k}.tokens.json", f"tokens-{k}", f"postcairn.{k}.tokens.json", "DTCG 2025.10 design tokens.", ["tokens"])
     m.add("data", "tokens/theme.css", "theme-css", "theme.css", "A drop-in for packages/ui/src/chartaab/theme.css: every variable app.css reads, light and dark.", ["tokens", "css"])
     m.add("data", "tokens/contrast.txt", "contrast", "contrast.txt", "Every promised pair, measured, and the dark elevation order.", ["accessibility"])
     m.save()

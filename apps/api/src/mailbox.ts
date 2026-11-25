@@ -8,7 +8,7 @@ import { attachmentCount, attachmentLimit, attachmentTypes, imageLimit, imageTyp
 import { session } from './auth.js';
 import { requireVerifiedSender } from './dns.js';
 import { enforceOutgoing } from './policy.js';
-import { ApiError, deployment, managementCall, pool, sha } from './system.js';
+import { ApiError, deployment, managementCall, pool, seal, sha, unseal } from './system.js';
 
 const route = '/api/v1/mail';
 const id = z.string().regex(/^[\w-]{1,255}$/);
@@ -54,6 +54,20 @@ type Email = {
 
 const listing = ['id', 'threadId', 'from', 'to', 'subject', 'preview', 'receivedAt', 'mailboxIds', 'keywords', 'hasAttachment'];
 const detail = [...listing, 'cc', 'bcc', 'messageId', 'inReplyTo', 'references', 'replyTo', 'textBody', 'htmlBody', 'attachments', 'bodyStructure', 'bodyValues', 'header:X-PostCairn-Direction:asText', 'header:X-PostCairn-Alignment:asText', 'header:X-PostCairn-Font:asText'];
+type MoveUndo = { expires: number; target: string; mailboxIds: Record<string, boolean>;
+  training?: { junk: boolean; notJunk: boolean; expected: boolean } };
+const moveContext = (accountId: string, messageId: string) => 'mail-undo:' + accountId + ':' + messageId;
+
+async function changeMessage(client: Jmap, accountId: string, messageId: string, update: Record<string, unknown>, state?: string) {
+  try {
+    changed(await client.call('Email/set', { accountId, ifInState: state, update: { [messageId]: update } }), 'updated', messageId);
+  } catch (error) {
+    if (error instanceof MailError && error.type === 'stateMismatch') {
+      throw new ApiError(409, 'MESSAGE_CHANGED', 'The mailbox changed. Try the action again.');
+    }
+    throw error;
+  }
+}
 
 export async function boxes(client: Jmap, accountId: string) {
   return (await client.call<{ list: Box[] }>('Mailbox/get', { accountId, properties: ['id', 'name', 'role', 'unreadEmails', 'totalEmails'] })).list;
@@ -308,9 +322,11 @@ export function registerMailbox(app: FastifyInstance) {
     const user = await session(request, true);
     const { id: messageId } = z.object({ id }).parse(request.params);
     const input = z.object({ seen: z.boolean().optional(), flagged: z.boolean().optional(), moveTo: id.optional(),
-      moveRole: z.enum(['archive', 'junk', 'not-junk']).optional(),
+      moveRole: z.enum(['archive', 'junk', 'not-junk']).optional(), captureUndo: z.boolean().optional(),
     }).strict().refine(({ moveRole, moveTo }) => !(moveRole && moveTo)).parse(request.body);
     const update: Record<string, unknown> = {};
+    let state: string | undefined;
+    let undo: MoveUndo | undefined;
     if (input.seen !== undefined) update['keywords/$seen'] = input.seen || null;
     if (input.flagged !== undefined) update['keywords/$flagged'] = input.flagged || null;
     if (input.moveTo || input.moveRole) {
@@ -324,13 +340,44 @@ export function registerMailbox(app: FastifyInstance) {
       }
       if (!target) throw new ApiError(404, 'FOLDER_NOT_FOUND', 'This folder is unavailable.');
       update.mailboxIds = { [target.id]: true };
-      if (input.moveRole === 'junk' || input.moveRole === 'not-junk') {
+      const training = input.moveRole === 'junk' || input.moveRole === 'not-junk';
+      if (input.captureUndo) {
+        const current = await user.mail.call<{ list: Pick<Email, 'mailboxIds' | 'keywords'>[]; state: string }>('Email/get', {
+          accountId: user.accountId, ids: [messageId], properties: ['mailboxIds', 'keywords'],
+        });
+        if (!current.list[0]) throw new ApiError(404, 'MESSAGE_NOT_FOUND', 'This message is unavailable.');
+        state = current.state;
+        undo = { expires: Date.now() + 60_000, target: target.id, mailboxIds: current.list[0].mailboxIds,
+          ...(training ? { training: { junk: Boolean(current.list[0].keywords.$junk),
+            notJunk: Boolean(current.list[0].keywords.$notjunk), expected: input.moveRole === 'junk' } } : {}) };
+      }
+      if (training) {
         update['keywords/$junk'] = input.moveRole === 'junk' || null;
         update['keywords/$notjunk'] = input.moveRole === 'not-junk' || null;
       }
     }
-    const result = await user.mail.call('Email/set', { accountId: user.accountId, update: { [messageId]: update } });
-    changed(result, 'updated', messageId);
+    await changeMessage(user.mail, user.accountId, messageId, update, state);
+    if (undo) return { data: { undo: seal(undo, moveContext(user.accountId, messageId)) } };
+    return reply.code(204).send();
+  });
+  app.post(route + '/messages/:id/undo-move', async (request, reply) => {
+    const user = await session(request, true);
+    const { id: messageId } = z.object({ id }).parse(request.params);
+    const { undo: token } = z.object({ undo: z.string().max(32_768) }).strict().parse(request.body);
+    let undo: MoveUndo;
+    try { undo = unseal<MoveUndo>(token, moveContext(user.accountId, messageId)); }
+    catch { throw new ApiError(400, 'INVALID_UNDO', 'This undo action is unavailable.'); }
+    if (undo.expires <= Date.now()) throw new ApiError(409, 'UNDO_EXPIRED', 'This undo action expired. Move the message from its current folder.');
+    const { list: [current], state } = await user.mail.call<{ list: Pick<Email, 'mailboxIds' | 'keywords'>[]; state: string }>('Email/get', {
+      accountId: user.accountId, ids: [messageId], properties: ['mailboxIds', 'keywords'],
+    });
+    if (!current || !current.mailboxIds[undo.target] || Object.keys(current.mailboxIds).length !== 1
+      || (undo.training && (Boolean(current.keywords.$junk) !== undo.training.expected
+        || Boolean(current.keywords.$notjunk) === undo.training.expected))) {
+      throw new ApiError(409, 'MESSAGE_CHANGED', 'This message changed after it moved.');
+    }
+    await changeMessage(user.mail, user.accountId, messageId, { mailboxIds: undo.mailboxIds,
+      ...(undo.training ? { 'keywords/$junk': undo.training.junk || null, 'keywords/$notjunk': undo.training.notJunk || null } : {}) }, state);
     return reply.code(204).send();
   });
   app.delete(route + '/messages/:id', async (request, reply) => {

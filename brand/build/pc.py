@@ -13,7 +13,7 @@ from pen import n  # noqa: F401
 
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent
-REPO = ROOT.parent / "repo"
+REPO = ROOT.parent
 CHARTAAB = ROOT.parent.parent / "Chartaab" / "brand"
 
 # ---------------------------------------------------------------- colour

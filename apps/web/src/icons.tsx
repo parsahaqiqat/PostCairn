@@ -1,7 +1,7 @@
 import type { SVGProps } from 'react';
 
 function icon(name: string, directional = false) {
-  return function ChartaabIcon({ className = '', size = 24, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
+  return function PostCairnIcon({ className = '', size = 24, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
     return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"
       strokeLinejoin="round" aria-hidden="true" className={directional ? `directional-icon ${className}` : className} {...props}>
       <use href={`/brand/icons.svg#cb-${name}`} />
@@ -39,8 +39,23 @@ export const Server = icon('server');
 export const Settings = icon('settings');
 export const Shield = icon('shield');
 export const ShieldAlert = icon('warning');
-export const SlidersHorizontal = icon('filter');
 export const Star = icon('star');
 export const Trash2 = icon('delete');
 export const UsersRound = icon('customers');
 export const X = icon('close');
+
+export const Inbox = icon('inbox');
+export const MailOpen = icon('mail-open');
+export const Archive = icon('archive');
+export const ArchiveRestore = icon('unarchive');
+export const Reply = icon('reply', true);
+export const ReplyAll = icon('reply-all', true);
+export const Forward = icon('forward', true);
+export const Send = icon('send');
+export const Sort = icon('sort');
+export const AlignLeft = icon('align-left');
+export const AlignRight = icon('align-right');
+export const Ltr = icon('ltr');
+export const Rtl = icon('rtl');
+export const Moon = icon('moon');
+export const Sun = icon('sun');

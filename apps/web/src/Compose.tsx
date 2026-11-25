@@ -1,7 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Paperclip, Trash2, UsersRound, X } from './icons';
-import { AlignLeft, AlignRight, PenLine, Send } from 'lucide-react';
+import { AlignLeft, AlignRight, ArrowDownToLine, Check, FileText, ImagePlus, Ltr, Paperclip, Pencil, Rtl, Send, Trash2, UsersRound, X } from './icons';
 import { Modal } from './ui';
 import { fontStack } from '../../../packages/mail-format/fonts.mjs';
 import { attachmentCount, imageTypes } from '../../../packages/mail-format/attachments.mjs';
@@ -12,12 +11,32 @@ import { download, draftEmail, type Alignment, type Direction, type Draft, type 
 
 const Contacts = lazy(() => import('./Contacts').then(({ Contacts }) => ({ default: Contacts })));
 type RecipientField = 'to' | 'cc' | 'bcc';
+const addresses = (value: string) => value.split(/[,;\n]+/).map((address) => address.trim()).filter(Boolean);
+const addressOk = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+function Recipients({ id, value, onChange, autoFocus }: { id: string; value: string; onChange: (value: string) => void; autoFocus: boolean }) {
+  const fields = value.split(/[,;\n]/);
+  const entry = fields.pop() ?? '';
+  const chips = fields.map((address) => address.trim()).filter(Boolean);
+  return <div className="recipient-field">
+    {chips.map((address, index) => <span className="recipient-chip" data-invalid={!addressOk(address)} key={index + ':' + address}>
+      <bdi>{address}</bdi><button type="button" aria-label={'Remove ' + address} onClick={() => onChange([...chips.filter((_, i) => i !== index), entry].join(', '))}><X size={14} /></button>
+    </span>)}
+    <input id={id} dir="ltr" autoFocus={autoFocus} autoComplete="off" value={entry.trimStart()}
+      onChange={(event) => onChange([...chips, event.target.value].join(', '))}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.isComposing || !['Enter', ',', ';'].includes(event.key)) return;
+        event.preventDefault();
+        if (entry.trim()) onChange([...chips, entry.trim(), ''].join(', '));
+      }} />
+  </div>;
+}
 
 const directions = [
   { value: 'auto', label: 'Auto direction' },
-  { value: 'ltr', label: 'Left-to-right', icon: ArrowRight },
-  { value: 'rtl', label: 'Right-to-left', icon: ArrowLeft },
-] satisfies { value: Direction; label: string; icon?: typeof ArrowRight }[];
+  { value: 'ltr', label: 'Left-to-right', icon: Ltr },
+  { value: 'rtl', label: 'Right-to-left', icon: Rtl },
+] satisfies { value: Direction; label: string; icon?: typeof Ltr }[];
 
 const alignments = [
   { value: 'start', label: 'Align to start' },
@@ -47,7 +66,9 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
   const update = <K extends keyof Draft>(field: K, next: Draft[K]) => {
     setValue((current) => ({ ...current, [field]: next }));
   };
-  const hasRecipients = Boolean(value.to.trim() || value.cc.trim() || value.bcc.trim());
+  const recipients = [value.to, value.cc, value.bcc].flatMap(addresses);
+  const hasRecipients = recipients.length > 0;
+  const invalidRecipients = recipients.some((address) => !addressOk(address));
   const hasContent = hasRecipients || Boolean(value.subject.trim() || value.body.trim());
   const canKeep = hasContent || isSaved || Boolean(value.attachments?.length);
   async function perform(action: () => void | Promise<void>) {
@@ -97,20 +118,23 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
     onClick={() => setPickFor((current) => current === field ? null : field)}><UsersRound /></button>;
 
   return (
-    <Modal title="New message" className="compose-dialog" onDismiss={() => {
+    <Modal title={/^(?:re|fwd):/i.test(draft.subject) ? draft.subject : 'New message'} className="compose-dialog"
+      docked={window.matchMedia('(min-width: 521px)').matches} onDismiss={() => {
       if (pending) return;
       if (onSend && JSON.stringify(value) !== JSON.stringify(draft) && canKeep) setConfirmClose(true);
       else onClose(value);
     }}>
-      <form className="compose-form" onSubmit={(event) => {
+      <form className="compose-form" onKeyDown={(event) => {
+        if (event.key === 'Enter' && event.target instanceof HTMLInputElement && event.target.type === 'text'
+          && !event.nativeEvent.isComposing) event.preventDefault();
+      }} onSubmit={(event) => {
         event.preventDefault();
         void perform(() => onSave(value));
       }}>
         <div className="compose-fields">
           <div className="compose-field">
             <label htmlFor="compose-to">To</label>
-            <input id="compose-to" dir="ltr" autoFocus autoComplete="off" value={value.to}
-              onChange={(event) => update('to', event.target.value)} />
+            <Recipients id="compose-to" autoFocus value={value.to} onChange={(next) => update('to', next)} />
             <div className="recipient-actions">
               {pickButton('to', 'To')}
               {!showCc && <button type="button" onClick={() => setShowCc(true)}>Cc</button>}
@@ -120,16 +144,14 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
           {showCc && (
             <div className="compose-field">
               <label htmlFor="compose-cc">Cc</label>
-              <input id="compose-cc" dir="ltr" autoFocus={!draft.cc} autoComplete="off" value={value.cc}
-                onChange={(event) => update('cc', event.target.value)} />
+              <Recipients id="compose-cc" autoFocus={!draft.cc} value={value.cc} onChange={(next) => update('cc', next)} />
               {pickButton('cc', 'Cc')}
             </div>
           )}
           {showBcc && (
             <div className="compose-field">
               <label htmlFor="compose-bcc">Bcc</label>
-              <input id="compose-bcc" dir="ltr" autoFocus={!draft.bcc} autoComplete="off" value={value.bcc}
-                onChange={(event) => update('bcc', event.target.value)} />
+              <Recipients id="compose-bcc" autoFocus={!draft.bcc} value={value.bcc} onChange={(next) => update('bcc', next)} />
               {pickButton('bcc', 'Bcc')}
             </div>
           )}
@@ -155,7 +177,7 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
         </div>
         <label className="sr-only" htmlFor="compose-body">Message body</label>
         <textarea id="compose-body" className="compose-body" placeholder="Write your message…"
-          dir={value.direction} style={{ textAlign: value.alignment, fontFamily: value.font && value.font !== 'alexandria' ? fontStack(value.font) : undefined }} value={value.body}
+          dir={value.direction} style={{ textAlign: value.alignment, fontFamily: value.font ? fontStack(value.font) : undefined }} value={value.body}
           onChange={(event) => update('body', event.target.value)} />
         <div className="compose-format">
           <div className="format-group" role="group" aria-label="Text direction">
@@ -203,8 +225,9 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
           </div>
         ) : (
           <footer className="compose-footer">
-            {onSend && <button className="button primary" type="button" disabled={pending || !hasRecipients}
-              onClick={() => void perform(send)}><Send /> Send</button>}
+            {onSend && <button className="button primary" type="button" disabled={pending || !hasRecipients || invalidRecipients}
+              onClick={() => void perform(send)}><Send /> {sendAttempt.current && pending ? 'Sending…' : 'Send'}</button>}
+            {onSend && invalidRecipients && <span className="compose-note" role="status">Check the recipient addresses.</span>}
             <button className={`button ${onSend ? 'secondary' : 'primary'}`} type="submit" disabled={!canKeep || pending}><Check /> Save draft</button>
             {!onSend && <button className="button secondary" type="button" disabled={!hasContent} onClick={() => {
               download('PostCairn draft.eml', draftEmail(value), 'message/rfc822');
@@ -226,7 +249,7 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
             </>}
             {onSend && <button className="button secondary" type="button" aria-expanded={showTemplates} disabled={pending}
               onClick={() => setShowTemplates(!showTemplates)}><FileText /> Templates</button>}
-            {!onSend && <span className="compose-note"><PenLine /> Saved in this tab until refresh</span>}
+            {!onSend && <span className="compose-note"><Pencil /> Saved in this tab until refresh</span>}
             <button className="icon-button discard-button" type="button" title="Discard draft"
               aria-label="Discard draft" onClick={() => setConfirmDiscard(true)} disabled={!canKeep}><Trash2 /></button>
           </footer>

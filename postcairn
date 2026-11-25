@@ -43,7 +43,7 @@ case "$1" in
     enrollment=$(docker compose exec -T api node apps/api/dist/enrollment-cli.js)
     password=$(docker compose run --quiet --rm --no-deps -T --entrypoint cat init-secrets /run/secrets/postcairn/bootstrap/owner)
     printf 'Username: owner@%s\nInitial password: %s\nEnrollment code: %s\n' "$domain" "$password" "$enrollment"
-    printf '%s\n' 'Sign in, open Owner setup, and enter the enrollment code.'
+    printf '%s\n' 'Sign in, select Activate owner access, and enter the enrollment code.'
     ;;
   status)
     docker compose ps -a

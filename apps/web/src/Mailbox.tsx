@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
-import { ArrowDownToLine, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, FileText, Mail, Paperclip, Search, Settings, ShieldAlert, SlidersHorizontal, Star, Trash2 } from './icons';
-import { Archive, ArchiveRestore, Forward, Inbox, MailOpen, Reply, ReplyAll, Send } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, FileText, Mail, Paperclip, Search, Settings, ShieldAlert, Star, Trash2 } from './icons';
+import { Archive, ArchiveRestore, Forward, Inbox, MailOpen, Reply, ReplyAll, Send, Sort } from './icons';
 import { type Draft, type Folder, type Message, download, mailboxOwner } from './mail';
 import { defaultFont, fontStack } from '../../../packages/mail-format/fonts.mjs';
 import { Avatar, IconButton } from './ui';
@@ -15,8 +15,19 @@ export const folders = {
   trash: { label: 'Trash', icon: Trash2 },
 } satisfies Record<Folder, { label: string; icon: ComponentType<SVGProps<SVGSVGElement>> }>;
 
+const emptyFolders = {
+  inbox: ['Your inbox is empty', 'New messages will appear here.'],
+  starred: ['No starred messages', 'Star a message to find it here.'],
+  sent: ['No sent messages', 'Messages you send will appear here.'],
+  drafts: ['No drafts yet', 'Saved drafts will appear here.'],
+  archive: ['No archived messages', 'Messages you archive will appear here.'],
+  junk: ['Junk is empty', 'Messages identified as spam will appear here.'],
+  trash: ['Trash is empty', 'Deleted messages will appear here until they are removed.'],
+} satisfies Record<Folder, [string, string]>;
+
 export function MailList({
-  folder, title, messages, drafts, selectedId, filter, search, oldestFirst, onFilter, onSort, onOpen, onStar, onDraft, onManage,
+  folder, title, messages, drafts, selectedId, filter, search, oldestFirst, unreadCount, totalCount, pending,
+  onFilter, onSort, onOpen, onStar, onDraft, onManage,
 }: {
   folder: Folder;
   title?: string;
@@ -26,6 +37,9 @@ export function MailList({
   filter: 'all' | 'unread';
   search: string;
   oldestFirst: boolean;
+  unreadCount?: number;
+  totalCount?: number;
+  pending?: boolean;
   onFilter: (filter: 'all' | 'unread') => void;
   onSort: () => void;
   onOpen: (message: Message) => void;
@@ -35,19 +49,23 @@ export function MailList({
 }) {
   const isDrafts = folder === 'drafts';
   const count = isDrafts ? drafts.length : messages.length;
+  const [emptyTitle, emptyText] = search ? ['No matching messages', 'Try a different search.']
+    : filter === 'unread' ? ['All caught up', 'There are no unread messages in this folder.']
+    : onManage ? ['This folder is empty', 'Messages moved to this folder will appear here.'] : emptyFolders[folder];
+  const EmptyIcon = search ? Search : folders[folder].icon;
 
   return (
     <section className="mail-list" aria-labelledby="folder-title">
       <header className="list-heading">
         <div className="list-title">
           <h1 id="folder-title">{title ?? folders[folder].label}</h1>
-          <span className="count-chip">{count}</span>
+          {!pending && <span className="count-chip">{unreadCount === undefined ? totalCount ?? count : unreadCount + ' unread'}</span>}
         </div>
         <div className="list-title">
         {onManage && <IconButton label="Manage folder" className="sort-button" onClick={onManage}><Settings /></IconButton>}
         {!isDrafts && (
-          <IconButton label={oldestFirst ? 'Sort newest first' : 'Sort oldest first'} aria-pressed={oldestFirst}
-            className="sort-button" onClick={onSort}><SlidersHorizontal /></IconButton>
+          <IconButton label="Sort oldest first" aria-pressed={oldestFirst}
+            className="sort-button" onClick={onSort}><Sort /></IconButton>
         )}
         </div>
       </header>
@@ -58,11 +76,8 @@ export function MailList({
         </div>
       )}
       <div className="mail-list-scroll">
-        {count === 0 && (
-          <EmptyState icon={search ? <Search /> : <Inbox />}
-            title={search ? 'No matching messages' : filter === 'unread' ? 'All caught up' : `No ${isDrafts ? 'drafts' : 'messages'} yet`}
-            text={search ? 'Try a different search.' : undefined} />
-        )}
+        {pending && <p className="list-loading" role="status">Loading messages…</p>}
+        {!pending && count === 0 && <EmptyState icon={<EmptyIcon />} title={emptyTitle} text={emptyText} />}
         {count > 0 && (
           <ul className="message-list" aria-label={isDrafts ? 'Drafts' : 'Messages'}>
             {isDrafts ? drafts.map((draft) => (

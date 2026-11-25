@@ -15,7 +15,7 @@ assert.equal(ownerSecret.status, 0);
 const password = randomBytes(24).toString('base64url');
 
 async function completePassword(page, username, secret) {
-  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Mailbox address').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(secret);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const allow = page.getByRole('button', { name: 'Allow', exact: true });
@@ -28,9 +28,10 @@ const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM
 try {
   const owner = await browser.newPage();
   await owner.goto(base);
-  await owner.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await owner.getByRole('textbox', { name: 'Mailbox address' }).or(owner.getByRole('link', { name: 'Sign in', exact: true })).first().waitFor();
+  if (await owner.getByRole('link', { name: 'Sign in', exact: true }).isVisible()) await owner.getByRole('link', { name: 'Sign in', exact: true }).click();
   await completePassword(owner, 'owner@' + domain, ownerSecret.stdout.trim());
-  const activate = owner.getByRole('button', { name: 'Owner setup', exact: true });
+  const activate = owner.getByRole('button', { name: 'Activate owner access', exact: true });
   if (await activate.isVisible()) {
     const enrollment = spawnSync('docker', ['compose', 'run', '--quiet', '--rm', '--no-deps', '-T', '--entrypoint', 'cat',
       'init-secrets', '/run/secrets/postcairn/app/enrollment'], { encoding: 'utf8' });
@@ -76,7 +77,8 @@ try {
   const choice = member.getByRole('link', { name: 'Continue with ' + label });
   await expect(choice).toBeVisible();
   await expect.poll(() => choice.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
-  await member.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await member.getByRole('textbox', { name: 'Mailbox address' }).or(member.getByRole('link', { name: 'Sign in', exact: true })).first().waitFor();
+  if (await member.getByRole('link', { name: 'Sign in', exact: true }).isVisible()) await member.getByRole('link', { name: 'Sign in', exact: true }).click();
   await expect(choice).toBeVisible();
   await expect.poll(() => choice.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
   await choice.click();
@@ -115,7 +117,7 @@ try {
   assert.equal(await member.evaluate(async () => (await fetch('/api/v1/session')).status), 401);
   await member.goto(base);
   await expect(choice).toHaveCount(0);
-  await expect(member.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(member.getByRole('textbox', { name: 'Mailbox address' })).toBeVisible();
   console.log('OIDC discovery, custom logo, signed identity and mailbox proof, repeat SSO and provider disable verified');
 } finally {
   await browser.close();

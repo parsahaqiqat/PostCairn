@@ -145,7 +145,7 @@ def main():
            "figure{margin:0;border:1px solid #E3E3E0;border-radius:10px;padding:14px 8px 10px;text-align:center}.ic{height:44px;display:flex;align-items:center;justify-content:center}"
            f".pc-icon{{width:28px;height:28px}}figcaption{{display:flex;flex-direction:column;gap:2px;margin-top:6px;line-height:1.25}}figcaption b{{font-weight:500}}figcaption code{{font:11px ui-monospace,monospace;color:{MUTED}}}")
     write("icons/overview.html", f'<!doctype html><meta charset="utf-8"><style>@font-face{{font-family:Alexandria;src:url("../fonts-src/Alexandria[wght].ttf")}}'
-          f'@font-face{{font-family:Vazirmatn;src:url("../fonts-src/Vazirmatn[wght].ttf")}}{css}</style><main><h1>PostCairn icons</h1>'
+          f'@font-face{{font-family:Vazirmatn;src:url("../fonts-src/Vazirmatn-Variable.ttf")}}{css}</style><main><h1>PostCairn icons</h1>'
           f'<p>{len(ICONS)} icons on a 24 px grid, 2 px round strokes, in Chartaab\'s grammar. One set for the whole app.</p>{groups}</main>')
     m.add("icon-files", "icons/overview.png", "overview", "All icons", f"{len(ICONS)} icons by group.", ["icon", "sheet"])
     m.save()

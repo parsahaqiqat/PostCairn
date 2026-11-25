@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Copy, RefreshCw } from './icons';
+import { ArrowLeft, Check, Copy, RefreshCw } from './icons';
 import { read, request, type Identity } from './live-api';
 
 interface DomainEntry { id: string; name: string }
@@ -15,6 +15,15 @@ const statusLabels: Record<RecordEntry['status'], string> = {
   planning: 'Planned', configure: 'Needs a value', matches: 'Matches', missing: 'Missing', different: 'Different value',
   review: 'Review', unavailable: 'Lookup unavailable',
 };
+const trail = [
+  { name: 'Server address', match: /address/i },
+  { name: 'Domain ownership', match: /ownership/i },
+  { name: 'Incoming mail', match: /incoming/i },
+  { name: 'SPF', match: /\bSPF\b/i },
+  { name: 'DKIM', match: /\bDKIM\b/i },
+  { name: 'DMARC', match: /\bDMARC\b/i },
+  { name: 'Reverse DNS', match: /reverse DNS/i },
+];
 
 export function DnsSetup({ id, user }: { id: string; user: Identity }) {
   const [error, setError] = useState('');
@@ -24,6 +33,13 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
   const domains = useQuery({ queryKey: ['admin', 'dns-domains', user.accountId], queryFn: () => read<DomainEntry[]>('/admin/domains') });
   const plan = useQuery({ queryKey: ['admin', 'dns', id], queryFn: () => read<DnsPlan>(base + '/dns') });
   const transport = useQuery({ queryKey: ['admin', 'transport', id], queryFn: () => read<TransportCheck[]>(base + '/transport'), staleTime: 30000 });
+  const milestones = trail.map(({ name, match }) => {
+    const relevant = plan.data?.records.filter(({ purpose }) => match.test(purpose)) ?? [];
+    const first = plan.data?.records.findIndex(({ purpose }) => match.test(purpose)) ?? -1;
+    const done = name === 'Domain ownership' && plan.data?.owned || relevant.length > 0 && relevant.every(({ status }) => status === 'matches');
+    return { name, first, done };
+  });
+  const next = milestones.findIndex(({ done }) => !done);
   async function action(operation: 'start' | 'check') {
     setBusy(true);
     setError('');
@@ -59,13 +75,22 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
         : 'Use this plan to publish and check the records for your sending domain.'}</p>
       <section className="dns-guide" aria-labelledby="dns-steps">
         <h2 id="dns-steps">Set up your DNS records</h2>
-        <ol>
+        <ol className="dns-trail" aria-label="DNS setup progress">
+          {milestones.map(({ name, done, first }, index) => <li key={name}>
+            <a href={first >= 0 ? '#dns-record-' + first : '#dns-steps'} aria-current={index === next ? 'step' : undefined}
+              data-progress={done ? 'complete' : index === next ? 'next' : 'pending'}>
+              <span className="trail-stone" aria-hidden="true">{done ? <Check size={14} /> : index + 1}</span>
+              <span>{name}</span><small>{done ? 'Matches' : index === next ? 'Next' : ''}</small>
+            </a>
+          </li>)}
+        </ol>
+        <details className="dns-instructions"><summary>How to publish and verify your records</summary><ol>
           <li>For a public installation, publish the address records for <bdi>{plan.data.mailHost}</bdi> and <bdi>{plan.data.webHost}</bdi>.</li>
           <li>Use <strong>Get ownership record</strong> in public mode, add the TXT record, and select <strong>Verify ownership</strong> once it appears in public DNS.</li>
           <li>Publish the MX and authentication records in the zones for the listed names. Some DNS providers append the zone to the Name field. For those providers, use <code>@</code> for the zone itself and only the part before the zone for other records.</li>
           <li>Set reverse DNS at the provider that assigned your outbound IP. The PTR should point to the mail hostname, whose A or AAAA record should point back to that IP.</li>
           <li>After the DNS changes propagate, select <strong>Check DNS and TLS</strong> in public mode.</li>
-        </ol>
+        </ol></details>
       </section>
       <div className="admin-toolbar">
         <button className="button secondary" disabled={plan.isFetching || transport.isFetching || busy} onClick={() => { setError(''); void plan.refetch(); void transport.refetch(); }}>
@@ -84,8 +109,8 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
         <table className="dns-table">
           <caption className="sr-only" id="dns-records">DNS records for {plan.data.domain}</caption>
           <thead><tr><th scope="col">Purpose</th><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Value or target</th><th scope="col">Status</th></tr></thead>
-          <tbody>{plan.data.records.map((record) => (
-            <tr key={[record.name, record.type, record.priority, record.purpose].join(':')}>
+          <tbody>{plan.data.records.map((record, index) => (
+            <tr id={'dns-record-' + index} key={[record.name, record.type, record.priority, record.purpose].join(':')}>
               <th scope="row">{record.purpose}</th>
               <td>{record.type}</td>
               <td><bdi>{record.name}</bdi></td>

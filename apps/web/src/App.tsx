@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleHelp, Mail, Menu, Pencil, Search, Settings, X } from './icons';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from './icons';
 import { BrandMark, Wordmark } from './Brand';
 import { Compose } from './Compose';
 import { MailList, Reader, folders, type MessageAction } from './Mailbox';

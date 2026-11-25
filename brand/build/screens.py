@@ -344,7 +344,7 @@ SCREENS = [inbox("light"), inbox("dark"), compose(), empty_junk(), settings(), s
 
 
 def fonts_css(prefix="../../fonts-src/"):
-    return (f"@font-face{{font-family:Vazirmatn;src:url('{prefix}Vazirmatn[wght].ttf') format('truetype');font-weight:100 900}}"
+    return (f"@font-face{{font-family:Vazirmatn;src:url('{prefix}Vazirmatn-Variable.ttf') format('truetype');font-weight:100 900}}"
             f"@font-face{{font-family:Alexandria;src:url('{prefix}Alexandria[wght].ttf') format('truetype');font-weight:100 900}}")
 
 

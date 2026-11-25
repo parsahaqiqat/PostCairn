@@ -165,7 +165,7 @@ export default function AuthPortal() {
       <button className="button secondary" disabled={busy} onClick={() => void attempt(() => authorize({ type: 'authConsent', token: consent, query, consent: false }))}>Decline</button>
     </div> : <>
       <form className="auth-form" onSubmit={signIn}>
-        <div className="auth-label"><label htmlFor="signin-username">Username</label><div className="auth-field">
+        <div className="auth-label"><label htmlFor="signin-username">Mailbox address</label><div className="auth-field">
           <Mail /><input id="signin-username" name="username" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="you@example.com" maxLength={254} required />
         </div></div>
         <div className="auth-label"><label htmlFor="signin-password">Password</label><div className="auth-field"><Lock />
@@ -178,7 +178,7 @@ export default function AuthPortal() {
       {!mfa && typeof PublicKeyCredential !== 'undefined' && <button className="button secondary" disabled={busy} onClick={() => void attempt(async () => authorize({
         ...(device ? { type: 'authDevicePasskey', code: deviceCode, consent: true } : { type: 'authCodePasskey', query }),
         credential: await passkey(),
-      }))}><KeyRound /> Use a passkey</button>}
+      }))}><KeyRound /> Continue with a passkey</button>}
       {firstParty && config && !mfa && !busy && signInMode !== 'link'
         && <SsoButtons providers={config.sso} origin={config.origin} theme={appearance.theme} />}
       {device && <button className="button secondary" disabled={busy}

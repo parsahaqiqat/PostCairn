@@ -16,10 +16,11 @@ export function Avatar({ contact, className = '' }: { contact: Contact; classNam
   return <span className={`avatar tone-${contact.tone} ${className}`} aria-hidden="true">{contact.initials}</span>;
 }
 
-export function Modal({ title, children, className = '', onDismiss }: {
+export function Modal({ title, children, className = '', docked = false, onDismiss }: {
   title: string;
   children: ReactNode;
   className?: string;
+  docked?: boolean;
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -27,15 +28,22 @@ export function Modal({ title, children, className = '', onDismiss }: {
 
   useEffect(() => {
     const element = dialog.current;
-    element?.showModal();
+    if (docked) element?.show();
+    else element?.showModal();
     return () => element?.close();
-  }, []);
+  }, [docked]);
 
   return (
     <dialog
       ref={dialog}
       className={`dialog ${className}`}
       aria-labelledby={titleId}
+      onKeyDown={(event) => {
+        if (docked && event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault();
+          onDismiss();
+        }
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onDismiss();

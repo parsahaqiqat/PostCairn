@@ -21,8 +21,9 @@ function credential(file) {
 
 async function signIn(page, address, password) {
   await page.goto(base);
-  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
-  await page.getByLabel('Username').fill(address);
+  await page.getByRole('textbox', { name: 'Mailbox address' }).or(page.getByRole('link', { name: 'Sign in', exact: true })).first().waitFor();
+  if (await page.getByRole('link', { name: 'Sign in', exact: true }).isVisible()) await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await page.getByLabel('Mailbox address').fill(address);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const allow = page.getByRole('button', { name: 'Allow', exact: true });
@@ -102,12 +103,13 @@ try {
   await expect(contacts.getByText(address(users[0].name), { exact: true })).toBeVisible();
   await contacts.getByRole('button', { name: 'Close', exact: true }).click();
   const signature = 'امضا · Signature ' + suffix;
-  await owner.getByRole('button', { name: 'Appearance', exact: true }).click();
-  await owner.getByRole('button', { name: 'Writing preferences' }).click();
+  await owner.getByRole('link', { name: 'Settings', exact: true }).click();
+  await owner.getByRole('button', { name: 'Writing' }).click();
   await owner.getByRole('textbox', { name: 'Signature' }).fill(signature);
   await owner.getByRole('combobox', { name: 'Default message font', exact: true }).selectOption('tahoma');
   await owner.getByRole('button', { name: 'Save preferences' }).click();
-  await expect(owner.getByRole('dialog', { name: 'Writing preferences' })).toBeHidden();
+  await expect(owner.getByText('Writing preferences saved.', { exact: true })).toBeVisible();
+  await owner.getByRole('link', { name: 'Back to mail' }).click();
 
   const subject = 'Mail with inline image ' + suffix;
   await owner.getByRole('button', { name: 'Compose', exact: true }).click();
@@ -173,14 +175,14 @@ try {
   const before = await api(copy, '/mail/auto-reply');
   assert.equal(before.status, 200);
   assert.equal(before.data.isEnabled, false);
-  await copy.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await copy.getByRole('link', { name: 'Settings', exact: true }).click();
   await copy.getByRole('button', { name: 'Automatic reply', exact: true }).click();
-  const awayForm = copy.getByRole('dialog', { name: 'Automatic reply' });
+  const awayForm = copy.getByRole('region', { name: 'Automatic reply' });
   await awayForm.getByLabel('Send automatic replies').check();
   await awayForm.getByLabel('Reply subject').fill(away.subject);
   await awayForm.getByLabel('Reply message').fill(away.textBody);
   await awayForm.getByRole('button', { name: 'Save automatic reply' }).click();
-  await expect(awayForm).toBeHidden();
+  await expect(copy.getByText('Automatic reply saved.', { exact: true })).toBeVisible();
   const savedReply = await api(copy, '/mail/auto-reply');
   assert.equal(savedReply.data.textBody, away.textBody);
   assert.equal(savedReply.data.isEnabled, true);
