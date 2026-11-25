@@ -17,14 +17,27 @@ function installationSecret(file) {
 }
 
 async function signIn(page, address, password) {
-  await page.getByRole('textbox', { name: 'Mailbox address' }).or(page.getByRole('link', { name: 'Sign in', exact: true })).first().waitFor();
-  if (await page.getByRole('link', { name: 'Sign in', exact: true }).isVisible()) await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await openSignInForm(page);
   await page.getByLabel('Mailbox address').fill(address);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const allow = page.getByRole('button', { name: 'Allow', exact: true });
   await Promise.race([allow.waitFor({ timeout: 12000 }), page.waitForURL(new URL('/', base).href)]);
   if (await allow.isVisible()) await allow.click();
+}
+
+async function openSignInForm(page) {
+  const address = page.getByRole('textbox', { name: 'Mailbox address' });
+  const recovery = page.getByRole('link', { name: /^(Sign in|Start a new sign-in)$/ });
+  try {
+    await address.or(recovery).first().waitFor();
+    if (await recovery.isVisible()) await recovery.click();
+    await address.waitFor();
+  } catch (error) {
+    const { origin, pathname } = new URL(page.url());
+    const alert = await page.getByRole('alert').allTextContents();
+    throw new Error(`Sign-in form did not open at ${origin}${pathname}. ${alert.join(' ')}`, { cause: error });
+  }
 }
 
 async function checkAdminDesign(page) {
@@ -291,8 +304,7 @@ try {
   assert.equal(await member.evaluate(async () => (await fetch('/api/v1/session')).status), 401);
 
   await member.reload();
-  await member.getByRole('textbox', { name: 'Mailbox address' }).or(member.getByRole('link', { name: 'Sign in', exact: true })).first().waitFor();
-  if (await member.getByRole('link', { name: 'Sign in', exact: true }).isVisible()) await member.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await openSignInForm(member);
   await member.getByLabel('Mailbox address').fill(address);
   await member.getByLabel('Password', { exact: true }).fill(next);
   await member.getByRole('button', { name: 'Sign in', exact: true }).click();
