@@ -95,6 +95,37 @@ try {
   }
   await owner.getByRole('link', { name: 'Administration' }).click();
   await checkAdminDesign(owner);
+  await owner.getByRole('button', { name: 'API keys', exact: true }).click();
+  await owner.getByRole('button', { name: 'Issue API key' }).click();
+  const keyForm = owner.getByRole('dialog', { name: 'Issue API key' });
+  const keyLabel = 'Brand verification ' + randomUUID().slice(0, 8);
+  await keyForm.getByLabel('Label').fill(keyLabel);
+  await keyForm.getByLabel('Messages per minute').fill('5');
+  const keyIssued = owner.waitForResponse((response) => response.url().endsWith('/admin/api-keys') && response.request().method() === 'POST');
+  await keyForm.getByRole('button', { name: 'Save', exact: true }).click();
+  const issuance = await keyIssued;
+  assert.equal(issuance.status(), 201);
+  const { data: issued } = await issuance.json();
+  assert.equal(issued.minute_quota, 5);
+  assert.equal(issued.day_quota, 100);
+  assert.ok(Number.isFinite(Date.parse(issued.expires_at)));
+  const reveal = owner.getByRole('dialog', { name: 'New API key' });
+  await expect(reveal).toContainText('5/minute · 100/day');
+  await expect(reveal.locator('time')).toHaveAttribute('datetime', issued.expires_at);
+  await owner.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await reveal.getByRole('button', { name: 'Copy key' }).click();
+  await expect(reveal.getByRole('status')).toHaveText('Key copied.');
+  assert.ok(await owner.evaluate((secret) => navigator.clipboard.readText().then((text) => text === secret), issued.secret), 'Clipboard did not contain the issued key');
+  await owner.context().clearPermissions();
+  const done = reveal.getByRole('button', { name: 'Done' });
+  await expect(done).toBeDisabled();
+  await reveal.getByRole('checkbox', { name: 'I stored this key' }).check();
+  await done.click();
+  await expect(reveal).toBeHidden();
+  await expect(owner.getByRole('row').filter({ hasText: keyLabel })).toBeVisible();
+  const publicRows = await owner.evaluate(async () => (await (await fetch('/api/v1/admin/api-keys')).json()).data);
+  assert.ok(publicRows.every((row) => !('secret' in row) && !('verifier' in row)), 'Key list exposed secret material');
+
   await owner.getByRole('button', { name: 'Domains', exact: true }).click();
   await owner.getByRole('button', { name: 'Add domain', exact: true }).click();
   const domain = 'check-' + randomUUID().slice(0, 8) + '.test';
@@ -102,6 +133,8 @@ try {
   await owner.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(owner.getByRole('heading', { name: 'DNS setup' })).toBeVisible();
   await expect(owner.getByRole('heading', { name: 'Set up your DNS records' })).toBeVisible();
+  await expect(owner.getByRole('list', { name: 'DNS setup progress' }).locator('a[aria-current="step"]')).toHaveCount(0);
+  await expect(owner.getByRole('link', { name: 'Domain ownership Planned' })).toHaveAttribute('href', '#dns-ownership');
   await expect(owner.getByRole('heading', { name: 'Verify delivery before sending to users' })).toBeVisible();
   const mx = owner.getByRole('row').filter({ has: owner.getByRole('rowheader', { name: 'Incoming mail' }) });
   await expect(mx).toContainText('mail.' + domain);

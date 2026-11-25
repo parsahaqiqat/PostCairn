@@ -34,6 +34,7 @@
   --quiet: color-mix(in srgb, var(--canvas) 65%, var(--surface));
   --control-line: color-mix(in srgb, var(--muted) 77%, var(--surface));
   --target: var(--layout-target, 44px);
+  --display-font: Alexandria, "Alexandria Local", var(--pc-font-family-display);
   --navigation-width: var(--layout-sidebar, 264px);
   --navigation-height: var(--layout-top-bar, 60px);
   color-scheme: light;
@@ -632,6 +633,7 @@ kbd {
   resize: none;
   padding: var(--pc-space-4) var(--pc-space-5);
   background: var(--surface);
+  font-family: var(--display-font);
   font-size: var(--pc-font-size-body);
   line-height: var(--leading-long, 1.9);
 }
@@ -772,7 +774,7 @@ kbd {
 }
 .auth-brand { display: grid; gap: var(--pc-space-1); margin-block-end: var(--pc-space-5); }
 .auth-brand small { color: var(--muted); }
-:where(h1, h2, h3) { font-family: Alexandria, "Alexandria Local", var(--font-display); }
+:where(h1, h2, h3) { font-family: var(--display-font); }
 .auth-body { display: grid; place-items: center; min-width: 0; padding: clamp(24px, 7vw, 96px); background: var(--surface); }
 .auth-panel { display: grid; gap: var(--pc-space-4); width: min(100%, 420px); }
 .auth-panel .wordmark { align-self: start; min-height: 40px; padding: 0; }
@@ -807,11 +809,13 @@ kbd {
 .settings-nav { background: var(--canvas); border-inline-end: 1px solid var(--line); padding: var(--pc-space-5); }
 .settings-nav .wordmark { margin-block-end: var(--pc-space-3); }
 .settings-content { min-width: 0; padding: clamp(var(--pc-space-4), 4vw, var(--pc-space-8)); background: var(--surface); }
+.settings-content .admin-heading { margin-block-end: var(--pc-space-4); }
 .settings-card { width: min(100%, var(--layout-measure)); padding: var(--pc-space-4); border: 1px solid var(--line); border-radius: var(--pc-radius-lg); }
 @media (max-width: 720px) {
-  .account-settings { grid-template-columns: minmax(0, 1fr); }
-  .settings-nav { border-inline-end: 0; border-block-end: 1px solid var(--line); }
-  .settings-nav .folder-nav { display: flex; flex-wrap: wrap; }
+  .account-settings { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .settings-nav { padding: var(--pc-space-3) var(--pc-space-4); border-inline-end: 0; border-block-end: 1px solid var(--line); }
+  .settings-nav .wordmark { min-height: var(--target); margin-block-end: 0; }
+  .settings-nav .folder-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
@@ -839,6 +843,7 @@ kbd {
 :where(.appearance-select, .mail-font-picker, .dns-domain-select, .inline-form) select { max-width: 100%; }
 .inline-form :is(select, input[type="datetime-local"]) { min-inline-size: 0; }
 .inline-form small { color: var(--muted); }
+.key-value { font-family: var(--pc-font-family-mono); }
 .inline-form [role="alert"] { color: var(--pc-color-status-danger); }
 .mail-rule { display: grid; gap: var(--pc-space-2); min-width: 0; padding: var(--pc-space-3); border: 1px solid var(--line); border-radius: var(--pc-radius-md); }
 .mail-rule legend { padding-inline: var(--pc-space-1); color: var(--muted); font-size: var(--size-small, 13px); }

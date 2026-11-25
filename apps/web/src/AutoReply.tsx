@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { read, request } from './live-api';
 
 interface Reply { isEnabled: boolean; subject: string | null; textBody: string | null; fromDate: string | null; toDate: string | null }
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const toDate = (value: string | null) => {
   if (!value) return '';
   const date = new Date(value);
@@ -32,8 +33,9 @@ export function AutoReply({ csrf, accountId, onSaved }: { csrf: string; accountI
     finally { setBusy(false); }
   }}>
     <label className="check-option"><input name="enabled" type="checkbox" defaultChecked={current.isEnabled} /> Send automatic replies</label>
-    <label>Start time<input name="start" type="datetime-local" defaultValue={toDate(current.fromDate)} /></label>
-    <label>End time<input name="end" type="datetime-local" defaultValue={toDate(current.toDate)} /></label>
+    <label>Start time<input name="start" type="datetime-local" defaultValue={toDate(current.fromDate)} aria-describedby="auto-reply-timezone" /></label>
+    <label>End time<input name="end" type="datetime-local" defaultValue={toDate(current.toDate)} aria-describedby="auto-reply-timezone" /></label>
+    <small id="auto-reply-timezone">Times are shown in {timeZone}.</small>
     <label>Reply subject<input name="subject" dir="auto" maxLength={500} defaultValue={current.subject ?? ''} /></label>
     <label>Reply message<textarea name="body" dir="auto" maxLength={2000} rows={5} defaultValue={current.textBody ?? ''} /></label>
     {error && <p role="alert" className="compose-error">{error}</p>}

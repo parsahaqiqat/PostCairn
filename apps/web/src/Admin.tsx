@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Clipboard, Dashboard, Globe, KeyRound, Mail, Menu, Server, Shield, UsersRound } from './icons';
+import { Api, ArrowLeft, Audit, Dashboard, Globe, KeyRound, Mail, Mailboxes, Menu, Policy, Queue, Shield, SingleSignOn, Storage, TemplateIcon, UsersRound } from './icons';
 import { AuthLayout, BrandMark, Wordmark } from './Brand';
 import { AppearanceSelect, type useAppearance } from './appearance';
 import { read, request, type Identity } from './live-api';
@@ -12,6 +12,7 @@ import { StorageRules } from './StorageRules';
 import { SsoSettings } from './SsoSettings';
 
 type Row = Record<string, unknown>;
+type RevealedKey = { secret: string; sender: string; minute_quota: number; day_quota: number; expires_at: string };
 const roleLabels = { security_admin: 'Security administrator', domain_admin: 'Domain administrator',
   mail_operator: 'Mail operator', compliance_reviewer: 'Compliance reviewer' };
 type Grant = { role: keyof typeof roleLabels; domain: string };
@@ -29,8 +30,8 @@ const areas: { id: Area; label: string; profile: string[] }[] = [
   { id: 'templates', label: 'Message templates', profile: ['owner', 'security_admin', 'domain_admin'] },
   { id: 'audit', label: 'Audit log', profile: ['owner', 'security_admin', 'compliance_reviewer'] },
 ];
-const areaIcons = { overview: Dashboard, domains: Globe, users: UsersRound, 'api-keys': KeyRound,
-  'storage-rules': Server, sso: KeyRound, 'mail-queue': Mail, 'send-jobs': Mail, policies: Shield, templates: Clipboard, audit: Clipboard };
+const areaIcons = { overview: Dashboard, domains: Globe, users: Mailboxes, 'api-keys': KeyRound,
+  'storage-rules': Storage, sso: SingleSignOn, 'mail-queue': Queue, 'send-jobs': Api, policies: Policy, templates: TemplateIcon, audit: Audit };
 const adminPath = (area: Area) => area === 'overview' ? '/admin' : area === 'mail-queue' ? '/admin/operations/mail-queue' : '/admin/' + area;
 const value = (row: Row, key: string) => typeof row[key] === 'string' ? row[key] as string : '';
 const show = (value: unknown) => value === null || value === undefined || value === '' ? '—'
@@ -86,7 +87,7 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
   const [saving, setSaving] = useState(false);
   const [queueItem, setQueueItem] = useState<{ row: Row; etag: string } | null>(null);
   const dnsId = /^\/admin\/domains\/([\w-]+)\/dns$/.exec(window.location.pathname)?.[1];
-  const [revealed, setRevealed] = useState('');
+  const [revealed, setRevealed] = useState<RevealedKey>();
   const [reason, setReason] = useState('');
   const [retryDate, setRetryDate] = useState('');
   const [change, setChange] = useState<{ path: string; title: string; etag?: string; at?: string; rotate?: boolean;
@@ -135,11 +136,11 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
       try {
         if (modal === 'key') {
           const list = (input: FormDataEntryValue | undefined) => String(input ?? '').split(/[,\s]+/).filter(Boolean);
-          const key = await changeRecord<{ secret: string }>('/admin/api-keys', {
+          const key = await changeRecord<RevealedKey>('/admin/api-keys', {
             label: fields.label, minutes: Number(fields.minutes), daily: Number(fields.daily), days: Number(fields.days),
             allowedNetworks: list(fields.networks), recipientDomains: list(fields.recipients),
           });
-          setRevealed(key.secret);
+          setRevealed(key);
         } else if (modal === 'domain') {
           const domain = await changeRecord<{ id: string }>('/admin/domains', fields);
           window.location.assign('/admin/domains/' + encodeURIComponent(domain.id) + '/dns');
@@ -360,10 +361,7 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
         <button className="button primary" disabled={saving || modal === 'aliases' && !aliases.data || modal === 'roles' && !grants.data}>{saving ? 'Saving…' : modal === 'roles' ? 'Grant role' : 'Save'}</button>
       </form>
     </Modal>}
-    {revealed && <Modal title="New API key" onDismiss={() => setRevealed('')}>
-      <div className="inline-form"><p>Store this key now. It is shown once.</p><input aria-label="API key" readOnly value={revealed} dir="ltr" />
-        <button className="button secondary" onClick={() => run(async () => { await navigator.clipboard.writeText(revealed); setNote('Key copied'); })}>Copy key</button></div>
-    </Modal>}
+    {revealed && <KeyReveal keyInfo={revealed} onDismiss={() => setRevealed(undefined)} />}
     {queueItem && !change && <Modal title={'Queue entry ' + value(queueItem.row, 'id')} onDismiss={() => setQueueItem(null)}>
       <div className="inline-form">
         <dl className="queue-detail"><dt>Sender</dt><dd>{show(queueItem.row.returnPath)}</dd><dt>Next retry</dt><dd>{show(queueItem.row.nextRetry)}</dd></dl>
@@ -404,8 +402,8 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
               await changeRecord(change.path, { suspend, reason }, 'PATCH');
               setNote(suspend ? 'Mailbox suspended' : 'Mailbox access restored');
             } else {
-              const outcome = await changeRecord<{ secret?: string }>(change.path, { reason, at: change.at }, 'POST', change.etag);
-              if (outcome?.secret) setRevealed(outcome.secret);
+              const outcome = await changeRecord<RevealedKey>(change.path, { reason, at: change.at }, 'POST', change.etag);
+              if (outcome?.secret) setRevealed(outcome);
               setNote('Action confirmed');
             }
             setChange(null); setQueueItem(null);
@@ -422,10 +420,47 @@ export function Admin({ user, appearance }: { user: Identity; appearance: Return
         </>}
         <label>Reason<input value={reason} onChange={(event) => setReason(event.target.value)} minLength={3} maxLength={500} required /></label>
         {error && <p role="alert">{error}</p>}
-        <button className={`button ${change.mailboxAccess?.suspend ? 'danger' : 'primary'}`} disabled={saving}>
-          {saving ? 'Saving…' : 'Confirm'}
-        </button>
+        <div className="admin-toolbar">
+          <button className="button secondary" type="button" disabled={saving} onClick={() => { setChange(null); setError(''); }}>Cancel</button>
+          <button className={`button ${change.mailboxAccess?.suspend ? 'danger' : 'primary'}`} disabled={saving}>
+            {saving ? 'Saving…' : 'Confirm'}
+          </button>
+        </div>
       </form>
     </Modal>}
   </main>;
+}
+
+function KeyReveal({ keyInfo, onDismiss }: { keyInfo: RevealedKey; onDismiss: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const [stored, setStored] = useState(false);
+
+  return <Modal title="New API key" onDismiss={onDismiss}>
+    <div className="inline-form">
+      <p>Store this key now. It is shown once.</p>
+      <dl className="queue-detail">
+        <dt>Sender</dt><dd><bdi>{keyInfo.sender}</bdi></dd>
+        <dt>Limits</dt><dd>{keyInfo.minute_quota}/minute · {keyInfo.day_quota}/day</dd>
+        <dt>Expires</dt><dd>{tableValue('expires_at', keyInfo.expires_at)}</dd>
+      </dl>
+      <input className="key-value" aria-label="API key" readOnly value={keyInfo.secret} dir="ltr" />
+      <div className="admin-toolbar">
+        <button className="button secondary" type="button" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(keyInfo.secret);
+            setCopyError(false);
+            setCopied(true);
+          } catch {
+            setCopied(false);
+            setCopyError(true);
+          }
+        }}>Copy key</button>
+        {copied && <span role="status">Key copied.</span>}
+      </div>
+      {copyError && <p role="alert">Clipboard access is unavailable. Select the key to copy it.</p>}
+      <label className="check-option"><input type="checkbox" checked={stored} onChange={(event) => setStored(event.target.checked)} /> I stored this key</label>
+      <button className="button primary" type="button" disabled={!stored} onClick={onDismiss}>Done</button>
+    </div>
+  </Modal>;
 }

@@ -88,7 +88,8 @@ export function StorageRules({ user }: { user: Identity }) {
             <input name="quota" min="1" max={10 * 1024 ** 2} type="number" />
             <small>Leave blank to use the server default.</small>
           </label>}
-          <label>Run at (your local time)<input name="runAt" type="datetime-local" required /></label>
+          <label>Run at (your local time)<input name="runAt" type="datetime-local" aria-describedby="storage-timezone" required /></label>
+          <small id="storage-timezone">Time zone {Intl.DateTimeFormat().resolvedOptions().timeZone}</small>
           <label>Reason<input name="reason" minLength={3} maxLength={500} required /></label>
           <button className="button secondary" disabled={busy}>Preview task</button>
         </form>}

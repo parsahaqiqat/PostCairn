@@ -1,8 +1,8 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlignLeft, AlignRight, ArrowDownToLine, Check, FileText, ImagePlus, Ltr, Paperclip, Pencil, Rtl, Send, Trash2, UsersRound, X } from './icons';
 import { Modal } from './ui';
-import { fontStack } from '../../../packages/mail-format/fonts.mjs';
+import { defaultFont, fontStack } from '../../../packages/mail-format/fonts.mjs';
 import { attachmentCount, imageTypes } from '../../../packages/mail-format/attachments.mjs';
 import { MailFontSelect } from './MailFont';
 import { read, RequestError } from './live-api';
@@ -10,6 +10,7 @@ import type { Template } from './Templates';
 import { download, draftEmail, type Alignment, type Direction, type Draft, type UploadedAttachment } from './mail';
 
 const Contacts = lazy(() => import('./Contacts').then(({ Contacts }) => ({ default: Contacts })));
+const dockedViewport = '(min-width: 521px)';
 type RecipientField = 'to' | 'cc' | 'bcc';
 const addresses = (value: string) => value.split(/[,;\n]+/).map((address) => address.trim()).filter(Boolean);
 const addressOk = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -59,10 +60,18 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
   const [value, setValue] = useState(draft);
   const [showCc, setShowCc] = useState(Boolean(draft.cc));
   const [showBcc, setShowBcc] = useState(Boolean(draft.bcc));
+  const [docked, setDocked] = useState(() => window.matchMedia(dockedViewport).matches);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const sendAttempt = useRef<{ body: string; key: string } | null>(null);
+  useEffect(() => {
+    const viewport = window.matchMedia(dockedViewport);
+    const updateDock = () => setDocked(viewport.matches);
+    updateDock();
+    viewport.addEventListener('change', updateDock);
+    return () => viewport.removeEventListener('change', updateDock);
+  }, []);
   const update = <K extends keyof Draft>(field: K, next: Draft[K]) => {
     setValue((current) => ({ ...current, [field]: next }));
   };
@@ -119,7 +128,7 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
 
   return (
     <Modal title={/^(?:re|fwd):/i.test(draft.subject) ? draft.subject : 'New message'} className="compose-dialog"
-      docked={window.matchMedia('(min-width: 521px)').matches} onDismiss={() => {
+      docked={docked} onDismiss={() => {
       if (pending) return;
       if (onSend && JSON.stringify(value) !== JSON.stringify(draft) && canKeep) setConfirmClose(true);
       else onClose(value);
@@ -177,7 +186,8 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
         </div>
         <label className="sr-only" htmlFor="compose-body">Message body</label>
         <textarea id="compose-body" className="compose-body" placeholder="Write your message…"
-          dir={value.direction} style={{ textAlign: value.alignment, fontFamily: value.font ? fontStack(value.font) : undefined }} value={value.body}
+          dir={value.direction} style={{ textAlign: value.alignment,
+            fontFamily: value.font && value.font !== defaultFont ? fontStack(value.font) : undefined }} value={value.body}
           onChange={(event) => update('body', event.target.value)} />
         <div className="compose-format">
           <div className="format-group" role="group" aria-label="Text direction">

@@ -35,6 +35,7 @@ test('keeps Persian and English body direction separate from physical alignment'
   await page.getByRole('button', { name: 'Compose', exact: true }).click();
   const composer = page.getByRole('dialog', { name: 'New message' });
   const body = composer.getByRole('textbox', { name: 'Message body' });
+  await expect(body).toHaveCSS('font-family', /^Alexandria, "Alexandria Local"/);
   const recipient = composer.getByRole('textbox', { name: 'To', exact: true });
   await recipient.fill('nima@example.invalid');
   await recipient.press('Enter');
@@ -116,6 +117,17 @@ test('centers the empty reader and keeps controls inside a narrow composer', asy
   await expect(composer.getByRole('combobox', { name: 'Font', exact: true })).toBeVisible();
   expect(await composer.evaluate((element) => element.scrollWidth)).toBe(await composer.evaluate((element) => element.clientWidth));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  const subject = composer.getByRole('textbox', { name: 'Subject' });
+  await subject.fill('Keep this draft while resizing');
+  await expect(page.locator('.compose-dialog:modal')).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('.compose-dialog:not(:modal)')).toBeVisible();
+  await expect(subject).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(page.locator('.compose-dialog:modal')).toBeVisible();
+  await expect(subject).toBeFocused();
+  await expect(subject).toHaveValue('Keep this draft while resizing');
 });
 
 test('searches the current folder in Persian and restores a message from Trash', async ({ page }) => {

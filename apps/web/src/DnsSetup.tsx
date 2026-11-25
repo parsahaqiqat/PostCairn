@@ -39,7 +39,7 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
     const done = name === 'Domain ownership' && plan.data?.owned || relevant.length > 0 && relevant.every(({ status }) => status === 'matches');
     return { name, first, done };
   });
-  const next = milestones.findIndex(({ done }) => !done);
+  const next = plan.data?.mode === 'production' ? milestones.findIndex(({ done }) => !done) : -1;
   async function action(operation: 'start' | 'check') {
     setBusy(true);
     setError('');
@@ -77,10 +77,10 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
         <h2 id="dns-steps">Set up your DNS records</h2>
         <ol className="dns-trail" aria-label="DNS setup progress">
           {milestones.map(({ name, done, first }, index) => <li key={name}>
-            <a href={first >= 0 ? '#dns-record-' + first : '#dns-steps'} aria-current={index === next ? 'step' : undefined}
+            <a href={first >= 0 ? '#dns-record-' + first : '#dns-ownership'} aria-current={index === next ? 'step' : undefined}
               data-progress={done ? 'complete' : index === next ? 'next' : 'pending'}>
               <span className="trail-stone" aria-hidden="true">{done ? <Check size={14} /> : index + 1}</span>
-              <span>{name}</span><small>{done ? 'Matches' : index === next ? 'Next' : ''}</small>
+              <span>{name}</span><small>{done ? 'Matches' : index === next ? 'Next' : plan.data?.mode === 'local' ? 'Planned' : ''}</small>
             </a>
           </li>)}
         </ol>
@@ -92,7 +92,7 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
           <li>After the DNS changes propagate, select <strong>Check DNS and TLS</strong> in public mode.</li>
         </ol></details>
       </section>
-      <div className="admin-toolbar">
+      <div className="admin-toolbar" id="dns-ownership">
         <button className="button secondary" disabled={plan.isFetching || transport.isFetching || busy} onClick={() => { setError(''); void plan.refetch(); void transport.refetch(); }}>
           <RefreshCw /> {plan.data.mode === 'local' ? 'Refresh plan' : 'Check DNS and TLS'}
         </button>
@@ -115,7 +115,7 @@ export function DnsSetup({ id, user }: { id: string; user: Identity }) {
               <td>{record.type}</td>
               <td><bdi>{record.name}</bdi></td>
               <td><div className="dns-value">
-                <code dir="ltr">{record.value ?? 'Set value'}</code>
+                {record.value ? <code dir="ltr">{record.value}</code> : <span className="dns-hint">Set value</span>}
                 {record.value && <button className="icon-button" type="button" aria-label={'Copy ' + record.purpose + ' value'} onClick={() => {
                   if (!record.value) return;
                   void navigator.clipboard.writeText(record.value).then(

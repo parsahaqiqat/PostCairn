@@ -24,13 +24,19 @@ export function Modal({ title, children, className = '', docked = false, onDismi
   onDismiss: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const lastFocus = useRef<HTMLElement>(undefined);
   const titleId = useId();
 
   useEffect(() => {
     const element = dialog.current;
     if (docked) element?.show();
     else element?.showModal();
-    return () => element?.close();
+    if (lastFocus.current?.isConnected) lastFocus.current.focus({ preventScroll: true });
+    return () => {
+      const active = document.activeElement;
+      lastFocus.current = active instanceof HTMLElement && element?.contains(active) ? active : undefined;
+      element?.close();
+    };
   }, [docked]);
 
   return (

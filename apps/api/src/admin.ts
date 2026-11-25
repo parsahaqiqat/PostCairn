@@ -346,19 +346,23 @@ export function registerAdmin(app: FastifyInstance) {
       FROM api_keys ORDER BY created_at DESC LIMIT 200`)).rows };
   });
 
+  type KeyDetails = { sender: string; minute_quota: number; day_quota: number; expires_at: Date };
+  const keyDetails = 'sender,minute_quota,day_quota,expires_at';
+
   app.post(prefix + '/api-keys', async (request, reply) => {
     const actor = await requireOwner(request, true);
     const input = z.object({ label: z.string().trim().min(1).max(100), minutes: z.number().int().min(1).max(60).default(12),
       daily: z.number().int().min(1).max(1000).default(100), days: z.number().int().min(1).max(365).default(90), ...keyPolicy }).strict().parse(request.body);
     const id = randomUUID();
     const { plaintext, verifier } = issue(id);
-    await transaction(async (db) => {
-      await db.query(`INSERT INTO api_keys(id,label,verifier,sender,minute_quota,day_quota,expires_at,allowed_networks,recipient_domains)
-        VALUES($1,$2,$3,$4,$5,$6,now()+($7 * interval '1 day'),$8,$9)`,
+    const key = await transaction(async (db) => {
+      const { rows: [created] } = await db.query<KeyDetails>(`INSERT INTO api_keys(id,label,verifier,sender,minute_quota,day_quota,expires_at,allowed_networks,recipient_domains)
+        VALUES($1,$2,$3,$4,$5,$6,now()+($7 * interval '1 day'),$8,$9) RETURNING ${keyDetails}`,
       [id, input.label, verifier, serviceAddress(), input.minutes, input.daily, input.days, input.allowedNetworks, input.recipientDomains]);
       await audit(db, actor.accountId, 'key.issue', id, request.id);
+      return created;
     });
-    return reply.code(201).send({ data: { id, secret: plaintext, sender: serviceAddress() } });
+    return reply.code(201).send({ data: { id, secret: plaintext, ...key } });
   });
 
   app.post(prefix + '/api-keys/:id/rotate', async (request) => {
@@ -366,14 +370,14 @@ export function registerAdmin(app: FastifyInstance) {
     const { id } = z.object({ id: z.uuid() }).parse(request.params);
     const { reason } = z.object({ reason: z.string().trim().min(3).max(500).optional() }).parse(request.body ?? {});
     const { plaintext, verifier } = issue(id);
-    const sender = await transaction(async (db) => {
-      const result = await db.query<{ sender: string }>(`UPDATE api_keys SET verifier=$2,rotated_at=now(),last_used_at=NULL
-        WHERE id=$1 AND revoked_at IS NULL AND expires_at>now() RETURNING sender`, [id, verifier]);
+    const key = await transaction(async (db) => {
+      const result = await db.query<KeyDetails>(`UPDATE api_keys SET verifier=$2,rotated_at=now(),last_used_at=NULL
+        WHERE id=$1 AND revoked_at IS NULL AND expires_at>now() RETURNING ${keyDetails}`, [id, verifier]);
       if (!result.rows[0]) throw new ApiError(404, 'KEY_NOT_FOUND', 'This key is unavailable or has expired.');
       await audit(db, actor.accountId, 'key.rotate', id, request.id, 'success', { reason });
-      return result.rows[0].sender;
+      return result.rows[0];
     });
-    return { data: { id, sender, secret: plaintext } };
+    return { data: { id, secret: plaintext, ...key } };
   });
 
   app.post(prefix + '/api-keys/:id/revoke', async (request) => {

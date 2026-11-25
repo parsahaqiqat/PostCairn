@@ -130,7 +130,7 @@ Use encrypted host volumes for the databases, indexes, logs and backups. A publi
 
 ## Mail API and sending policies
 
-Open **Administration → API keys** to issue, rotate or revoke a sending key. A key belongs to the installation’s notification identity. Optional approved networks accept IPv4, IPv6 and CIDR ranges. Optional recipient domains match exact domains across To, Cc and Bcc. Rotation invalidates the old secret while keeping the key's quotas and job history. The current secret is displayed once. The [OpenAPI endpoint](http://127.0.0.1:8088/api/v1/openapi.json) describes the local installation’s public message and key endpoints.
+Open **Administration → API keys** to issue, rotate or revoke a sending key. A key belongs to the installation’s notification identity. Optional approved networks accept IPv4, IPv6 and CIDR ranges. Optional recipient domains match exact domains across To, Cc and Bcc. Rotation invalidates the old secret while keeping the key's quotas and job history. The reveal dialog shows the secret once alongside its sender, limits and expiry. Copy the key and select **I stored this key** before clicking **Done**. The [OpenAPI endpoint](http://127.0.0.1:8088/api/v1/openapi.json) describes the local installation’s public message and key endpoints.
 
 The Mail API accepts plain text and optional HTML. The server keeps allowlisted formatting and HTTPS links and strips active content and remote images before handing the message to the mail engine. A submitted status means the mail engine accepted the job. Final delivery depends on the recipient’s server.
 
