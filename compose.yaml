@@ -233,6 +233,7 @@ services:
     environment:
       PUBLIC_SITE: ${PUBLIC_SITE:-http://127.0.0.1:8088}
       MAIL_HTTP_SITE: ${MAIL_HTTP_SITE:-http://mail.localhost:8088}
+      EDGE_LOCAL_PORT: ${EDGE_LOCAL_PORT:-8088}
     ports:
       - "${EDGE_HTTP_PUBLISH:-127.0.0.1:8088}:${EDGE_LOCAL_PORT:-8088}"
       - "${EDGE_PUBLIC_HTTP_PUBLISH:-127.0.0.1:8080}:80"

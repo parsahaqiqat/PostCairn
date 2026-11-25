@@ -1,8 +1,8 @@
 {
   "brand": "chartaab",
   "product": "postcairn",
-  "revision": "2",
-  "themeSha256": "26102845559f750ec78800d2790da5c586e211b4db7dbd457d5dfa5715e6216b",
+  "revision": "3",
+  "themeSha256": "461a3301c177a5315ab9c1c965de80c9c1b0fb35e8e58154055e12627a2e7199",
   "themes": [
     "system",
     "light",

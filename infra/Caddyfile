@@ -1,3 +1,7 @@
+http://localhost:{$EDGE_LOCAL_PORT} {
+  redir {$PUBLIC_SITE}{uri} 307
+}
+
 {$PUBLIC_SITE} {
   @frontend not path /api/*
   encode @frontend zstd gzip

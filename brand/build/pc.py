@@ -53,7 +53,8 @@ def write(rel, content):
     if isinstance(content, bytes):
         p.write_bytes(content)
     else:
-        p.write_text(content, encoding="utf-8", newline="\n")
+        with p.open("w", encoding="utf-8", newline="\n") as output:
+            output.write(content)
     return p
 
 

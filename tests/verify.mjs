@@ -73,6 +73,14 @@ async function checkWeb(origin, authOrigin) {
   assert.match(signInCookie, /^pc-local-\d+-flow-[\w-]{16}=[\w-]{43}; Path=\/; HttpOnly; SameSite=Lax; Max-Age=480$/);
   assert.ok(!signInCookie.includes('Domain='), 'The sign-in cookie must be host-only');
   await login.body?.cancel();
+  const alias = await new Promise((resolve, reject) => {
+    const host = new URL(origin).host.replace('127.0.0.1', 'localhost');
+    get(origin + '/login?theme=dark', { headers: { host }, signal: AbortSignal.timeout(5000) }, (response) => {
+      response.resume();
+      resolve({ status: response.statusCode, location: response.headers.location });
+    }).once('error', reject);
+  });
+  assert.deepEqual(alias, { status: 307, location: origin + '/login?theme=dark' });
   const jmapStatus = await new Promise((resolve, reject) => {
     get(origin + '/jmap/session', { headers: { host: new URL(authOrigin).host }, signal: AbortSignal.timeout(5000) }, (response) => {
       response.resume();
