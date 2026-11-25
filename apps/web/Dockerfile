@@ -6,9 +6,8 @@ COPY apps/web/package.json apps/web/package.json
 COPY apps/api/package.json apps/api/package.json
 RUN --mount=type=cache,id=postcairn-pnpm,target=/pnpm/store,sharing=locked pnpm --filter @postcairn/web install --frozen-lockfile --store-dir /pnpm/store
 COPY Alexandria/Alexandria-VariableFont_wght.ttf Alexandria/OFL.txt Alexandria/
-COPY packages/ui packages/ui
+COPY packages/ui/src/chartaab packages/ui/src/chartaab
 COPY packages/mail-format packages/mail-format
-COPY packages/specimen/brands/chartaab-assets.json packages/specimen/brands/chartaab-assets.json
 COPY apps/web apps/web
 ENV VITE_POSTCAIRN_MODE=live
 RUN pnpm build

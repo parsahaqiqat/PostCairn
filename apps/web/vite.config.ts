@@ -5,29 +5,26 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
 
-export default defineConfig(({ mode }) => {
-  const directory = mode === 'specimen' ? 'generated' : 'chartaab';
-  const theme = fileURLToPath(new URL(`../../packages/ui/src/${directory}/theme.css`, import.meta.url));
+export default defineConfig(() => {
+  const brand = new URL('../../packages/ui/src/chartaab/', import.meta.url);
+  const theme = fileURLToPath(new URL('theme.css', brand));
   if (!existsSync(theme)) {
-    throw new Error('Specimen theme is missing. Run pnpm design:sync with the brand credentials.');
+    throw new Error('The bundled Chartaab theme is missing. Restore it from the repository.');
   }
 
-  const metadata = new URL(`../../packages/ui/src/${directory}/metadata.json`, import.meta.url);
-  const provenance = JSON.parse(readFileSync(metadata, 'utf8'));
+  const snapshot = JSON.parse(readFileSync(new URL('metadata.json', brand), 'utf8'));
   const actualHash = createHash('sha256').update(readFileSync(theme)).digest('hex');
-  if (actualHash !== provenance.themeSha256 || !Array.isArray(provenance.themes)
-    || provenance.source !== 'https://specimen.ariaashrafi.com/api/v1'
-    || (directory === 'chartaab' && (provenance.brand !== 'chartaab' || !provenance.revision))) {
-    throw new Error('Specimen theme and metadata do not match. Run pnpm design:sync again.');
+  if (actualHash !== snapshot.themeSha256 || !Array.isArray(snapshot.themes)
+    || snapshot.brand !== 'chartaab' || !snapshot.revision) {
+    throw new Error('The bundled Chartaab theme and its metadata do not match.');
   }
-  const assets = JSON.parse(readFileSync(new URL('../../packages/specimen/brands/chartaab-assets.json', import.meta.url), 'utf8'));
-  for (const { file, sha256 } of assets.assets) {
+  for (const file of ['symbol.svg', 'favicon.svg', 'icons.svg']) {
     const artwork = readFileSync(new URL(`./public/brand/${file}`, import.meta.url));
-    if (createHash('sha256').update(artwork).digest('hex') !== sha256) {
-      throw new Error(`The Chartaab asset ${file} does not match the Specimen snapshot.`);
+    if (createHash('sha256').update(artwork).digest('hex') !== snapshot.assets?.[file]) {
+      throw new Error(`The Chartaab asset ${file} does not match the bundled snapshot.`);
     }
   }
-  const themes = provenance.themes;
+  const themes = snapshot.themes;
 
   return {
     plugins: [

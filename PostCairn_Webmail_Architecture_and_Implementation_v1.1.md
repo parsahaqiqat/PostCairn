@@ -19,7 +19,7 @@ Use the [README](README.md#run-locally) to install the current checkout. The ver
 |---|---|---|
 | Installation | Compose provisions secrets, database migrations, Stalwart, MinIO and the web service. The verification suite exercises clean loopback setup, owner enrollment and restart with preserved data. | Run native Linux release checks on `amd64` and `arm64`, and rehearse a complete restore before a release. |
 | Administration | Domain and DNS setup, mailboxes, aliases, quotas, scoped delegation, password resets, suspension, audit, SMTP queue controls and a separate API submission view. | Add server-side mailbox search and pagination. The current directory reads up to 200 upstream accounts before role filtering. Add admin MFA posture and safe failed-submission recovery. Verify suspension across native mail clients. |
-| Webmail and design | Bilingual direction, alignment and font controls, incoming mail, drafts, folders, filters, contacts, and inline images. Builds verify the bundled Specimen Chartaab stylesheet and brand asset hashes. Browser checks cover light and dark appearance. | Add selection-level rich-text formatting and distribution groups. |
+| Webmail and design | Bilingual direction, alignment and font controls, incoming mail, drafts, folders, filters, contacts, and inline images. Builds verify the bundled Chartaab stylesheet and brand asset hashes. Browser checks cover light and dark appearance. | Add selection-level rich-text formatting and distribution groups. |
 | Delivery | Local inbound SMTP and anonymous relay rejection have automated checks. The admin DNS guide and transport probes expose required records and TLS checks. | Verify external delivery, SPF/DKIM/DMARC alignment and certificate renewal on an owned deployment. |
 | Security and recovery | Runtime generated secrets, an encrypted private mail blob store, selected encrypted database fields, redacted application logs and repository credential scanning. | Automate encrypted off-host backups and verify recovery of data and encryption material together. |
 
@@ -33,10 +33,10 @@ Confirm the project license before public distribution. Complete the release che
 2. **One-command Docker Compose deployment is a P0 release requirement.** After a user configures optional public-domain parameters, the sole installation/start command is **`docker compose up --build -d`** from the repository root. All secret generation, database creation, schema migrations, Stalwart first-run setup, service identity provisioning, and application startup run automatically as idempotent Compose dependencies. With no `.env`, the system boots in a **loopback-bound, local-only evaluation mode**. Real Internet email necessarily requires DNS, reachable SMTP ports, public hostnames and certificate validation, which Compose cannot supply for an external domain. This is a **single-node** system, not HA.
 3. **Single organization with multiple domains** is the supported open-source baseline. Do not claim arbitrary mutually isolated tenant hosting without testing the selected Stalwart edition and isolation guarantees. Offer separate deployments for organizations requiring strict isolation; add true multi-tenancy only when the upstream capabilities and security model are validated.
 4. **API key sending is a first-class feature:** an admin can create a key belonging to a *service identity*, with constrained sender addresses, scopes, quotas and a revocation switch. A developer calls an HTTPS REST API; the key never grants arbitrary access to other users' mailboxes.
-5. **Separate human sessions, application API keys, mail-engine service credentials and the Specimen design-system credential.** These are four distinct trust domains. Never reuse one secret for another purpose.
+5. **Separate human sessions, application sending credentials, and mail engine service credentials.** Each serves a different part of the system.
 6. **Encryption is specific:** TLS for transport, disk/backup encryption for data at rest, and *optional* user-managed S/MIME/OpenPGP for message confidentiality. Ordinary SMTP email is **not inherently end-to-end encrypted**.
-7. **Public source code contains no real tokens.** The Specimen API key provided by the project owner has already been exposed in a conversation and should be **rotated**. Its literal value is deliberately not inserted into this public-repository-ready file. The precise environment-variable interface and authenticated download of real design tokens are included below.
-8. **The bundled design tokens come from an authenticated Chartaab export.** The sync workflow validates Specimen's exports and records SHA-256 hashes, revisions and supported appearance modes. [Chartaab provenance](packages/ui/src/chartaab/metadata.json)
+7. **Keep deployment credentials outside source control.** The installation generates its runtime secrets and stores them in the runtime secrets volume.
+8. **The application uses bundled Chartaab design tokens.** The theme manifest records the revision, appearance modes, and SHA-256 checksums. [Chartaab theme manifest](packages/ui/src/chartaab/metadata.json)
 9. **Mail operations and observability are first-class:** the admin console shows both the application job queue and Stalwart SMTP delivery queue, including per-recipient diagnostics, failed attempts, rescheduling, controlled retry, cancellation, queue pause/resume and audit trails. **Deliverability is not guaranteed by software installation.** Public IP reputation, outbound port 25, correct reverse DNS, DNS authentication and recipients' policies all matter.
 10. **Design target:** straightforward to install and operate, strong defaults, and documented extension points—without claiming that Docker Compose alone makes an email server secure.
 
@@ -70,7 +70,7 @@ Confirm the project license before public distribution. Complete the release che
 | Accessibility | P0 | WCAG 2.2 AA target, usable keyboard navigation, screen reader semantics |
 | Responsiveness | P0 | Desktop 3-pane layout; mobile 1-pane responsive flow |
 | Localization | P1 | i18n groundwork, RTL-safe layout and internationalized addresses where supported |
-| Themes | P0 | Light/dark/high contrast from Specimen semantic tokens; system preference |
+| Themes | P0 | System, light, and dark appearance from Chartaab tokens, with browser forced colors for contrast |
 
 **HTML-email handling is a security boundary.** Do not insert message HTML with unrestricted `innerHTML`, do not allow scripts/iframes/forms, block remote images by default or fetch through an audited privacy proxy, and do not expose users' access tokens to message content. Sanitize and sandbox HTML using a carefully tested approach; consider a sandboxed iframe with a restrictive CSP and no same-origin privilege. Treat links and attachments as hostile content.
 
@@ -86,7 +86,7 @@ A separate route and permission domain, for example `https://webmail.example.com
 - **Mail policy:** permitted/blocked sender domains, attachment restrictions, spam action thresholds, outbound rate limits, size limits, routing/smart-host rules, quarantine review, approved lists and per-domain overrides.
 - **Security:** role assignment, MFA policy status, login events, active API credentials, suspicious use, emergency suspension, key age, encryption and backups status.
 - **Transport and DNS:** SMTP listener health, TLS versions/cipher policy, ACME certificates, DNS auth, **fully searchable mail queue**, status/error details, manual retry/reschedule/cancel, per-recipient controls, safe pause/resume, and a diagnostics-and-remediation panel.
-- **Appearance:** brand name, favicon, logos, theme preference, links and optional customization within the Specimen semantic-token surface.
+- **Appearance:** brand name, favicon, logos, theme preference, links and optional customization using Chartaab semantic tokens.
 - **Backups and operations:** health checks, retention summary, last successful backup, restore-drill history and current upgrade version.
 - **Audit log:** immutable-append-minded events for privileged changes (who, what, target, old/new *nonsecret* metadata, request ID, time, source IP, outcome).
 
@@ -126,7 +126,7 @@ All authorization is **server-enforced**. A hidden UI action is not access contr
 |---|---|---|
 | Mail engine | **Stalwart Community**, pinned compatible version | Mature mail protocols, message store, JMAP, spam and MTA rules, management JMAP; do not rebuild security-critical mail infrastructure |
 | Webmail/admin UI | **React + TypeScript + Vite**, TanStack Query/Router, React Hook Form + Zod | Lightweight static deployment, straightforward admin and mailbox UI, strong typing |
-| Styling | CSS custom properties + Tailwind CSS, accessible headless components | Consume **Specimen** tokens through generated CSS, avoid hard-coded brand styling |
+| Styling | CSS custom properties + Tailwind CSS, accessible headless components | Consume bundled **Chartaab** tokens through CSS variables, avoid hard-coded brand styling |
 | Backend/control plane | **NestJS with Fastify adapter**, TypeScript, OpenAPI | Typed APIs, modules, guards, structured validation, fit for administrative workflows |
 | Mail protocol adapter | Custom typed **JMAP client** (RFC 8620/8621) | User mailbox operations via JMAP; Stalwart admin via `urn:stalwart:jmap` methods |
 | App database | **PostgreSQL** | API keys, service accounts, jobs, policy revisions and audit metadata only |
@@ -191,10 +191,9 @@ postcairn/
 │   ├── web/                        # React/Vite: webmail + administration
 │   └── api/                        # NestJS/Fastify HTTP API + authenticated JMAP BFF
 ├── packages/
-│   ├── ui/                         # Specimen-token-based components
+│   ├── ui/                         # bundled Chartaab theme and manifest
 │   ├── contracts/                  # OpenAPI, Zod schemas, events, error codes
 │   ├── jmap/                       # typed JMAP transport/client with per-user context
-│   ├── specimen/                   # design-token sync, validation, caching
 │   └── config/                     # TS, lint, test configuration
 ├── services/
 │   └── worker/                     # Postgres outbox consumers, submission and status reconciliation
@@ -239,7 +238,7 @@ postcairn/
 └── README.md
 ```
 
-**Bounded backend modules:** `AuthModule`, `MailboxBffModule`, `DomainsModule`, `UsersModule`, `GroupsModule`, `PoliciesModule`, `ServiceIdentitiesModule`, `ApiKeysModule`, `SendingModule`, `SubmissionQueueModule`, `MtaQueueModule`, `MailDiagnosticsModule`, `AuditModule`, `DnsDiagnosticsModule`, `OperationsModule`, `SpecimenTokensModule`. Each exposes services behind interfaces; no direct UI dependency on mail-engine-specific raw configuration objects.
+**Bounded backend modules:** `AuthModule`, `MailboxBffModule`, `DomainsModule`, `UsersModule`, `GroupsModule`, `PoliciesModule`, `ServiceIdentitiesModule`, `ApiKeysModule`, `SendingModule`, `SubmissionQueueModule`, `MtaQueueModule`, `MailDiagnosticsModule`, `AuditModule`, `DnsDiagnosticsModule`, `OperationsModule`. Each exposes services behind interfaces; no direct UI dependency on mail-engine-specific raw configuration objects.
 
 **Background worker** is a separate process using the same compiled backend packages. Avoid running overlapping cron workers in all API replicas. Durable queue lease, retries and failover must be tested.
 
@@ -699,14 +698,11 @@ CADDY_IMAGE=caddy:2.10
 # Optional integration. An empty value means manual DNS configuration.
 DNS_PROVIDER=
 DNS_PROVIDER_TOKEN_FILE=
-
-# Build-time theme pipeline only; API credential must not enter frontend bundles.
-SPECIMEN_BRAND_SLUG=
 ```
 
 All values have safe local fallbacks in `compose.yaml`. **Example `MAIL_DOMAIN=example.com` is a placeholder, not a domain to publish.** Production readiness rejects `example.com`, `example.invalid`, test/demo hostnames, wildcard guesses and absent PTR. Operators who deliberately choose a private RFC 2606 domain remain in local-only mode even if `POSTCAIRN_MODE=production` is incorrectly set. In production mode, reject `HTTP` as the public session origin. The mail hostname must be FQDN and certificate-matchable; Caddy and Stalwart certificates have independent ACME paths.
 
-**Three unrelated API-key classes:** `SPECIMEN_API_KEY` is a developer-only build/CI credential; `pc_live_*` are admin-issued PostCairn external sending keys; Stalwart management identities authenticate internal JMAP operations. None may be inferred from, or reused as, another. The previously pasted Specimen token must be rotated; its actual characters are excluded from this public file. An offline, versioned theme fallback must allow `docker compose up --build -d` without Specimen network access.
+Compose builds use the bundled Chartaab theme. Application sending credentials and internal mail engine credentials are managed independently.
 
 ### 9.5 Reference root-level `compose.yaml` (implementation contract)
 
@@ -1126,188 +1122,17 @@ CI must provision a new disposable Linux VM with only Docker installed, check ou
 
 ---
 
-## 10. Specimen design system and authenticated token sync
+## 10. Chartaab design system
 
-### 10.1 Source of truth
+### 10.1 Bundled theme and artwork
 
-**Service:** Specimen  
-**Base URL:** `https://specimen.ariaashrafi.com/api/v1`  
-**MCP:** `https://specimen.ariaashrafi.com/api/mcp`  
-**Authentication:** `Authorization: Bearer ${SPECIMEN_API_KEY}`  
-**Response:** documented success envelope `{ "data": ... }`, error envelope `{ "error": {"code": ..., "message": ...} }`  
-**Conditional caching:** server returns `ETag` and `X-Content-Version`; use `If-None-Match` for `304`.
+The Chartaab stylesheet lives in [packages/ui/src/chartaab/theme.css](packages/ui/src/chartaab/theme.css). The [theme manifest](packages/ui/src/chartaab/metadata.json) records the revision, supported modes, and SHA-256 checksums for the stylesheet, symbol, favicon, and icon sprite. Vite checks this manifest during development and builds. The web image copies the bundled files directly.
 
-Relevant documented endpoints:
+### 10.2 Semantic tokens and appearance
 
-| Purpose | Endpoint |
-|---|---|
-| Test access | `GET /me` |
-| Discover brands | `GET /brands` |
-| Read brand metadata | `GET /brands/{slug}` |
-| Semantic and component tokens | `GET /brands/{slug}/tokens` |
-| Token by path | `GET /brands/{slug}/tokens/{path}` |
-| Raw machine-readable tokens | `GET /brands/{slug}/tokens.json` |
-| CSS custom properties | `GET /brands/{slug}/tokens.css` |
-| Tailwind-compatible CSS | `GET /brands/{slug}/tokens.tailwind.css` |
-| JS and typings | `GET /brands/{slug}/tokens.js`, `GET /brands/{slug}/tokens.d.ts` |
-| Brand usage guidance | `GET /brands/{slug}/guidelines`, `GET /brands/{slug}/guidelines/{page}` |
-| Asset metadata | `GET /brands/{slug}/assets` and specific collection/asset paths |
-| Token version inventory | `GET /brands/{slug}/token-versions` |
-| OpenAPI schemas | `GET /openapi.json` |
+Use semantic CSS variables for surfaces, text, borders, focus, actions, status, typography, spacing, and radii. Shared components consume the variables through the application styles. The application supports system, light, and dark appearance. Browser forced colors provide system contrast and focus indicators.
 
-PostCairn uses the authenticated `chartaab` exports. The bundled snapshot records the Specimen source, token revision, export hashes and supported appearance modes. [Chartaab provenance](packages/ui/src/chartaab/metadata.json)
-
-### 10.2 Credential policy: three different API keys
-
-| Credential | Owner | Used for | Storage | Public repo? |
-|---|---|---|---|---|
-| `SPECIMEN_API_KEY` (`dsp_...`) | Design system service account | Fetch styles/assets | Developer environment/CI secret; build-time only | **Never** |
-| `pc_live_...` | PostCairn service identity | Send mail via PostCairn REST API | Developer's private application secret store | **Never** |
-| Restricted Stalwart credential | Mail-engine service principal | JMAP administrative actions | Docker secret/secret manager | **Never** |
-
-The owner supplied a concrete `dsp_` key in an earlier message. Because it has been shared outside its secure secret store, **rotate it using [Specimen Settings → API tokens](https://specimen.ariaashrafi.com/settings/tokens)** before deployment. The replacement should be **read-only** for ordinary token builds. A public Markdown specification or committed `.env` containing a real bearer key would make the open-source project materially less safe.
-
-Enter the read-only key at the hidden prompt and verify the bundled snapshot against Specimen.
-
-```bash
-printf 'Specimen key: '
-read -rs SPECIMEN_API_KEY
-printf '\n'
-export SPECIMEN_API_KEY
-pnpm design:sync --check
-unset SPECIMEN_API_KEY
-```
-
-Before a public release, **remove all CLI shell-history leaks, CI log exposure and leaked token copies**. Use a CI secret named `SPECIMEN_API_KEY`; never prefix it with `VITE_`, `NEXT_PUBLIC_`, or any browser-exposed environment-variable convention.
-
-### 10.3 Token integration principles
-
-- **Specimen is authoritative** for colors, typography, spacing, radii, borders, shadows, semantic statuses and interactive component states.
-- Design-token values are **not hard-coded** in React components or Tailwind config.
-- Pull tokens at build time with an allowlisted HTTPS endpoint, authenticate only server-side, write generated style assets to an explicit generated directory, and verify required semantic contracts before compiling.
-- Record `ETag`, `X-Content-Version` and pinned brand/version metadata in build provenance, **not** the token value.
-- Support **light, dark, high contrast and reduced motion** only if compatible tokens/variants are available; if the design system does not define one, document missing coverage and require design approval instead of inventing official values.
-- Follow Specimen brand guidelines for typography, iconography, components, logos, tone and accessibility. Store images as authorized assets and verify their license for inclusion in an open-source repository.
-
-Proposed semantic contract that the real Specimen brand should supply or be explicitly mapped to:
-
-```text
-color.background.canvas
-color.background.surface
-color.background.elevated
-color.text.primary
-color.text.secondary
-color.text.inverse
-color.border.default
-color.border.focus
-color.action.primary.background
-color.action.primary.text
-color.status.success
-color.status.warning
-color.status.danger
-font.family.body
-font.family.mono
-font.size.body
-font.size.heading
-space.1 ... space.n
-radius.sm / radius.md / radius.lg
-shadow.popover
-motion.duration.short / motion.duration.medium
-```
-
-**These paths are a target integration contract, not asserted to exist in Specimen today.** Add a mapping layer when actual token names differ; never silently fill missing required semantics with guessed brand values.
-
-### 10.4 Build-time token-sync script
-
-Implement `packages/specimen/scripts/sync.mjs`. This practical reference fetches the real CSS and JSON and preserves `ETag`. It **fails closed** on unexpected formats instead of writing HTML/error payloads into the UI bundle.
-
-```js
-// packages/specimen/scripts/sync.mjs (Node >= 20)
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
-const base = process.env.SPECIMEN_BASE_URL ??
-  'https://specimen.ariaashrafi.com/api/v1';
-const key = process.env.SPECIMEN_API_KEY;
-const slug = process.env.SPECIMEN_BRAND_SLUG;
-const out = join(process.cwd(), 'packages/ui/src/generated');
-
-if (!key || !slug || !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(slug)) {
-  throw new Error('Set SPECIMEN_API_KEY and a valid SPECIMEN_BRAND_SLUG');
-}
-
-await mkdir(out, { recursive: true });
-
-async function sync(ext, filename) {
-  const target = join(out, filename);
-  const etagPath = `${target}.etag`;
-  const priorTag = await readFile(etagPath, 'utf8').catch(() => null);
-  const priorData = await readFile(target).catch(() => null);
-  const headers = { Authorization: `Bearer ${key}` };
-  if (priorTag && priorData) headers['If-None-Match'] = priorTag;
-
-  const response = await fetch(
-    `${base}/brands/${encodeURIComponent(slug)}/tokens.${ext}`,
-    { headers, redirect: 'error', signal: AbortSignal.timeout(20000) }
-  );
-  if (response.status === 304 && priorData) return;
-  if (!response.ok) throw new Error(`Specimen ${ext}: HTTP ${response.status}`);
-
-  const type = response.headers.get('content-type') ?? '';
-  const body = await response.text();
-  if (body.length > 5_000_000) throw new Error('Token response exceeds limit');
-
-  let content = body;
-  if (type.includes('json')) {
-    const parsed = JSON.parse(body);
-    if (parsed?.error) throw new Error(`Specimen API error: ${parsed.error.code}`);
-    const data = Object.hasOwn(parsed, 'data') ? parsed.data : parsed;
-    if (ext === 'css') {
-      if (typeof data === 'string') content = data;
-      else if (typeof data?.css === 'string') content = data.css;
-      else throw new Error('Unexpected Specimen CSS response schema');
-    } else {
-      content = JSON.stringify(data, null, 2) + '\n';
-    }
-  } else if (ext === 'json') {
-    // A json-designated endpoint must not silently return HTML or CSS.
-    JSON.parse(body);
-  } else if (!type.includes('css') && !body.includes(':root')) {
-    throw new Error(`Unexpected CSS content type: ${type}`);
-  }
-
-  await writeFile(target, content, { mode: 0o644 });
-  const tag = response.headers.get('etag');
-  if (tag) await writeFile(etagPath, tag, { mode: 0o644 });
-  const version = response.headers.get('x-content-version');
-  process.stdout.write(`${filename}: synced (${version ?? 'version not supplied'})\n`);
-}
-
-await sync('css', 'specimen.tokens.css');
-await sync('json', 'specimen.tokens.json');
-```
-
-**Implementation review required:** check actual `tokens.css` response serialization from the authenticated OpenAPI/spec and adjust envelope handling as necessary. Validate CSS using a parser (not only the simplistic content heuristic above); ensure the JSON structure satisfies the typed schema. Avoid trusting the response merely because it is authenticated—tokens and assets can still contain unsafe CSS URLs or unintended dependencies. For stronger content integrity, maintain an allowlisted brand, endpoint, artifact hash and approval workflow.
-
-Invoke it with:
-
-```bash
-SPECIMEN_BRAND_SLUG=your-brand-slug npm run design:sync
-# The package script should execute:
-# node packages/specimen/scripts/sync.mjs
-```
-
-UI entrypoint:
-
-```ts
-// apps/web/src/main.tsx
-import '@postcairn/ui/generated/specimen.tokens.css';
-import './app.css';
-```
-
-Map actual exported CSS variables into component slots through a small typed **token adapter** once their real names are known. A component should refer to semantic variables, never to copied hexadecimal colors from a screenshot. Preview all critical states in Storybook and test contrast. Use automated screenshot diffs for light/dark themes.
-
-### 10.5 Layout and visual language
+### 10.3 Layout and visual language
 
 **Information architecture:**
 
@@ -1339,13 +1164,9 @@ Sign in
 
 **Component package:** `Button`, `Input`, `Select`, `TextArea`, `Dialog`, `Drawer`, `Tabs`, `Table`, `DataGrid`, `DropdownMenu`, `Toast`, `Badge`, `Tooltip`, `EmptyState`, `LoadingSkeleton`, `CodeSnippet`, `SecretRevealOnce`, `DnsRecord`, `MessageRow`, `MessageViewer`, `ComposeEditor`, `PolicyBuilder`, `AuditEvent`. Design accessibility and error states from day one.
 
-### 10.6 Design-token release policy
+### 10.4 Updating the bundled theme
 
-- CI fetches with a **read-only** Specimen token, pins/records the content version and validates mandatory semantic variables.
-- If CI must run without network/Specimen access, support a **previously approved, committed generated-token artifact** only when its redistribution is authorized and its hash is pinned. Never silently substitute a guessed fallback.
-- Design-token changes produce a preview environment, visual regression report and approval gate.
-- Do not ship the bearer token, its prefix/suffix, account metadata, private design guidelines or internal brand assets in the browser bundle.
-- For agent workflows, prefer a read-only Specimen MCP session at `https://specimen.ariaashrafi.com/api/mcp`, but do not permit arbitrary write access in CI. Follow the provider's review/approval rules.
+Update approved styles and artwork together with their revision and checksums. Run the build to check the manifest, then review light and dark mode on desktop and mobile. Keep shared component styles bound to semantic variables.
 
 ---
 
@@ -1415,7 +1236,7 @@ For a user-disable operation, check admin role/domain → read current upstream 
 
 ```ts
 async function authenticateApplicationKey(raw: string, sourceIp: string) {
-  // `pc_live_` identifies PostCairn, not a Stalwart or Specimen credential.
+  // The prefix identifies PostCairn sending credentials.
   if (!raw.startsWith('pc_live_')) throw unauthorized();
   const { keyId, secret } = parseKeyFormat(raw); // constant-time verification follows
   const record = await keys.findByPublicId(keyId);
@@ -1465,9 +1286,9 @@ Metrics: HTTP latency/status by route (not recipient), authorized send rate, key
 
 ### 12.1 Technology choices
 
-React + Vite for a static SPA; TanStack Router for role-bound routes; TanStack Query for cache invalidation; Zod for runtime schemas; Tailwind CSS backed by **actual** generated Specimen CSS variables; accessible headless primitives; Lexical or TipTap as a compose editor **only after** defining safe HTML serialization and sanitization. Prefer a simpler plain-text composer for the first end-to-end security slice.
+React + Vite for a static SPA; TanStack Router for role-bound routes; TanStack Query for cache invalidation; Zod for runtime schemas; Tailwind CSS backed by the bundled Chartaab CSS variables; accessible headless primitives; Lexical or TipTap as a compose editor **only after** defining safe HTML serialization and sanitization. Prefer a simpler plain-text composer for the first end-to-end security slice.
 
-The UI does not receive the API key pepper, upstream service-management token or Specimen API key. A webmail user's OAuth tokens live in server-side session storage when using the selected BFF design.
+The server stores webmail OAuth tokens, service management credentials, and credential verification material.
 
 ### 12.2 Feature slices
 
@@ -1618,7 +1439,7 @@ Use `docker buildx build --platform linux/amd64,linux/arm64` **only after** nati
 ### 16.3 Pipeline
 
 1. Lint, typecheck, unit tests, OpenAPI schema checks, generated contract parity.
-2. Specimen token sync via secret on trusted CI runners; schema/style/contrast validation; never echo token.
+2. Validate the bundled Chartaab theme checksums and review style and contrast.
 3. Build web/API/worker containers using pinned base images; generate SBOM.
 4. Dependency, container and secret scanning; static appsec (including webhook SSRF and stored XSS rules).
 5. Container integration on amd64 and arm64: Stalwart setup fixture, DNS test resolver, Postgres, backend, webmail.
@@ -1648,7 +1469,7 @@ These patterns are defense in depth, **not** sufficient for secret management; `
 
 ### 16.5 Version compatibility matrix
 
-For every release, publish: Stalwart image digest + schema capabilities, Postgres major, Docker/Compose minimum, tested Linux architectures, Caddy version, Node runtime/build versions, supported OIDC configurations, supported Specimen token schema. No production release is complete without an end-to-end installation from published artifacts on a clean VM.
+For every release, publish: Stalwart image digest + schema capabilities, Postgres major, Docker/Compose minimum, tested Linux architectures, Caddy version, Node runtime/build versions, supported OIDC configurations, bundled Chartaab theme revision. No production release is complete without an end-to-end installation from published artifacts on a clean VM.
 
 ---
 
@@ -1656,7 +1477,7 @@ For every release, publish: Stalwart image digest + schema capabilities, Postgre
 
 ### Milestone M0 — feasibility and security spike
 
-**Deliverables:** Standalone Stalwart instance on own testing domain, real inbound/outbound mail, verified SPF/DKIM/DMARC/PTR/TLS, JMAP user auth and management account capability, legal review of Community/Enterprise feature matrix, authentic Specimen token sync and mapping.
+**Deliverables:** Standalone Stalwart instance on own testing domain, real inbound/outbound mail, verified SPF/DKIM/DMARC/PTR/TLS, JMAP user auth and management account capability, legal review of Community/Enterprise feature matrix, the bundled Chartaab theme and semantic token mapping.
 
 **Exit:** No open relay; external delivery confirmed; version-specific `x:Account`/`x:Domain` integration test; all required design tokens resolved or explicitly mapped.
 
@@ -1707,7 +1528,7 @@ Restorable backups, certificate renewal test, monitoring, malware handling decis
 | Uncertain upstream send state | Marked unknown; reconciliation instead of blind duplicate retry |
 | Admin policy edit | Validated, versioned, applied, verified, auditable and reversible |
 | DNS wizard | Real records shown; incorrect/missing PTR and DKIM accurately reported |
-| Design system | Authenticated token sync, version metadata and light/dark accessible components |
+| Design system | Bundled theme and artwork checksums, revision metadata, and accessible light and dark components |
 | Backup and restore | Account/mailbox/API metadata fully restored; no credentials leaked |
 | arm64 deployment | Native `linux/arm64` images boot and pass smoke tests |
 
@@ -1726,7 +1547,7 @@ Restorable backups, certificate renewal test, monitoring, malware handling decis
 - Secret-init interrupted/missing-volume recovery does not regenerate secrets, reset DKIM keys, rewrite users, or expose passwords in logs.
 - Cert renewals tested, TLS hostname verified on both mail and web listeners.
 - Hostile files/archives do not cause unbounded memory/CPU or access to host file system.
-- CI artifacts, images, source maps, HTML bundles and logs contain **no** `SPECIMEN_API_KEY`, `pc_live` secrets, Stalwart admin tokens or DB passwords.
+- CI artifacts, images, source maps, HTML bundles and logs contain **no** sending credentials, mail engine management credentials, or database passwords.
 - Upgrade and rollback tests cover data format and schema migration, not just container restart success.
 
 ### 18.3 Release gate
@@ -1748,7 +1569,7 @@ No `v1.0.0` release while the **one-command clean-host E2E**, queue inspection/m
 | App-owned send API | Key scopes and corporate policy control | Creates public abuse surface needing strong controls |
 | Caddy HTTP edge | Easy web certificates and routing | SMTP/IMAP certs need **separate** automation |
 | Docker Compose | Easy to deploy and debug | No automatic multi-host failover or storage replication |
-| Specimen token sync | One design authority for UI | Requires secret and versioned token access at build time |
+| Bundled Chartaab theme | Stable styling across installations | Design updates include a checked-in theme revision and checksums |
 
 **Not guaranteed by default:** strict multi-tenant isolation, message E2EE, antivirus coverage, legally compliant retention, mailbox legal hold, inbox placement, high availability, zero downtime upgrades and exactly-once delivery. These require explicit engineering and tests.
 
@@ -1793,12 +1614,6 @@ The following publicly available sources were consulted for implementation direc
 - [Docker Compose specification](https://docs.docker.com/compose/compose-file/)
 - [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)
 
-### Specimen
-
-- [Specimen OpenAPI specification](https://specimen.ariaashrafi.com/api/v1/openapi.json) (authentication required)
-- [Specimen API-token settings](https://specimen.ariaashrafi.com/settings/tokens)
-- [Specimen MCP endpoint](https://specimen.ariaashrafi.com/api/mcp)
-
 ---
 
 ## 21. Repository README: suggested introduction
@@ -1820,7 +1635,7 @@ The following publicly available sources were consulted for implementation direc
 ## 22. Final engineering decisions to resolve before implementation
 
 1. **Confirm brand:** reserve PostCairn namespace after formal availability/trademark check.
-2. **Resolve Specimen brand:** log in with a **rotated read-only** personal token, call `/brands`, choose the intended slug, fetch real tokens and guidelines, then lock the semantic mapping contract. **Do not guess design colors.**
+2. **Verify the bundled Chartaab theme:** check the manifest and review the semantic token mapping before release.
 3. **Lock upstream release:** choose exact Stalwart v1 digest and test account management JMAP on that release. Record Community-edition limits.
 4. **Select host and DNS provider:** ensure public port 25, PTR control, IPv4/IPv6 policy, ACME DNS-01 support and mail cert automation.
 5. **Finalize security defaults:** admin MFA requirements, allowed outbound volumes, backup encryption and retention, disabled-user behavior, whether external mail relay is allowed.

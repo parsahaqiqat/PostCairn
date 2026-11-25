@@ -8,16 +8,13 @@
   "scripts": {
     "dev": "pnpm --filter @postcairn/web dev",
     "build": "pnpm --filter @postcairn/web build",
-    "build:specimen": "pnpm --filter @postcairn/web build --mode specimen",
     "preview": "pnpm --filter @postcairn/web preview",
     "typecheck": "pnpm --filter @postcairn/web --filter @postcairn/api typecheck",
-    "design:sync": "node packages/specimen/scripts/sync.mjs",
     "test:e2e": "playwright test",
     "test:live": "node tests/verify.mjs --live",
     "verify": "node tests/verify.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.1",
-    "postcss": "^8.5.33"
+    "@playwright/test": "1.62.1"
   }
 }

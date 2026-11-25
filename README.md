@@ -1,6 +1,6 @@
 # PostCairn
 
-PostCairn is a self-hosted webmail and mail operations project. Stalwart manages mail storage, routing and mailbox credentials. The web app uses Chartaab design tokens and Alexandria for Persian and English.
+PostCairn is a self-hosted webmail and mail operations project. Stalwart manages mail storage, routing and mailbox credentials. The web app uses Alexandria for Persian and English and the design system from [Chartaab](https://chartaab.ir).
 
 ## Features
 
@@ -102,24 +102,9 @@ In **Compose**, use **Direction** to choose Auto, LTR or RTL. **Align** controls
 
 Closing a changed draft offers to save, keep editing or discard the pending changes. An unconfirmed send can be retried with the same content in the open composer. PostCairn reuses the original submission key so the retry can recover the result. Check **Sent** before starting a separate copy.
 
-Use **Appearance** to choose System, Light or Dark on sign-in, in the mailbox, and in Administration. Formatted mail uses the active Chartaab colors and reads the bundled Alexandria font. The surrounding application requests the Latin and Arabic subsets from Google Fonts and can fall back to the bundled font. The current Specimen export supplies light and dark palettes. The browser’s forced-colors mode supplies system high-contrast colors and focus indicators.
+Use **Appearance** to choose System, Light or Dark on sign-in, in the mailbox, and in Administration. Formatted mail uses the active Chartaab colors and reads the bundled Alexandria font. The surrounding application requests the Latin and Arabic subsets from Google Fonts and can fall back to the bundled font. The bundled theme supplies light and dark palettes. The browser’s forced-colors mode supplies system high-contrast colors and focus indicators.
 
-The Compose build uses the authenticated Chartaab snapshot from Specimen. To update the tokens, edit them in Specimen, then run the following with Node.js 24, pnpm and the dependencies installed. Enter the read-only key at the hidden prompt.
-
-```sh
-printf 'Specimen key: '
-read -rs SPECIMEN_API_KEY
-printf '\n'
-export SPECIMEN_API_KEY
-pnpm design:sync --snapshot
-pnpm design:sync --check
-unset SPECIMEN_API_KEY
-./postcairn up
-```
-
-The sync records the brand and export revisions, ETags and SHA-256 hashes. It uses `If-None-Match` for verified cached responses. The API key stays in the sync process environment. Builds use the snapshot and run without a Specimen credential. [Bundled Chartaab provenance](packages/ui/src/chartaab/metadata.json)
-
-PostCairn uses the official Chartaab symbol, favicon and icon sprite from Specimen. The build checks each asset against its published hash. The sign-in and device verification pages share these assets with the inbox and administration. [Asset provenance](packages/specimen/brands/chartaab-assets.json)
+PostCairn builds from the bundled Chartaab stylesheet, symbol, favicon, and icon sprite. The build checks the stylesheet and assets against the checksums in the local manifest. The sign-in and device verification pages share these assets with the inbox and administration. [Chartaab theme manifest](packages/ui/src/chartaab/metadata.json)
 
 ## Images, recipients and contacts
 
@@ -161,7 +146,7 @@ The Compose application, edge and mail services use the local Docker logging dri
 
 Plan backups around the Compose volumes `postgres_data`, `stalwart_etc`, `stalwart_data`, `minio_data`, `runtime_secrets`, `caddy_data` and `caddy_config`, along with your private deployment configuration. Keep the original runtime secrets in encrypted backups with separately controlled access. Stop the stack for a coordinated offline snapshot, or follow supported database and mail backup procedures. Verify restoration in an isolated deployment before upgrading the live stack. `./postcairn stop` preserves volumes. `docker compose down --volumes` deletes them. [Backup and recovery requirements](PostCairn_Webmail_Architecture_and_Implementation_v1.1.md#152-backups)
 
-Keep `.env`, certificate keys and credentials out of Git and Docker build contexts. Runtime secrets are generated on the host. Store issued sending keys in an application secret store and supply a read-only Specimen token only when refreshing the design snapshot. If a secret is shared or committed, revoke and replace it at the issuer.
+Keep `.env`, certificate keys and credentials out of Git and Docker build contexts. Runtime secrets are generated on the host. Store sending credentials in an application secret store. If a secret is shared or committed, revoke and replace it at the issuer.
 
 ## Development and verification
 
@@ -172,9 +157,9 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-`pnpm verify` runs type checks, builds the web app, scans the bundle for embedded API keys, and runs browser workflows in both light and dark mode. It brings up a disposable Compose project on temporary loopback ports to test owner enrollment, DNS and SMTP diagnostics, mailbox suspension and restoration, aliases and role scoping, bilingual composing, draft and send retries, folder management, search, attachment forwarding, incoming filters, queue operations, the Mail API, sending policies, SMTP-to-inbox delivery, anonymous relay rejection, MinIO encryption, request-log redaction and restart persistence. It removes the test installation at the end. Run `pnpm test:live` for the live suite, or `pnpm dev` to open the sample mailbox without Docker.
+`pnpm verify` runs type checks, builds the web app, checks the bundle for embedded credentials, and runs browser workflows in both light and dark mode. It brings up a disposable Compose project on temporary loopback ports to test owner enrollment, DNS and SMTP diagnostics, mailbox suspension and restoration, aliases and role scoping, bilingual composing, draft and send retries, folder management, search, attachment forwarding, incoming filters, queue operations, the Mail API, sending policies, SMTP-to-inbox delivery, anonymous relay rejection, MinIO encryption, request-log redaction and restart persistence. It removes the test installation at the end. Run `pnpm test:live` for the live suite, or `pnpm dev` to open the sample mailbox without Docker.
 
-GitHub Actions runs verification on Linux and scans Git history with Gitleaks, including rules for Specimen and PostCairn API keys. To repeat the history scan locally with Gitleaks installed, run `gitleaks git --redact=100 --log-opts=--all .`.
+GitHub Actions runs verification on Linux and scans Git history for secrets with Gitleaks. To repeat the history scan locally with Gitleaks installed, run `gitleaks git --redact=100 --log-opts=--all .`.
 
 The suite uses Playwright Chromium or an installed Google Chrome. It installs Playwright Chromium when a browser is needed. Some Linux systems need Chromium's system dependencies installed first. [Playwright browser setup](https://playwright.dev/docs/browsers#install-system-dependencies)
 

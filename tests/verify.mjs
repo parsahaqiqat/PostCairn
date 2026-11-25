@@ -14,8 +14,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const project = `postcairn-check-${randomUUID().slice(0, 12)}`;
 const privateLogMarker = `private-log-check-${randomUUID()}`;
 const environment = { ...process.env };
-// Ignore the operator's Compose overrides and theme credential during the fixture run.
-for (const key of Object.keys(environment)) if (key.startsWith('COMPOSE_') || key === 'SPECIMEN_API_KEY') delete environment[key];
+// Ignore the operator's Compose overrides during the fixture run.
+for (const key of Object.keys(environment)) if (key.startsWith('COMPOSE_')) delete environment[key];
 
 function command(program, args, capture = false) {
   const result = spawnSync(program, args, { cwd: root, env: environment, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit' });
@@ -95,7 +95,7 @@ async function checkLogs(origin) {
   for (let attempt = 0; attempt < 10; attempt++) {
     const output = capture('logs', '--no-color', '--no-log-prefix', 'api', 'worker');
     assert.ok(!output.includes(privateLogMarker), 'Logs must exclude private URL and header values');
-    assert.ok(!/\b(?:dsp_|pc_live_)[A-Za-z0-9_-]{24,}\b/.test(output), 'Logs must exclude API credentials');
+    assert.ok(!/\bpc_live_[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}/.test(output), 'Logs must exclude sending credentials');
     const events = output.split('\n').filter((line) => line.startsWith('{')).map((line) => JSON.parse(line));
     const request = events.find((event) => event.event === 'http.response' && event.requestId === requestId);
     if (request) {
@@ -116,7 +116,7 @@ async function scanBuild() {
   for (const file of files) {
     if (!file.isFile() || !/\.(?:html|css|js|map)$/.test(file.name)) continue;
     const contents = await readFile(join(file.parentPath, file.name), 'utf8');
-    assert.ok(!/\b(?:dsp_[A-Za-z0-9_-]{24,}|pc_live_[0-9a-f-]{36}\.[A-Za-z0-9_-]{43})/.test(contents), `API credential found in ${file.name}`);
+    assert.ok(!/\bpc_live_[0-9a-f-]{36}\.[A-Za-z0-9_-]{43}/.test(contents), `Sending credential found in ${file.name}`);
   }
 }
 
@@ -178,7 +178,6 @@ async function verify() {
     assert.equal(projectConfig.name, project);
     assert.equal(projectConfig.networks.mail.internal, true);
     for (const [service, settings] of Object.entries(projectConfig.services)) {
-      assert.ok(!Object.hasOwn(settings.environment ?? {}, 'SPECIMEN_API_KEY'));
       for (const port of settings.ports ?? []) {
         assert.ok(['edge', 'mail-ports', 'sso-fixture'].includes(service));
         assert.equal(port.host_ip, '127.0.0.1');

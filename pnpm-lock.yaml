@@ -11,9 +11,6 @@ importers:
       '@playwright/test':
         specifier: 1.62.1
         version: 1.62.1
-      postcss:
-        specifier: ^8.5.33
-        version: 8.5.33
 
   apps/api:
     dependencies:

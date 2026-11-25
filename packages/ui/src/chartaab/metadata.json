@@ -1,24 +1,15 @@
 {
-  "source": "https://specimen.ariaashrafi.com/api/v1",
   "brand": "chartaab",
   "revision": "1",
-  "brandContentVersion": "c49bdf2ec81cf993113b8715d942d456ea0a794e",
-  "exports": {
-    "css": {
-      "etag": "W/\"5bf1e0d3a2e83ef59b8f3313\"",
-      "version": null,
-      "sha256": "5aab85fb8688c21c3bca0beaa0a9f81289748dc09780151b610092240f9ec47d"
-    },
-    "json": {
-      "etag": "\"1ce65038c1605644bf3fdcff\"",
-      "version": null,
-      "sha256": "b4376b1d2a4ffea1ec986fd41f299765a3221d8187dd42b78ee23bf74608df3c"
-    }
-  },
   "themeSha256": "8203b5ab10296db1986d8dfb73884ae1dd1eca56371603a57295b37b3d9c585e",
   "themes": [
     "system",
     "light",
     "dark"
-  ]
+  ],
+  "assets": {
+    "symbol.svg": "4ba8ae47b0c7dabcb6e7013b0a8205acbbcceff3b3fa0a25d9e65e820684a561",
+    "favicon.svg": "cb2e918a09f3fc812266661d0616e9446370de207c1369b0e3d8815d4d333605",
+    "icons.svg": "00f3784678b3e8509997ba1b28c8da8f0c6056f5e83cf4c3d20d5c4289694435"
+  }
 }
