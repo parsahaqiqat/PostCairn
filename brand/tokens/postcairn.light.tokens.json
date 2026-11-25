@@ -1,0 +1,418 @@
+{
+ "$description": "PostCairn, light mode.",
+ "color": {
+  "bg": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hex": "#ffffff"
+   }
+  },
+  "surface": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hex": "#ffffff"
+   }
+  },
+  "raised": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.9569,
+     0.9569,
+     0.949
+    ],
+    "hex": "#f4f4f2"
+   },
+   "$description": "The canvas behind panels: paper with a grain of stone."
+  },
+  "sunken": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.9255,
+     0.9255,
+     0.9137
+    ],
+    "hex": "#ecece9"
+   }
+  },
+  "elevated": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "hex": "#ffffff"
+   },
+   "$description": "Dialogs and menus: always the lightest surface."
+  },
+  "line": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.8902,
+     0.8902,
+     0.8784
+    ],
+    "hex": "#e3e3e0"
+   }
+  },
+  "text": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.0863,
+     0.0902,
+     0.1059
+    ],
+    "hex": "#16171b"
+   }
+  },
+  "muted": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.3725,
+     0.3882,
+     0.4157
+    ],
+    "hex": "#5f636a"
+   }
+  },
+  "faint": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.7255,
+     0.7333,
+     0.7451
+    ],
+    "hex": "#b9bbbe"
+   }
+  },
+  "accent": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     1.0,
+     0.3569,
+     0.1373
+    ],
+    "hex": "#ff5b23"
+   },
+   "$description": "The blaze. Ink on it."
+  },
+  "on-accent": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.0863,
+     0.0902,
+     0.1059
+    ],
+    "hex": "#16171b"
+   }
+  },
+  "accent-soft": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     1.0,
+     0.902,
+     0.8627
+    ],
+    "hex": "#ffe6dc"
+   }
+  },
+  "link": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.7216,
+     0.2275,
+     0.0471
+    ],
+    "hex": "#b83a0c"
+   }
+  },
+  "focus": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.7216,
+     0.2275,
+     0.0471
+    ],
+    "hex": "#b83a0c"
+   }
+  },
+  "hole": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.1804,
+     0.1882,
+     0.2118
+    ],
+    "hex": "#2e3036"
+   }
+  },
+  "chad": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     1.0,
+     0.3569,
+     0.1373
+    ],
+    "hex": "#ff5b23"
+   }
+  },
+  "rail": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.1725,
+     0.1882,
+     0.2118
+    ],
+    "hex": "#2c3036"
+   },
+   "$description": "The navigation rail, slate."
+  },
+  "rail-text": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.9137,
+     0.9176,
+     0.9255
+    ],
+    "hex": "#e9eaec"
+   }
+  },
+  "selected": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.9255,
+     0.9294,
+     0.9176
+    ],
+    "hex": "#ecedea"
+   },
+   "$description": "A selected row or folder: a stone tint, not orange."
+  },
+  "stone": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.5569,
+     0.5725,
+     0.5882
+    ],
+    "hex": "#8e9296"
+   },
+   "$description": "Light stones in illustrations and progress."
+  },
+  "stone-dark": {
+   "$type": "color",
+   "$value": {
+    "colorSpace": "srgb",
+    "components": [
+     0.3373,
+     0.3569,
+     0.3882
+    ],
+    "hex": "#565b63"
+   },
+   "$description": "Dark stones."
+  },
+  "status": {
+   "ok": {
+    "bg": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8824,
+       0.9608,
+       0.9176
+      ],
+      "hex": "#e1f5ea"
+     }
+    },
+    "mark": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1176,
+       0.6196,
+       0.3529
+      ],
+      "hex": "#1e9e5a"
+     }
+    },
+    "text": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.0745,
+       0.4392,
+       0.2471
+      ],
+      "hex": "#13703f"
+     }
+    }
+   },
+   "wait": {
+    "bg": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       1.0,
+       0.9529,
+       0.8392
+      ],
+      "hex": "#fff3d6"
+     }
+    },
+    "mark": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.949,
+       0.6314,
+       0.0
+      ],
+      "hex": "#f2a100"
+     }
+    },
+    "text": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.5216,
+       0.3412,
+       0.0
+      ],
+      "hex": "#855700"
+     }
+    }
+   },
+   "bad": {
+    "bg": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.9882,
+       0.898,
+       0.9059
+      ],
+      "hex": "#fce5e7"
+     }
+    },
+    "mark": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.851,
+       0.1765,
+       0.2275
+      ],
+      "hex": "#d92d3a"
+     }
+    },
+    "text": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.6627,
+       0.1176,
+       0.1647
+      ],
+      "hex": "#a91e2a"
+     }
+    }
+   },
+   "info": {
+    "bg": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.8941,
+       0.9294,
+       0.9882
+      ],
+      "hex": "#e4edfc"
+     }
+    },
+    "mark": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1843,
+       0.4353,
+       0.8588
+      ],
+      "hex": "#2f6fdb"
+     }
+    },
+    "text": {
+     "$type": "color",
+     "$value": {
+      "colorSpace": "srgb",
+      "components": [
+       0.1216,
+       0.3333,
+       0.7098
+      ],
+      "hex": "#1f55b5"
+     }
+    }
+   }
+  }
+ }
+}

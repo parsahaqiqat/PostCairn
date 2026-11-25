@@ -1,0 +1,20 @@
+[
+{
+"src": "motion/cairn-build.svg",
+"kind": "svg",
+"dur": 2.4,
+"fps": 60,
+"width": 640,
+"out": "motion/cairn-build",
+"bg": "#FFFFFF"
+},
+{
+"src": "motion/cairn-build-dark.svg",
+"kind": "svg",
+"dur": 2.4,
+"fps": 60,
+"width": 640,
+"out": "motion/cairn-build-dark",
+"bg": "#121316"
+}
+]

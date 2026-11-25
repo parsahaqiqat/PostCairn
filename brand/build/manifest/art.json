@@ -1,0 +1,64 @@
+[
+ {
+  "collection": "art",
+  "file": "art/auth-panel.svg",
+  "slug": "auth-panel",
+  "name": "Sign-in panel",
+  "description": "Slate, a contour map, the cairn standing bottom left. Scales to the panel with xMidYMid slice.",
+  "tags": [
+   "art",
+   "sign-in"
+  ]
+ },
+ {
+  "collection": "art",
+  "file": "art/contours.svg",
+  "slug": "contours",
+  "name": "Contour lines",
+  "description": "The trail map on its own, for slides, the docs site and empty states.",
+  "tags": [
+   "art",
+   "pattern"
+  ]
+ },
+ {
+  "collection": "github",
+  "file": "github/social-preview.png",
+  "slug": "social-preview",
+  "name": "GitHub social preview",
+  "description": "1280 x 640: Settings, Social preview.",
+  "tags": [
+   "github"
+  ]
+ },
+ {
+  "collection": "github",
+  "file": "github/readme-header-light.png",
+  "slug": "readme-light",
+  "name": "README header, light",
+  "description": "1600 x 300. Use both in a <picture> with prefers-color-scheme.",
+  "tags": [
+   "github"
+  ]
+ },
+ {
+  "collection": "github",
+  "file": "github/readme-header-dark.png",
+  "slug": "readme-dark",
+  "name": "README header, dark",
+  "description": "1600 x 300. Use both in a <picture> with prefers-color-scheme.",
+  "tags": [
+   "github"
+  ]
+ },
+ {
+  "collection": "email",
+  "file": "email/postcairn-email-600.png",
+  "slug": "email-logo",
+  "name": "Logo for email",
+  "description": "600 x 160 PNG on white, shown at 300 x 80: notification emails, signatures. Mail clients don't render SVG.",
+  "tags": [
+   "email"
+  ]
+ }
+]

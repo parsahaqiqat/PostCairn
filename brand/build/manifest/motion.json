@@ -1,0 +1,112 @@
+[
+ {
+  "collection": "motion",
+  "file": "motion/cairn-build.svg",
+  "slug": "cairn-build",
+  "name": "The cairn builds",
+  "description": "Stones land one at a time with a small settle; then the blaze is painted top down. Animated SVG: plays in an <img>.",
+  "tags": [
+   "motion",
+   "logo"
+  ]
+ },
+ {
+  "collection": "motion",
+  "file": "motion/cairn-build-loop.svg",
+  "slug": "cairn-build-loop",
+  "name": "The cairn builds (loop)",
+  "description": "Stones land one at a time with a small settle; then the blaze is painted top down. Animated SVG: plays in an <img>.",
+  "tags": [
+   "motion",
+   "logo"
+  ]
+ },
+ {
+  "collection": "motion",
+  "file": "motion/cairn-build-dark.svg",
+  "slug": "cairn-build-dark",
+  "name": "The cairn builds, on dark",
+  "description": "Stones land one at a time with a small settle; then the blaze is painted top down. Animated SVG: plays in an <img>.",
+  "tags": [
+   "motion",
+   "logo"
+  ]
+ },
+ {
+  "collection": "motion",
+  "file": "motion/cairn-build-loop-dark.svg",
+  "slug": "cairn-build-loop-dark",
+  "name": "The cairn builds (loop), on dark",
+  "description": "Stones land one at a time with a small settle; then the blaze is painted top down. Animated SVG: plays in an <img>.",
+  "tags": [
+   "motion",
+   "logo"
+  ]
+ },
+ {
+  "collection": "motion",
+  "file": "motion/loader.svg",
+  "slug": "loader",
+  "name": "Busy indicator",
+  "description": "Three small stones land in turn, a 1.4 s loop.",
+  "tags": [
+   "motion",
+   "loader"
+  ]
+ },
+ {
+  "collection": "motion-video",
+  "file": "motion/cairn-build.mp4",
+  "slug": "cairn-build-mp4",
+  "name": "cairn-build (MP4)",
+  "description": "",
+  "tags": [
+   "motion",
+   "mp4"
+  ]
+ },
+ {
+  "collection": "motion-video",
+  "file": "motion/cairn-build.gif",
+  "slug": "cairn-build-gif",
+  "name": "cairn-build (GIF)",
+  "description": "",
+  "tags": [
+   "motion",
+   "gif"
+  ]
+ },
+ {
+  "collection": "motion-video",
+  "file": "motion/cairn-build-dark.mp4",
+  "slug": "cairn-build-dark-mp4",
+  "name": "cairn-build-dark (MP4)",
+  "description": "",
+  "tags": [
+   "motion",
+   "mp4"
+  ]
+ },
+ {
+  "collection": "motion-video",
+  "file": "motion/cairn-build-dark.gif",
+  "slug": "cairn-build-dark-gif",
+  "name": "cairn-build-dark (GIF)",
+  "description": "",
+  "tags": [
+   "motion",
+   "gif"
+  ]
+ },
+ {
+  "collection": "motion",
+  "file": "motion/motion-spec.json",
+  "slug": "motion-spec",
+  "name": "motion-spec.json",
+  "description": "Every timing, for the app's code.",
+  "tags": [
+   "motion",
+   "data"
+  ]
+ }
+]

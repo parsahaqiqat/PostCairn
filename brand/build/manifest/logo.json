@@ -1,0 +1,412 @@
+[
+ {
+  "collection": "logo",
+  "file": "logo/postcairn.svg",
+  "slug": "logo",
+  "name": "Cairn and word",
+  "description": "The logo: the cairn standing on the baseline beside the drawn word.",
+  "tags": [
+   "logo",
+   "color"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn.png",
+  "slug": "logo-png",
+  "name": "Cairn and word, PNG",
+  "description": "1600 px wide, transparent.",
+  "tags": [
+   "logo",
+   "color"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-white.svg",
+  "slug": "logo-white",
+  "name": "Cairn and word, on dark",
+  "description": "On dark grounds: the stones lighten, the word turns white, the blaze stays.",
+  "tags": [
+   "logo",
+   "white"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-white.png",
+  "slug": "logo-white-png",
+  "name": "Cairn and word, on dark, PNG",
+  "description": "1600 px wide.",
+  "tags": [
+   "logo",
+   "white"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-mono.svg",
+  "slug": "logo-mono",
+  "name": "Cairn and word, one colour",
+  "description": "One colour, for stamps and engraving: the blaze is cut out of the stones.",
+  "tags": [
+   "logo",
+   "mono"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-mono.png",
+  "slug": "logo-mono-png",
+  "name": "Cairn and word, one colour, PNG",
+  "description": "1600 px wide, transparent.",
+  "tags": [
+   "logo",
+   "mono"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-grain.svg",
+  "slug": "logo-grain",
+  "name": "Cairn and word, with granite flecks",
+  "description": "For large sizes only: posters, the sign-in panel, a slide.",
+  "tags": [
+   "logo"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-grain.png",
+  "slug": "logo-grain-png",
+  "name": "Cairn and word, with granite flecks, PNG",
+  "description": "2400 px wide, transparent.",
+  "tags": [
+   "logo"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-stacked.svg",
+  "slug": "stacked",
+  "name": "Stacked",
+  "description": "The cairn above the word, for square spaces.",
+  "tags": [
+   "logo",
+   "stacked"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-stacked.png",
+  "slug": "stacked-png",
+  "name": "Stacked, PNG",
+  "description": "1200 px wide, transparent.",
+  "tags": [
+   "logo",
+   "stacked"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-stacked-white.svg",
+  "slug": "stacked-white",
+  "name": "Stacked, on dark",
+  "description": "The cairn above the word, for square spaces.",
+  "tags": [
+   "logo",
+   "stacked"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-stacked-white.png",
+  "slug": "stacked-white-png",
+  "name": "Stacked, on dark, PNG",
+  "description": "1200 px wide.",
+  "tags": [
+   "logo",
+   "stacked"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-wordmark-ink.svg",
+  "slug": "wordmark-ink",
+  "name": "Wordmark, ink",
+  "description": "The word alone, for running text and tight headers.",
+  "tags": [
+   "logo",
+   "wordmark"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-wordmark-ink.png",
+  "slug": "wordmark-ink-png",
+  "name": "Wordmark, ink, PNG",
+  "description": "1600 px wide, transparent.",
+  "tags": [
+   "logo",
+   "wordmark"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-wordmark-white.svg",
+  "slug": "wordmark-white",
+  "name": "Wordmark, white",
+  "description": "The word alone, for running text and tight headers.",
+  "tags": [
+   "logo",
+   "wordmark"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-wordmark-white.png",
+  "slug": "wordmark-white-png",
+  "name": "Wordmark, white, PNG",
+  "description": "1600 px wide.",
+  "tags": [
+   "logo",
+   "wordmark"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-endorsed.svg",
+  "slug": "endorsed",
+  "name": "With the Chartaab line",
+  "description": "For the sign-in page footer, the README, the download page and documents.",
+  "tags": [
+   "logo",
+   "endorsed"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-endorsed.png",
+  "slug": "endorsed-png",
+  "name": "With the Chartaab line, PNG",
+  "description": "1600 px wide, transparent.",
+  "tags": [
+   "logo",
+   "endorsed"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-endorsed-white.svg",
+  "slug": "endorsed-white",
+  "name": "With the Chartaab line, on dark",
+  "description": "For the sign-in page footer, the README, the download page and documents.",
+  "tags": [
+   "logo",
+   "endorsed"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-endorsed-white.png",
+  "slug": "endorsed-white-png",
+  "name": "With the Chartaab line, on dark, PNG",
+  "description": "1600 px wide.",
+  "tags": [
+   "logo",
+   "endorsed"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-clear-space.svg",
+  "slug": "clear-space",
+  "name": "Clear space",
+  "description": "Keep the height of the top stone clear on every side.",
+  "tags": [
+   "logo",
+   "rules"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-clear-space.png",
+  "slug": "clear-space-png",
+  "name": "Clear space, PNG",
+  "description": "1600 px wide.",
+  "tags": [
+   "logo",
+   "rules"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-symbol.svg",
+  "slug": "symbol",
+  "name": "Symbol",
+  "description": "Four rough stones, light and dark in turn; one blaze painted across the top two.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-symbol.png",
+  "slug": "symbol-png",
+  "name": "Symbol, PNG",
+  "description": "1024 px wide, transparent.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-symbol-grain.svg",
+  "slug": "symbol-grain",
+  "name": "Symbol, with flecks",
+  "description": "Granite flecks, for 256 px and up.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-symbol-grain.png",
+  "slug": "symbol-grain-png",
+  "name": "Symbol, with flecks, PNG",
+  "description": "1024 px wide, transparent.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-symbol-dark.svg",
+  "slug": "symbol-dark",
+  "name": "Symbol, on dark",
+  "description": "Lighter stones, so the cairn reads on dark grounds.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-symbol-dark.png",
+  "slug": "symbol-dark-png",
+  "name": "Symbol, on dark, PNG",
+  "description": "1024 px wide.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-symbol-small.svg",
+  "slug": "symbol-small",
+  "name": "Symbol, small",
+  "description": "Three chunkier stones and a wider blaze, for 32 px and under.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-symbol-small.png",
+  "slug": "symbol-small-png",
+  "name": "Symbol, small, PNG",
+  "description": "1024 px wide, transparent.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo",
+  "file": "logo/postcairn-symbol-mono.svg",
+  "slug": "symbol-mono",
+  "name": "Symbol, one colour",
+  "description": "The blaze cut out of the stones.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "logo-png",
+  "file": "logo/postcairn-symbol-mono.png",
+  "slug": "symbol-mono-png",
+  "name": "Symbol, one colour, PNG",
+  "description": "1024 px wide, transparent.",
+  "tags": [
+   "logo",
+   "symbol"
+  ]
+ },
+ {
+  "collection": "app-icons",
+  "file": "icons/app/symbol.svg",
+  "slug": "app-symbol",
+  "name": "In-app symbol",
+  "description": "The cairn the app shows beside its name (public/brand/symbol.svg).",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "app-icons",
+  "file": "icons/app/favicon.svg",
+  "slug": "favicon-svg",
+  "name": "Favicon, SVG",
+  "description": "Three stones; they lighten in a dark browser tab.",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "app-icons",
+  "file": "icons/app/apple-touch-icon.png",
+  "slug": "apple-touch-icon",
+  "name": "Apple touch icon",
+  "description": "180 px, stone paper ground.",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "app-icons",
+  "file": "icons/app/icon-512.png",
+  "slug": "pwa-512",
+  "name": "Web app icon, 512",
+  "description": "For a web app manifest.",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "app-icons",
+  "file": "icons/app/icon-192.png",
+  "slug": "pwa-192",
+  "name": "Web app icon, 192",
+  "description": "For a web app manifest.",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "app-icons",
+  "file": "icons/app/maskable-512.png",
+  "slug": "maskable-512",
+  "name": "Maskable icon, 512",
+  "description": "Everything inside the safe zone.",
+  "tags": [
+   "icon"
+  ]
+ }
+]

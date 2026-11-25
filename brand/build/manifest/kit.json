@@ -1,0 +1,182 @@
+[
+ {
+  "collection": "screens",
+  "file": "screens/inbox-light.png",
+  "slug": "inbox-light",
+  "name": "Inbox",
+  "description": "A bilingual inbox: the Persian message open right to left, stone avatars, the blaze on unread mail.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/inbox-dark.png",
+  "slug": "inbox-dark",
+  "name": "Inbox, dark",
+  "description": "Dark mode with the elevation the right way round: canvas darkest, panels above it, dialogs lightest.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/compose.png",
+  "slug": "compose",
+  "name": "Replying in Persian",
+  "description": "Recipient chips, direction set to right to left, font, the signature in both scripts; Send is the one orange button.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/empty-junk.png",
+  "slug": "empty-junk",
+  "name": "Empty folder and Undo",
+  "description": "An empty folder says what lands there; moving a message offers Undo.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/settings.png",
+  "slug": "settings",
+  "name": "Settings",
+  "description": "Account settings on their own page: appearance, writing, automatic reply, filters, connected sign-ins.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/signin-light.png",
+  "slug": "signin-light",
+  "name": "Sign in",
+  "description": "One step: address, password, passkey and single sign-on, on the trail-map panel.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/signin-dark.png",
+  "slug": "signin-dark",
+  "name": "Sign in, dark",
+  "description": "The sign-in page in dark mode.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/admin-overview.png",
+  "slug": "admin-overview",
+  "name": "Administration overview",
+  "description": "Readiness as a cairn: one stone per thing that is ready, the blaze on what to do next.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/dns-light.png",
+  "slug": "dns-light",
+  "name": "DNS setup",
+  "description": "The trail: a stone for each record that matches, the blaze on the next step, the record to fix and how.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/dns-dark.png",
+  "slug": "dns-dark",
+  "name": "DNS setup, dark",
+  "description": "The trail in dark mode.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/admin-mailboxes.png",
+  "slug": "admin-mailboxes",
+  "name": "Mailboxes",
+  "description": "A Status column, storage meters, and one menu per row instead of five buttons.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/admin-apikey.png",
+  "slug": "admin-apikey",
+  "name": "A new API key",
+  "description": "Shown once, with Copy, the limits that apply, and a check that it was stored.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/admin-queue.png",
+  "slug": "admin-queue",
+  "name": "Delivery queue",
+  "description": "Plain statuses, the last answer from the receiving server, and when the next try is.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "screens",
+  "file": "screens/mobile.png",
+  "slug": "mobile",
+  "name": "Phone",
+  "description": "The inbox and a Persian message at 390 px.",
+  "tags": [
+   "screen"
+  ]
+ },
+ {
+  "collection": "ui-kit",
+  "file": "ui/postcairn.css",
+  "slug": "postcairn-css",
+  "name": "postcairn.css",
+  "description": "The components the screens are built from, on theme.css. Plain CSS: lift rules into app.css.",
+  "tags": [
+   "css"
+  ]
+ },
+ {
+  "collection": "ui-kit",
+  "file": "ui-inventory.md",
+  "slug": "ui-inventory",
+  "name": "UI inventory and audit",
+  "description": "Every current screen and state, the status vocabulary, and 40 UX problems with file and line.",
+  "tags": [
+   "audit"
+  ]
+ },
+ {
+  "collection": "fonts",
+  "file": "fonts-src/Vazirmatn[wght].ttf",
+  "slug": "vazirmatn",
+  "name": "Vazirmatn, variable",
+  "description": "The interface and mail: Persian and English in one face. SIL Open Font License.",
+  "tags": [
+   "font"
+  ]
+ },
+ {
+  "collection": "fonts",
+  "file": "fonts-src/Alexandria[wght].ttf",
+  "slug": "alexandria",
+  "name": "Alexandria, variable",
+  "description": "Titles, as in Chartaab. SIL Open Font License.",
+  "tags": [
+   "font"
+  ]
+ }
+]

@@ -1,0 +1,896 @@
+[
+ {
+  "collection": "icons",
+  "file": "icons/svg/mail.svg",
+  "slug": "mail",
+  "name": "Mail",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/mail-open.svg",
+  "slug": "mail-open",
+  "name": "Mark as unread",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/inbox.svg",
+  "slug": "inbox",
+  "name": "Inbox",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/send.svg",
+  "slug": "send",
+  "name": "Send",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/drafts.svg",
+  "slug": "drafts",
+  "name": "Drafts",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/archive.svg",
+  "slug": "archive",
+  "name": "Archive",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/unarchive.svg",
+  "slug": "unarchive",
+  "name": "Move to Inbox",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/junk.svg",
+  "slug": "junk",
+  "name": "Junk",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/not-junk.svg",
+  "slug": "not-junk",
+  "name": "Not junk",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/delete.svg",
+  "slug": "delete",
+  "name": "Move to Trash",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/restore.svg",
+  "slug": "restore",
+  "name": "Restore",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/reply.svg",
+  "slug": "reply",
+  "name": "Reply",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/reply-all.svg",
+  "slug": "reply-all",
+  "name": "Reply all",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/forward.svg",
+  "slug": "forward",
+  "name": "Forward",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/star.svg",
+  "slug": "star",
+  "name": "Star",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/folder.svg",
+  "slug": "folder",
+  "name": "Folder",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/folder-add.svg",
+  "slug": "folder-add",
+  "name": "New folder",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/conversation.svg",
+  "slug": "conversation",
+  "name": "Conversation",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/search.svg",
+  "slug": "search",
+  "name": "Search",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/filter.svg",
+  "slug": "filter",
+  "name": "Filters",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/sort.svg",
+  "slug": "sort",
+  "name": "Sort",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/compose.svg",
+  "slug": "compose",
+  "name": "Compose",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/edit.svg",
+  "slug": "edit",
+  "name": "Edit",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/attach.svg",
+  "slug": "attach",
+  "name": "Attach",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/image.svg",
+  "slug": "image",
+  "name": "Insert image",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/template.svg",
+  "slug": "template",
+  "name": "Templates",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/ltr.svg",
+  "slug": "ltr",
+  "name": "Left to right",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/rtl.svg",
+  "slug": "rtl",
+  "name": "Right to left",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/align-left.svg",
+  "slug": "align-left",
+  "name": "Align left",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/align-right.svg",
+  "slug": "align-right",
+  "name": "Align right",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/font.svg",
+  "slug": "font",
+  "name": "Font",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/signature.svg",
+  "slug": "signature",
+  "name": "Signature",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/clock.svg",
+  "slug": "clock",
+  "name": "Automatic reply",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/customers.svg",
+  "slug": "customers",
+  "name": "Contacts",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/user.svg",
+  "slug": "user",
+  "name": "Account",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/shield.svg",
+  "slug": "shield",
+  "name": "Administration",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/dashboard.svg",
+  "slug": "dashboard",
+  "name": "Overview",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/globe.svg",
+  "slug": "globe",
+  "name": "Domains and DNS",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/mailboxes.svg",
+  "slug": "mailboxes",
+  "name": "Mailboxes",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/storage.svg",
+  "slug": "storage",
+  "name": "Storage rules",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/sso.svg",
+  "slug": "sso",
+  "name": "Single sign-on",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/key.svg",
+  "slug": "key",
+  "name": "API keys",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/queue.svg",
+  "slug": "queue",
+  "name": "Delivery queue",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/server.svg",
+  "slug": "server",
+  "name": "Mail transport",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/policy.svg",
+  "slug": "policy",
+  "name": "Sending policies",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/approvals.svg",
+  "slug": "approvals",
+  "name": "Message templates",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/audit.svg",
+  "slug": "audit",
+  "name": "Audit log",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/api.svg",
+  "slug": "api",
+  "name": "API submissions",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/pause.svg",
+  "slug": "pause",
+  "name": "Pause delivery",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/play.svg",
+  "slug": "play",
+  "name": "Resume delivery",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/refresh.svg",
+  "slug": "refresh",
+  "name": "Retry",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/cairn.svg",
+  "slug": "cairn",
+  "name": "PostCairn",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/settings.svg",
+  "slug": "settings",
+  "name": "Settings",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/help.svg",
+  "slug": "help",
+  "name": "Help",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/logout.svg",
+  "slug": "logout",
+  "name": "Sign out",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/login.svg",
+  "slug": "login",
+  "name": "Sign in",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/passkey.svg",
+  "slug": "passkey",
+  "name": "Passkey",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/lock.svg",
+  "slug": "lock",
+  "name": "Password",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/eye.svg",
+  "slug": "eye",
+  "name": "Show",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/eye-off.svg",
+  "slug": "eye-off",
+  "name": "Hide",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/copy.svg",
+  "slug": "copy",
+  "name": "Copy",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/download.svg",
+  "slug": "download",
+  "name": "Download",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/upload.svg",
+  "slug": "upload",
+  "name": "Import",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/file.svg",
+  "slug": "file",
+  "name": "File",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/external.svg",
+  "slug": "external",
+  "name": "Opens in a new tab",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/add.svg",
+  "slug": "add",
+  "name": "Add",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/close.svg",
+  "slug": "close",
+  "name": "Close",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/check.svg",
+  "slug": "check",
+  "name": "Done",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/menu.svg",
+  "slug": "menu",
+  "name": "Menu",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/more.svg",
+  "slug": "more",
+  "name": "More",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/more-vertical.svg",
+  "slug": "more-vertical",
+  "name": "More",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/chevron-left.svg",
+  "slug": "chevron-left",
+  "name": "Previous",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/chevron-right.svg",
+  "slug": "chevron-right",
+  "name": "Next",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/chevron-down.svg",
+  "slug": "chevron-down",
+  "name": "Open",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/chevron-up.svg",
+  "slug": "chevron-up",
+  "name": "Close",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/arrow-left.svg",
+  "slug": "arrow-left",
+  "name": "Back",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/arrow-right.svg",
+  "slug": "arrow-right",
+  "name": "Continue",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/sun.svg",
+  "slug": "sun",
+  "name": "Light",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/moon.svg",
+  "slug": "moon",
+  "name": "Dark",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/monitor.svg",
+  "slug": "monitor",
+  "name": "System",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/info.svg",
+  "slug": "info",
+  "name": "Note",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/warning.svg",
+  "slug": "warning",
+  "name": "Warning",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/error.svg",
+  "slug": "error",
+  "name": "Error",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/success.svg",
+  "slug": "success",
+  "name": "Done",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icons",
+  "file": "icons/svg/calendar.svg",
+  "slug": "calendar",
+  "name": "Date",
+  "description": "",
+  "tags": [
+   "icon"
+  ]
+ },
+ {
+  "collection": "icon-files",
+  "file": "icons/postcairn-icons.svg",
+  "slug": "sprite",
+  "name": "postcairn-icons.svg (sprite)",
+  "description": "Every icon as <symbol id=\"pc-name\">.",
+  "tags": [
+   "icon",
+   "sprite"
+  ]
+ },
+ {
+  "collection": "icon-files",
+  "file": "icons/icons.svg",
+  "slug": "sprite-app",
+  "name": "icons.svg (drop-in for the app)",
+  "description": "The same glyphs under the cb- ids the app asks for, plus the mail icons that replace Lucide.",
+  "tags": [
+   "icon",
+   "sprite"
+  ]
+ },
+ {
+  "collection": "icon-files",
+  "file": "icons/icons.json",
+  "slug": "names",
+  "name": "icons.json",
+  "description": "Names and labels, by group.",
+  "tags": [
+   "icon",
+   "data"
+  ]
+ },
+ {
+  "collection": "icon-files",
+  "file": "icons/overview.png",
+  "slug": "overview",
+  "name": "All icons",
+  "description": "85 icons by group.",
+  "tags": [
+   "icon",
+   "sheet"
+  ]
+ }
+]
