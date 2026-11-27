@@ -1,6 +1,6 @@
 # PostCairn
 
-**An open-source, self-hosted webmail and mail-automation platform for teams and enterprises**
+**A self-hosted webmail and mail-automation platform for teams and enterprises**
 
 > **Document:** Product requirements, technical architecture, infrastructure, design system, API, security and deployment specification  
 > **Status:** Complete implementation specification and release acceptance contract — not an existing, tested release  
@@ -23,7 +23,7 @@ Use the [README](README.md#run-locally) to install the current checkout. The ver
 | Delivery | Local inbound SMTP and anonymous relay rejection have automated checks. The admin DNS guide and transport probes expose required records and TLS checks. | Verify external delivery, SPF/DKIM/DMARC alignment and certificate renewal on an owned deployment. |
 | Security and recovery | Runtime generated secrets, an encrypted private mail blob store, selected encrypted database fields, redacted application logs and repository credential scanning. | Automate encrypted off-host backups and verify recovery of data and encryption material together. |
 
-Confirm the project license before public distribution. Complete the release checks in [§18](#18-acceptance-criteria-and-adversarial-test-matrix) before publishing a stable release.
+The project remains private under its current terms. See the [third-party notices](THIRD_PARTY_NOTICES.md) for the licenses that apply to bundled fonts and upstream software. Complete the release checks in [§18](#18-acceptance-criteria-and-adversarial-test-matrix) before publishing a stable release.
 
 ---
 
@@ -31,7 +31,7 @@ Confirm the project license before public distribution. Complete the release che
 
 1. **Do not write a mail-transfer agent from scratch.** Use **Stalwart Community** for SMTP, IMAP, JMAP, mailbox storage, mail routing, spam filtering and DKIM. Build PostCairn's own webmail, management experience and developer-facing API on top.
 2. **One-command Docker Compose deployment is a P0 release requirement.** After a user configures optional public-domain parameters, the sole installation/start command is **`docker compose up --build -d`** from the repository root. All secret generation, database creation, schema migrations, Stalwart first-run setup, service identity provisioning, and application startup run automatically as idempotent Compose dependencies. With no `.env`, the system boots in a **loopback-bound, local-only evaluation mode**. Real Internet email necessarily requires DNS, reachable SMTP ports, public hostnames and certificate validation, which Compose cannot supply for an external domain. This is a **single-node** system, not HA.
-3. **Single organization with multiple domains** is the supported open-source baseline. Do not claim arbitrary mutually isolated tenant hosting without testing the selected Stalwart edition and isolation guarantees. Offer separate deployments for organizations requiring strict isolation; add true multi-tenancy only when the upstream capabilities and security model are validated.
+3. **Single organization with multiple domains** is the supported deployment model. Do not claim arbitrary mutually isolated tenant hosting without testing the selected Stalwart edition and isolation guarantees. Offer separate deployments for organizations requiring strict isolation; add true multi-tenancy only when the upstream capabilities and security model are validated.
 4. **API key sending is a first-class feature:** an admin can create a key belonging to a *service identity*, with constrained sender addresses, scopes, quotas and a revocation switch. A developer calls an HTTPS REST API; the key never grants arbitrary access to other users' mailboxes.
 5. **Separate human sessions, application sending credentials, and mail engine service credentials.** Each serves a different part of the system.
 6. **Encryption is specific:** TLS for transport, disk/backup encryption for data at rest, and *optional* user-managed S/MIME/OpenPGP for message confidentiality. Ordinary SMTP email is **not inherently end-to-end encrypted**.
@@ -1622,13 +1622,13 @@ The following publicly available sources were consulted for implementation direc
 >
 > **Your mail. Your infrastructure. Your rules.**
 >
-> PostCairn is an open-source, self-hosted corporate webmail platform with browser inbox, administration, searchable delivery queues and a scoped HTTP email-sending API. It builds on the open-source Stalwart mail engine rather than reinventing SMTP or mailbox storage. **Install/start:** `docker compose up --build -d` from the repository root. The command must configure secrets, PostgreSQL, migrations, Stalwart and application services automatically. Without public configuration it boots in safe loopback-only mode; public email additionally requires owned DNS, TLS, reachable mail ports and sender reputation. Issue revocable, rate-limited service API keys from the admin panel.
+> PostCairn is self-hosted Persian and English webmail with mailbox administration, guided DNS setup, single sign-on, and a mail-sending API. It uses the Stalwart mail engine for SMTP and mailbox storage. Run `./postcairn up` from the repository root for a local evaluation. A public deployment requires owned DNS, TLS, reachable mail ports and sender reputation.
 >
 > **Security statement:** PostCairn uses TLS, permissioned account access and restricted key scopes. It does not claim ordinary email is end-to-end encrypted. Deployment security and deliverability depend on correct DNS, networking, upstream configuration and operations.
 >
 > **Project status:** Architecture and implementation specification; features and install instructions become supported only when CI and clean-VM release tests pass.
 >
-> **License proposal:** AGPL-3.0-or-later, pending project legal review.
+> **Licensing:** The project remains private under its current terms. AGPL-3.0-or-later is a proposal for a future release. See the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ---
 

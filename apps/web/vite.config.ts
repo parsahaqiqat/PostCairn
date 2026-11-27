@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
@@ -28,11 +29,12 @@ export default defineConfig(() => {
   const themes = snapshot.themes;
 
   return {
+    build: { license: { fileName: 'third-party-licenses.txt' } },
     plugins: [
       react(),
       tailwindcss(),
       {
-        name: 'font-licenses',
+        name: 'asset-licenses',
         apply: 'build',
         generateBundle() {
           const license = new URL('../../Alexandria/OFL.txt', import.meta.url);
@@ -43,6 +45,9 @@ export default defineConfig(() => {
           });
           this.emitFile({ type: 'asset', fileName: 'Vazirmatn-OFL.txt',
             source: readFileSync(new URL('../../brand/fonts-src/Vazirmatn-OFL.txt', import.meta.url), 'utf8') });
+          const tailwind = pathToFileURL(createRequire(import.meta.url).resolve('tailwindcss/package.json'));
+          this.emitFile({ type: 'asset', fileName: 'Tailwind-LICENSE.txt',
+            source: readFileSync(new URL('LICENSE', tailwind), 'utf8') });
         },
       },
     ],
