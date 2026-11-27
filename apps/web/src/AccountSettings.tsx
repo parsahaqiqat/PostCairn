@@ -10,7 +10,8 @@ import { defaultFont, type MailFont } from '../../../packages/mail-format/fonts.
 const MailRules = lazy(() => import('./MailRules').then(({ MailRules }) => ({ default: MailRules })));
 const AutoReply = lazy(() => import('./AutoReply').then(({ AutoReply }) => ({ default: AutoReply })));
 const SsoLinks = lazy(() => import('./SsoLinks').then(({ SsoLinks }) => ({ default: SsoLinks })));
-const sections = ['Appearance', 'Writing', 'Automatic reply', 'Mail filters', 'Connected sign-ins'] as const;
+const AuthenticatorSettings = lazy(() => import('./AuthenticatorSettings').then(({ AuthenticatorSettings }) => ({ default: AuthenticatorSettings })));
+const sections = ['Appearance', 'Writing', 'Automatic reply', 'Mail filters', 'Security', 'Connected sign-ins'] as const;
 type Section = typeof sections[number];
 type Preferences = { signature: string; font: MailFont };
 
@@ -49,6 +50,7 @@ export function AccountSettings({ user, appearance }: { user: Identity; appearan
             onSaved={() => setNotice('Mail filters saved.')} />
           : <p role={folders.error ? 'alert' : 'status'}>{folders.error?.message ?? 'Loading folders…'}</p>)}
         {section === 'Connected sign-ins' && <SsoLinks csrf={user.csrf} accountId={user.accountId} />}
+        {section === 'Security' && <AuthenticatorSettings csrf={user.csrf} accountId={user.accountId} />}
       </Suspense>
     </section>
   </main>;

@@ -214,7 +214,7 @@ export function registerAuth(app: FastifyInstance) {
     const url = new URL('/login', settings.mailOrigin);
     url.search = new URLSearchParams({
       response_type: 'code', client_id: settings.clientId, redirect_uri: settings.origin + path + '/callback',
-      scope: 'urn:ietf:params:oauth:scope:mail', state, code_challenge_method: 'S256',
+      scope: 'urn:ietf:params:oauth:scope:mail urn:stalwart:oauth:scope:security', state, code_challenge_method: 'S256',
       code_challenge: createHash('sha256').update(verifier).digest('base64url'),
     }).toString();
     if (pendingHash) url.hash = (query.theme ?? 'system') + '/link';

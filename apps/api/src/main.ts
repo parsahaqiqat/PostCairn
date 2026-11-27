@@ -8,6 +8,7 @@ import rateLimit from '@fastify/rate-limit';
 import { ZodError } from 'zod';
 import { MailError, mailClient } from '../../../packages/jmap/client.mjs';
 import { registerAuth } from './auth.js';
+import { registerAuthenticator } from './authenticator.js';
 import { registerMailbox } from './mailbox.js';
 import { registerPublicApi } from './jobs.js';
 import { ApiError, mailBase, pool } from './system.js';
@@ -55,6 +56,7 @@ instance.get('/api/health/ready', async (_request, reply) => {
 });
 
 registerAuth(instance);
+registerAuthenticator(instance);
 registerMailbox(instance);
 registerPublicApi(instance);
 registerAdmin(instance);

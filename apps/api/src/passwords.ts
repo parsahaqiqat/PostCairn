@@ -18,7 +18,7 @@ export async function passwordRequirement(db: Pick<PoolClient, 'query'>, account
 const verify = (accountId: string, value: string) =>
   hmac(secret('app/session'), `temporary-password:${accountId}:${value}`);
 
-async function lockAccount<T>(accountId: string, operation: (db: PoolClient) => Promise<T>) {
+export async function lockAccount<T>(accountId: string, operation: (db: PoolClient) => Promise<T>) {
   const db = await pool.connect();
   try {
     await db.query('SELECT pg_advisory_lock(37561,hashtext($1))', [accountId]);

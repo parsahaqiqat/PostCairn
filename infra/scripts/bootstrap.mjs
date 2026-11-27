@@ -22,7 +22,7 @@ if (current) {
     || Object.entries(state).some(([key, value]) => current[key] !== value)) {
     throw new Error('Mail configuration or datastore differs from the bootstrap record. Review migration and restore state.');
   }
-  if (current.managerRoleRevision === 3 && current.storageRevision === 1) {
+  if (current.managerRoleRevision === 3 && current.storageRevision === 1 && current.oauthScopeRevision === 1) {
     console.log('Stalwart bootstrap record verified.');
     process.exit(0);
   }
@@ -121,11 +121,15 @@ try {
     'jmapIdentityGet', 'jmapEmailSubmissionCreate', 'emailSend',
   ]);
   const clientId = 'postcairn-webmail';
-  if (!await find('OAuthClient', (item) => item.clientId === clientId)) {
+  const oauthClient = await find('OAuthClient', (item) => item.clientId === clientId);
+  if (!oauthClient) {
     await create('OAuthClient', {
-      clientId, description: 'PostCairn webmail', scopes: { mail: true },
+      clientId, description: 'PostCairn webmail', scopes: { mail: true, security: true },
       redirectUris: { [origin.origin + '/api/v1/auth/callback']: true },
     });
+  } else if (!oauthClient.scopes?.security) {
+    const result = await one('OAuthClient/set', { update: { [oauthClient.id]: { 'scopes/security': true } } });
+    changed(result, 'updated', oauthClient.id);
   }
   const keyDescription = 'PostCairn mail blob encryption';
   const key = (await find('SymmetricKey', (item) => item.description === keyDescription))?.id
@@ -153,7 +157,8 @@ try {
       status: { '@type': 'Pending', due: new Date().toISOString() },
     });
   }
-  identities = { domainId, ownerId, managerId, serviceId, clientId, managerRoleRevision: 3, storageRevision: 1, storageBackend: current?.storageBackend ?? (current ? 'existing' : 'minio') };
+  identities = { domainId, ownerId, managerId, serviceId, clientId, managerRoleRevision: 3, storageRevision: 1,
+    oauthScopeRevision: 1, storageBackend: current?.storageBackend ?? (current ? 'existing' : 'minio') };
 } finally {
   server.kill('SIGTERM');
   const force = setTimeout(() => server.kill('SIGKILL'), 8000);

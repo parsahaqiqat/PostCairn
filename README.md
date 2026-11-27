@@ -18,6 +18,7 @@ Stalwart handles mail storage, delivery and mailbox authentication. [Chartaab](h
 | Write and send | Compose in Persian and English with independent RTL or LTR direction, left or right alignment and font selection. Save drafts, add Cc and Bcc, embed images, attach files, and reply or forward. |
 | Read and organize | Search a folder or the whole mailbox, read conversations, use custom folders, undo moves, report junk, and manage personal contacts and a shared directory. |
 | Personalize | Set a signature, default message font, automatic reply, incoming mail filters and light, dark or system appearance. |
+| Secure sign-in | Optionally protect mailbox password sign-in with an authenticator app. Users manage their own setup under Settings. |
 | Administer | Add domains, check DNS and mail transport, create mailboxes, manage quotas and aliases, issue temporary passwords, delegate roles and schedule access or quota changes. |
 | Operate | Inspect the SMTP queue and API submissions, review audit events, publish templates and apply sending policies. Configure OpenID Connect providers with custom sign-in labels and logos. |
 | Integrate | Submit transactional mail with a scoped sending credential, track delivery handoff, and cancel jobs before processing. |
@@ -91,6 +92,12 @@ Start typing in **Search mail**, then select **This folder** or **All folders**.
 
 Open **Settings → Mail filters** to move incoming mail to a custom folder or Archive when its sender address or subject contains specified text. PostCairn validates the filters before activation and applies the first match. The mail engine runs one active personal script, so turn off automatic replies or an externally managed active filter before enabling PostCairn filters. Disabling PostCairn filters preserves the rules for later use. [Stalwart user filters](https://stalw.art/docs/sieve/jmap/)
 
+### Optional authenticator app
+
+Open **Settings → Security → Set up authenticator**. Open your authenticator app from the setup page or enter the displayed key as a time-based account. Enter your current mailbox password and a six-digit code to finish. Future mailbox password sign-ins will ask for a code. Keep the setup key in a secure place if you need to restore it on another device. To turn this off, return to **Settings → Security** and confirm with your current mailbox password and a code.
+
+After upgrading an existing installation, sign out and sign back in with your mailbox password before opening the authenticator settings. Connected SSO providers continue to apply their own authentication policies.
+
 ## Administration
 
 Grant roles under **Administration → Mailboxes → Manage roles**. The installation owner can grant access. The app checks role scope when serving administration requests.
@@ -119,7 +126,7 @@ Open **Administration → Storage rules** to schedule a mailbox quota change or 
 
 An installation owner can set how many days messages stay in **Trash and Junk**, or disable automatic cleanup. This affects every mailbox in the installation. The mail engine removes eligible messages and their attachments on its own schedule. Use `365` for a one-year period in these folders. Images and attachments inside saved mail follow the message’s retention period. JMAP does not support removing one part from a stored message in place. [Mail retention](https://stalw.art/docs/email/mailboxes/retention/)
 
-When upgrading from an earlier build, run `./postcairn stop` before `./postcairn up` so the mail bootstrap can update the management permissions while the mail store is offline. Pending tasks stay in the database and resume when the worker starts.
+When upgrading from an earlier build, run `./postcairn stop` before `./postcairn up` so the mail bootstrap can update management permissions and the webmail sign-in client while the mail store is offline. Pending tasks stay in the database and resume when the worker starts.
 
 ### Single sign-on
 
