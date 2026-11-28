@@ -22,6 +22,7 @@ Use the [README](README.md#run-locally) to install the current checkout. The ver
 | Webmail and design | Bilingual direction, alignment and font controls, incoming mail, drafts, folders, filters, contacts, and inline images. Builds verify the bundled Chartaab stylesheet and brand asset hashes. Browser checks cover light and dark appearance. | Add selection-level rich-text formatting and distribution groups. |
 | Delivery | Local inbound SMTP and anonymous relay rejection have automated checks. The admin DNS guide and transport probes expose required records and TLS checks. | Verify external delivery, SPF/DKIM/DMARC alignment and certificate renewal on an owned deployment. |
 | Security and recovery | Runtime generated secrets, an encrypted private mail blob store, selected encrypted database fields, redacted application logs and repository credential scanning. | Automate encrypted off-host backups and verify recovery of data and encryption material together. |
+| Mailbox MCP | The Dockerized API serves Streamable HTTP at `/mcp`. Users sign in and grant each client selected mailbox permissions. Sending and permanent deletion from Trash require per-action approval in PostCairn. | [Connection setup, permissions and model instructions](docs/mcp.md) |
 
 The project remains private under its current terms. See the [third-party notices](THIRD_PARTY_NOTICES.md) for the licenses that apply to bundled fonts and upstream software. Complete the release checks in [§18](#18-acceptance-criteria-and-adversarial-test-matrix) before publishing a stable release.
 

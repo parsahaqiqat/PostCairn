@@ -3,7 +3,7 @@ http://localhost:{$EDGE_LOCAL_PORT} {
 }
 
 {$PUBLIC_SITE} {
-  @frontend not path /api/*
+  @frontend not path /api/* /mcp /.well-known/oauth-protected-resource/mcp /.well-known/oauth-authorization-server
   encode @frontend zstd gzip
   header {
     X-Content-Type-Options nosniff
@@ -14,7 +14,8 @@ http://localhost:{$EDGE_LOCAL_PORT} {
   handle @signIn {
     redir * /api/v1/auth/login 303
   }
-  handle /api/* {
+  @api path /api/* /mcp /.well-known/oauth-protected-resource/mcp /.well-known/oauth-authorization-server
+  handle @api {
     reverse_proxy api:3000 {
       header_up X-Forwarded-For {http.request.remote.host}
     }

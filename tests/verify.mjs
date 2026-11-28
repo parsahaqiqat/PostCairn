@@ -210,6 +210,7 @@ async function verify() {
     command('sh', ['./postcairn', 'up']);
     await checkWeb(origin, authOrigin);
     command(process.execPath, ['tests/live/sso.mjs']);
+    command(process.execPath, ['tests/live/mcp.mjs']);
     for (const colorScheme of ['light', 'dark']) {
       console.log(`Verifying live browser workflows in ${colorScheme} mode.`);
       environment.POSTCAIRN_TEST_COLOR_SCHEME = colorScheme;

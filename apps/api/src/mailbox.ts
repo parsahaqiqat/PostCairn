@@ -97,6 +97,11 @@ export async function email(client: Jmap, accountId: string, messageId: string) 
     attachments: (attachments ?? []).filter((part) => !inlineImage(part)), embedded };
 }
 
+export async function messageAttachments(client: Jmap, accountId: string, messageId: string) {
+  const message = await emailData(client, accountId, messageId, false);
+  return [...(message.attachments ?? []), ...findEmbeddedImages(message.bodyStructure)];
+}
+
 const escape = (value: string) => value.replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[character]!);
 function formatted(draft: DraftInput, embedded: { cid: string; name: string }[]) {
   const font = escape(fontStack(draft.font));
@@ -414,9 +419,7 @@ export function registerMailbox(app: FastifyInstance) {
   app.get(route + '/messages/:id/attachments/:blob', async (request, reply) => {
     const user = await session(request);
     const { id: messageId, blob } = partPath.parse(request.params);
-    const message = await emailData(user.mail, user.accountId, messageId, false);
-    const attachment = (message.attachments ?? []).find((item) => item.blobId === blob)
-      ?? findEmbeddedImages(message.bodyStructure).find((item) => item.blobId === blob);
+    const attachment = (await messageAttachments(user.mail, user.accountId, messageId)).find((item) => item.blobId === blob);
     if (!attachment) throw new ApiError(404, 'ATTACHMENT_NOT_FOUND', 'This attachment is unavailable.');
     const response = await user.mail.fetch(`/jmap/download/${encodeURIComponent(user.accountId)}/${blob}/attachment?accept=application/octet-stream`);
     if (!response.body) throw new MailError('attachment_unavailable');

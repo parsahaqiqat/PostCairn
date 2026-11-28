@@ -9,7 +9,7 @@ PostCairn is self-hosted Persian and English webmail for individuals and teams. 
 
 Stalwart handles mail storage, delivery and mailbox authentication. [Chartaab](https://chartaab.ir) designed the PostCairn interface, which uses Vazirmatn for UI text and Alexandria for headings and the default compose font.
 
-[Run locally](#run-locally) · [Use webmail](#use-webmail) · [Administration](#administration) · [Public deployment](#public-deployment) · [Mail API](#mail-api-and-sending-policies) · [Development](#development-and-verification) · [License and notices](#license-and-notices)
+[Run locally](#run-locally) · [Use webmail](#use-webmail) · [Administration](#administration) · [Public deployment](#public-deployment) · [Mail API](#mail-api-and-sending-policies) · [Mailbox MCP](docs/mcp.md) · [Development](#development-and-verification) · [License and notices](#license-and-notices)
 
 ## Features
 
@@ -21,6 +21,7 @@ Stalwart handles mail storage, delivery and mailbox authentication. [Chartaab](h
 | Secure sign-in | Optionally protect mailbox password sign-in with an authenticator app. Users manage their own setup under Settings. |
 | Administer | Add domains, check DNS and mail transport, create mailboxes, manage quotas and aliases, issue temporary passwords, delegate roles and schedule access or quota changes. |
 | Operate | Inspect the SMTP queue and API submissions, review audit events, publish templates and apply sending policies. Configure OpenID Connect providers with custom sign-in labels and logos. |
+| Connect AI clients | Approve mailbox permissions per client, review send and permanent deletion requests, and revoke access in Settings. [MCP setup](docs/mcp.md) |
 | Integrate | Submit transactional mail with a scoped sending credential, track delivery handoff, and cancel jobs before processing. |
 
 The default setup is a single-node, loopback-only evaluation. A public deployment requires owned DNS, trusted TLS and working Internet mail transport. See [Release status](#release-status) for the remaining checks.

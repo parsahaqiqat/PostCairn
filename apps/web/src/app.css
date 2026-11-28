@@ -981,3 +981,14 @@ kbd {
 .mailbox-actions { min-width: 8rem; }
 .mailbox-actions summary { cursor: pointer; font-weight: var(--font-weight-semibold); }
 .mailbox-actions .admin-toolbar { margin-block-start: var(--pc-space-2); align-items: flex-start; }
+
+.mcp-stack, .mcp-item { display: grid; gap: var(--pc-space-3); }
+.mcp-item { border-block-start: 1px solid var(--line); padding-block-start: var(--pc-space-3); }
+.mcp-permission-list { display: grid; gap: var(--pc-space-2); margin: 0; padding: var(--pc-space-3); border: 1px solid var(--line); border-radius: var(--pc-radius-lg); }
+.mcp-permission-list legend { padding-inline: var(--pc-space-2); }
+.mcp-actions { display: flex; flex-wrap: wrap; gap: var(--pc-space-2); }
+.mcp-redirect, .mcp-message-details, .mcp-message-body { overflow-wrap: anywhere; }
+.mcp-message-details { display: grid; gap: var(--pc-space-2); margin: 0; }
+.mcp-message-details dt { color: var(--muted); }
+.mcp-message-details dd { margin: 0; }
+.mcp-message-body { margin: 0; padding: var(--pc-space-3); border: 1px solid var(--line); border-radius: var(--pc-radius-lg); white-space: pre-wrap; font: inherit; }

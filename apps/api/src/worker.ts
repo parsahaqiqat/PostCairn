@@ -10,6 +10,7 @@ import { processStorageTask } from './storage-rules.js';
 type Job = { id: string; key_id: string; sealed_payload: string };
 let stopping = false;
 let unavailable = false;
+let nextMcpCleanup = 0;
 process.once('SIGINT', () => { stopping = true; });
 process.once('SIGTERM', () => { stopping = true; });
 
@@ -72,6 +73,15 @@ const storageTasks = runStorageTasks();
 while (!stopping) {
   try {
     const busy = await processNext();
+    if (Date.now() >= nextMcpCleanup) {
+      await pool.query('DELETE FROM mcp_flows WHERE expires_at<=now()');
+      await pool.query('DELETE FROM mcp_grants WHERE expires_at<=now()');
+      await pool.query('UPDATE mcp_approvals SET sealed_arguments=NULL WHERE expires_at<=now() AND sealed_arguments IS NOT NULL');
+      await pool.query(`DELETE FROM mcp_clients c WHERE created_at<now()-interval '90 days'
+        AND NOT EXISTS (SELECT 1 FROM mcp_flows f WHERE f.client_id=c.id)
+        AND NOT EXISTS (SELECT 1 FROM mcp_grants g WHERE g.client_id=c.id)`);
+      nextMcpCleanup = Date.now() + 60000;
+    }
     await writeFile('/tmp/worker-heartbeat', String(Date.now()));
     if (unavailable) { unavailable = false; log('info', 'worker.recovered'); }
     if (!busy) await sleep(2500);

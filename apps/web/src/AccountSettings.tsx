@@ -11,12 +11,14 @@ const MailRules = lazy(() => import('./MailRules').then(({ MailRules }) => ({ de
 const AutoReply = lazy(() => import('./AutoReply').then(({ AutoReply }) => ({ default: AutoReply })));
 const SsoLinks = lazy(() => import('./SsoLinks').then(({ SsoLinks }) => ({ default: SsoLinks })));
 const AuthenticatorSettings = lazy(() => import('./AuthenticatorSettings').then(({ AuthenticatorSettings }) => ({ default: AuthenticatorSettings })));
-const sections = ['Appearance', 'Writing', 'Automatic reply', 'Mail filters', 'Security', 'Connected sign-ins'] as const;
+const McpConnections = lazy(() => import('./McpConnections').then(({ McpConnections }) => ({ default: McpConnections })));
+const sections = ['Appearance', 'Writing', 'Automatic reply', 'Mail filters', 'Security', 'Connected sign-ins', 'AI connections'] as const;
 type Section = typeof sections[number];
 type Preferences = { signature: string; font: MailFont };
 
 export function AccountSettings({ user, appearance }: { user: Identity; appearance: ReturnType<typeof useAppearance> }) {
-  const [section, setSection] = useState<Section>('Appearance');
+  const mcpFlow = new URLSearchParams(window.location.search).get('mcp') ?? undefined;
+  const [section, setSection] = useState<Section>(mcpFlow ? 'AI connections' : 'Appearance');
   const [notice, setNotice] = useState('');
   const preferences = useQuery({ queryKey: ['mail-preferences', user.accountId], queryFn: () => read<Preferences>('/mail/preferences') });
   const folders = useQuery({ queryKey: ['settings-folders', user.accountId],
@@ -50,6 +52,7 @@ export function AccountSettings({ user, appearance }: { user: Identity; appearan
             onSaved={() => setNotice('Mail filters saved.')} />
           : <p role={folders.error ? 'alert' : 'status'}>{folders.error?.message ?? 'Loading folders…'}</p>)}
         {section === 'Connected sign-ins' && <SsoLinks csrf={user.csrf} accountId={user.accountId} />}
+        {section === 'AI connections' && <McpConnections user={user} flow={mcpFlow} />}
         {section === 'Security' && <AuthenticatorSettings csrf={user.csrf} accountId={user.accountId} />}
       </Suspense>
     </section>

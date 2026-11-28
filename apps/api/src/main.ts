@@ -18,6 +18,7 @@ import { openApi } from './openapi.js';
 import { registerPreferences } from './preferences.js';
 import { registerRules } from './rules.js';
 import { log } from './log.js';
+import { registerMcp } from './mcp-server.js';
 
 @Module({})
 class PostCairnModule {}
@@ -63,6 +64,7 @@ registerAdmin(instance);
 registerContacts(instance);
 registerPreferences(instance);
 registerRules(instance);
+registerMcp(instance);
 
 await app.init();
 instance.setErrorHandler((error, request, reply) => {

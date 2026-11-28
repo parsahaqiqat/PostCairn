@@ -19,6 +19,7 @@ The web build generates `third-party-licenses.txt` for bundled JavaScript depend
 - MinIO and the MinIO Client supply object storage and bucket setup. Both upstream projects provide GNU Affero General Public License v3 texts. [MinIO license](https://github.com/minio/minio/blob/master/LICENSE) · [MinIO Client license](https://github.com/minio/mc/blob/master/LICENSE)
 - PostgreSQL stores application state under the PostgreSQL License. [PostgreSQL license](https://www.postgresql.org/about/licence/)
 - The Caddy edge and nginx web server follow their respective upstream terms. [Caddy license](https://github.com/caddyserver/caddy/blob/master/LICENSE) · [nginx license](https://nginx.org/LICENSE)
+- The Model Context Protocol TypeScript SDK is distributed under the MIT License. Its package ships the license in the API container. [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
 - The running stack also uses HAProxy, Node.js and JavaScript packages. Use the [Compose file](compose.yaml), [build definitions](infra/Dockerfile), and [lockfile](pnpm-lock.yaml) to identify the images and package versions, then consult their own license files and notices.
 
 The standard local setup uses the community software. If you distribute built container images, including the bootstrap images that copy Stalwart or the MinIO Client, review the obligations for the exact components and versions in those images. Keep the applicable licenses, notices and corresponding source information with the distribution.

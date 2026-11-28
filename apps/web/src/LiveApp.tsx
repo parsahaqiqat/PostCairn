@@ -128,13 +128,14 @@ function LiveSession() {
   }, []);
   if (user.isPending) return <main className="workspace-status"><Wordmark /><p role="status">Checking your session…</p></main>;
   const signInStatus = new URLSearchParams(window.location.search);
+  const mcpFlow = signInStatus.get('mcp');
   const signInCode = signInStatus.get('sign-in') ?? '';
   const signInProblem = Object.hasOwn(signInProblems, signInCode) ? signInProblems[signInCode] : undefined;
   if (signInStatus.get('sso') === 'link') return <SsoLinkPrompt appearance={appearance} />;
   if (!user.data) {
     const signedOut = user.error instanceof RequestError && user.error.status === 401;
     if (signedOut && !signInStatus.has('password') && !signInStatus.has('sign-in') && !signInStatus.has('sso')) {
-      return <NativeSignIn theme={appearance.theme} />;
+      return <NativeSignIn theme={appearance.theme} mcp={mcpFlow ?? undefined} />;
     }
     return <AuthLayout appearance={appearance} title="Your mailbox" subtitle={signedOut ? 'Sign in to read and send mail.' : undefined}>
       {signedOut && signInStatus.get('password') === 'updated'
@@ -157,8 +158,10 @@ function LiveSession() {
   return <LiveMailbox user={user.data} />;
 }
 
-function NativeSignIn({ theme }: { theme: ReturnType<typeof useAppearance>['theme'] }) {
-  const url = '/api/v1/auth/login?theme=' + encodeURIComponent(theme);
+function NativeSignIn({ theme, mcp }: { theme: ReturnType<typeof useAppearance>['theme']; mcp?: string }) {
+  const parameters = new URLSearchParams({ theme });
+  if (mcp && /^[A-Za-z0-9_-]{43}$/.test(mcp)) parameters.set('mcp', mcp);
+  const url = '/api/v1/auth/login?' + parameters;
   const navigationStarted = useRef(false);
   useEffect(() => {
     if (navigationStarted.current) return;

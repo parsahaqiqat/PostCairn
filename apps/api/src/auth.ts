@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
 import type { PoolClient } from 'pg';
 import * as oidc from 'openid-client';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
@@ -145,7 +146,19 @@ async function revokeNativeToken(token?: string) {
   await response?.body?.cancel();
 }
 
+const delegatedIdentity = Symbol('delegated mailbox identity');
+
+export function mailboxRequest(user: Session) {
+  // The injectable request carries a process-local symbol that HTTP clients cannot set.
+  const delegated = { ...user, roles: [] };
+  return class extends Readable {
+    get [delegatedIdentity]() { return delegated; }
+  };
+}
+
 export async function session(request: FastifyRequest, mutate = false, allowPasswordChange = false) {
+  const delegated = (request.raw as { [delegatedIdentity]?: Session })[delegatedIdentity];
+  if (delegated) return delegated;
   const browser = cookie(request, sessionName);
   if (!browser) throw invalidSession();
   const id = sha(browser);
@@ -155,6 +168,10 @@ export async function session(request: FastifyRequest, mutate = false, allowPass
     || !equal(request.headers['x-postcairn-csrf'], csrf))) {
     throw new ApiError(403, 'CSRF_REJECTED', 'This request does not match your current session.');
   }
+  return loadSession(id, csrf, allowPasswordChange);
+}
+
+export async function loadSession(id: string, csrf = '', allowPasswordChange = false) {
   const row = await transaction(async (client) => {
     const { rows: [current] } = await client.query<SessionRow>(sessionLookup, [id]);
     if (!current) throw invalidSession();
@@ -189,7 +206,7 @@ export async function session(request: FastifyRequest, mutate = false, allowPass
   return { ...row, id, csrf, mail: mailClient(mailBase(), `Bearer ${row.tokens.access_token}`) };
 }
 
-export type Session = Awaited<ReturnType<typeof session>>;
+export type Session = Awaited<ReturnType<typeof loadSession>>;
 
 export function registerAuth(app: FastifyInstance) {
   app.get(path + '/ui', async () => {
@@ -203,14 +220,14 @@ export function registerAuth(app: FastifyInstance) {
     const browser = randomToken();
     const verifier = randomToken();
     await pool.query("DELETE FROM oauth_flows WHERE expires_at<=now()");
-    const query = z.object({ theme: appearance, sso: z.literal('link').optional() }).catch({}).parse(request.query);
+    const query = z.object({ theme: appearance, sso: z.literal('link').optional(), mcp: stateToken.optional() }).catch({}).parse(request.query);
     const pendingHash = query.sso === 'link' ? pendingFromBrowser(request) : null;
     if (query.sso === 'link' && (!pendingHash || !(await pool.query(
       'SELECT 1 FROM sso_pending WHERE token_hash=$1 AND expires_at>now()', [pendingHash])).rowCount)) {
       return reply.redirect('/?sso=problem', 303);
     }
-    await pool.query("INSERT INTO oauth_flows(state_hash,browser_hash,verifier,expires_at,sso_pending_hash) "
-      + "VALUES ($1,$2,$3,now()+interval '8 minutes',$4)", [sha(state), sha(browser), verifier, pendingHash]);
+    await pool.query("INSERT INTO oauth_flows(state_hash,browser_hash,verifier,expires_at,sso_pending_hash,mcp_flow) "
+      + "VALUES ($1,$2,$3,now()+interval '8 minutes',$4,$5)", [sha(state), sha(browser), verifier, pendingHash, query.mcp ?? null]);
     const url = new URL('/login', settings.mailOrigin);
     url.search = new URLSearchParams({
       response_type: 'code', client_id: settings.clientId, redirect_uri: settings.origin + path + '/callback',
@@ -247,8 +264,8 @@ export function registerAuth(app: FastifyInstance) {
     const name = flowName(state);
     const browser = cookie(request, name);
     if (!browser) return retry('missing_cookie');
-    const { rows } = await pool.query<{ verifier: string; sso_pending_hash: string | null }>(
-      'DELETE FROM oauth_flows WHERE state_hash=$1 AND browser_hash=$2 AND expires_at>now() RETURNING verifier,sso_pending_hash', [sha(state), sha(browser)]);
+    const { rows } = await pool.query<{ verifier: string; sso_pending_hash: string | null; mcp_flow: string | null }>(
+      'DELETE FROM oauth_flows WHERE state_hash=$1 AND browser_hash=$2 AND expires_at>now() RETURNING verifier,sso_pending_hash,mcp_flow', [sha(state), sha(browser)]);
     if (!rows[0]) return retry('expired_flow', name);
     let tokens: Tokens;
     let account: { id: string; username: string };
@@ -272,7 +289,9 @@ export function registerAuth(app: FastifyInstance) {
       });
       const headers = [cookieHeader(name, '', 0), newSession];
       if (pendingHash) headers.push(cookieHeader(ssoPendingName, '', 0));
-      return reply.header('set-cookie', headers).redirect(destination(theme), 303);
+      const resume = rows[0].mcp_flow;
+      const next = resume && !pendingHash ? '/settings?mcp=' + encodeURIComponent(resume) : destination(theme);
+      return reply.header('set-cookie', headers).redirect(next, 303);
     } catch (error) {
       if (pendingHash) await revokeNativeToken(tokens.refresh_token ?? tokens.access_token);
       if (pendingHash && error instanceof ApiError && error.code === 'SSO_LINK_CONFLICT') {
