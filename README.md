@@ -30,7 +30,7 @@ The default setup is a single-node, loopback-only evaluation. A public deploymen
 
 ### Download and start
 
-Install Git and Docker with the Compose plugin, start Docker, and use a shell with access to the private repository. The local Docker build installs the application dependencies.
+Install Git and Docker with the Compose plugin, start Docker, and use a shell with access to the repository. The local Docker build installs the application dependencies.
 
 ```sh
 git clone https://github.com/parsahaqiqat/PostCairn.git
@@ -262,4 +262,4 @@ Planned features include distribution groups, richer compose formatting, API att
 
 ## License and notices
 
-PostCairn’s proposed open source license is AGPL-3.0-or-later, pending approval for existing contributions. Bundled fonts and upstream software retain their respective licenses. [Third-party notices](THIRD_PARTY_NOTICES.md)
+PostCairn is licensed under the GNU Affero General Public License, version 3 or any later version. Bundled fonts and upstream software retain their respective licenses. [License text](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

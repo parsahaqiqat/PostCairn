@@ -179,7 +179,7 @@ flowchart TD
 
 - Pin Stalwart to a tested immutable image digest for releases (`stalwartlabs/stalwart@sha256:...`); the Compose examples use `v1` as an **illustration**, not a fixed immutable digest.
 - Stalwart Community is **AGPL-3.0**, while its Enterprise features have separate commercial terms. Review the current comparison and verify that every advertised baseline feature works without an Enterprise license. **Do not silently make PostCairn open-source functionality depend on proprietary multi-tenant, SCIM or other Enterprise-only functionality.**
-- Proposed PostCairn repository license: **AGPL-3.0-or-later** subject to contributor/legal approval. This is a product licensing choice, not a claim that merely calling Stalwart's API legally requires the same license. Preserve upstream notices and complete SBOMs.
+- PostCairn is licensed under **AGPL-3.0-or-later**. Upstream components retain their own licenses. Preserve upstream notices and maintain complete SBOMs.
 - Validate pinned `v1` Stalwart management schemas during each release; the current management operations use JMAP, **not** the older management REST API from prior versions.
 
 ---
@@ -1629,7 +1629,7 @@ The following publicly available sources were consulted for implementation direc
 >
 > **Project status:** Architecture and implementation specification; features and install instructions become supported only when CI and clean-VM release tests pass.
 >
-> **Licensing:** The project remains private under its current terms. AGPL-3.0-or-later is a proposal for a future release. See the [third-party notices](THIRD_PARTY_NOTICES.md).
+> **Licensing:** PostCairn uses AGPL-3.0-or-later. See the [project license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ---
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-PostCairn’s original software and Chartaab branding remain under the project’s current private terms. The components below retain their own licenses.
+PostCairn is licensed under AGPL-3.0-or-later. The components below retain their own licenses. [Project license](LICENSE)
 
 ## Bundled fonts
 
