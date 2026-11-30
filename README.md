@@ -262,4 +262,4 @@ Planned features include distribution groups, richer compose formatting, API att
 
 ## License and notices
 
-PostCairn’s original software and branding are all rights reserved. Bundled fonts and upstream software retain their respective licenses. [Project licensing notice](LICENSE.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+PostCairn’s proposed open source license is AGPL-3.0-or-later, pending approval for existing contributions. Bundled fonts and upstream software retain their respective licenses. [Third-party notices](THIRD_PARTY_NOTICES.md)
