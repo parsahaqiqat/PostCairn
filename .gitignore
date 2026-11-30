@@ -4,6 +4,9 @@ node_modules/
 dist/
 playwright-report/
 test-results/
+/brand/art/html/
+/brand/screens/html/
+/brand/icons/overview.html
 .env
 .env.*
 !/.env.example
