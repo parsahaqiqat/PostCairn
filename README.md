@@ -5,9 +5,9 @@
   <img alt="PostCairn" src="brand/github/readme-header-light.png">
 </picture>
 
-PostCairn is self-hosted Persian and English webmail for individuals and teams. Users read and send mail in a browser. Administrators manage domains, mailboxes and delivery from the same app. Software teams can submit transactional email through the Mail API and track each submission.
+PostCairn is self-hosted Persian and English webmail for individuals and teams, created by [CharTaab](https://chartaab.ir). Users read and send mail in a browser. Administrators manage domains, mailboxes and delivery from the same app. Software teams can submit transactional email through the Mail API and track each submission.
 
-Stalwart handles mail storage, delivery and mailbox authentication. [Chartaab](https://chartaab.ir) designed the PostCairn interface, which uses Vazirmatn for UI text and Alexandria for headings and the default compose font.
+Stalwart handles mail storage, delivery and mailbox authentication. The PostCairn interface uses Vazirmatn for UI text and Alexandria for headings and the default compose font.
 
 [Run locally](#run-locally) · [Use webmail](#use-webmail) · [Administration](#administration) · [Public deployment](#public-deployment) · [Mail API](#mail-api-and-sending-policies) · [Mailbox MCP](docs/mcp.md) · [Development](#development-and-verification) · [License and notices](#license-and-notices)
 
