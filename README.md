@@ -182,6 +182,14 @@ For an installation from before encrypted storage was added, run `./postcairn st
 
 Use encrypted host volumes for the databases, indexes, logs and backups. A public deployment also needs trusted HTTPS and mail TLS. External SMTP uses transport encryption where supported. End-to-end message encryption requires clients configured with S/MIME or OpenPGP keys.
 
+## Mailbox MCP server
+
+PostCairn includes a Dockerized [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server at `/mcp` so compatible AI clients can work with a user's mailbox. The server runs in the API container and uses OAuth authorization with PKCE. Each person signs in with their PostCairn account and approves a separate connection for each client.
+
+Users choose the mailbox capabilities to grant, from reading folders and searching mail to managing drafts, contacts, preferences and rules. Permissions start unchecked, can be changed or revoked in **Settings → AI connections**, and do not include administration or Mail API credentials. Sending a message or permanently deleting one from Trash creates a pending request; the user reviews and approves it in PostCairn before the operation proceeds.
+
+The integration is enabled by default and can be disabled for the whole installation with `POSTCAIRN_MCP_ENABLED=false` in `.env`. Local clients can connect to `http://127.0.0.1:8088/mcp`; remote clients need a public webmail hostname with trusted HTTPS. See the [MCP connection guide](docs/mcp.md) for client setup, permissions, approval steps, model instructions and troubleshooting.
+
 ## Mail API and sending policies
 
 Use the Mail API for notifications and other transactional messages. In **Administration → API keys**, issue a sending credential for the installation’s notification identity. Set its per-minute and daily limits, expiry, and optional source networks and recipient domains. The secret is displayed once. Store it in your application’s secret store, then use it for bearer authentication. Rotate or revoke it from the same page.
