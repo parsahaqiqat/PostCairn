@@ -2,6 +2,9 @@
 **/dist
 test-results
 playwright-report
+brand/art/html
+brand/screens/html
+brand/icons/overview.html
 .git
 **/.env*
 **/.netrc
