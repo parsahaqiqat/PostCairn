@@ -20,7 +20,7 @@ def main():
     shutil.copyfile(ROOT / "icons" / "icons.svg", pub / "icons.svg")
     shutil.copyfile(ROOT / "art" / "auth-panel.svg", pub / "trail-map.svg")
     shutil.copyfile(ROOT / "logo" / "postcairn-wordmark-ink.svg", pub / "wordmark.svg")
-    for name in ("symbol.svg", "favicon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "maskable-512.png"):
+    for name in ("symbol.svg", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "maskable-512.png"):
         shutil.copyfile(ROOT / "icons" / "app" / name, pub / name)
     theme_hash = sha(theme)
     assets = {name: sha(pub / name) for name in snapshot["assets"]}

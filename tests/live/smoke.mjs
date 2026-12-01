@@ -80,7 +80,7 @@ try {
   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), colorScheme);
   await page.getByLabel('Appearance').selectOption(colorScheme);
   assert.equal(await page.locator('.wordmark').innerText(), 'PostCairn');
-  assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'), '/brand/favicon.svg');
+  assert.equal(await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'), '/brand/favicon.svg');
   const authOrigin = new URL(page.url()).origin;
   const otherAttempt = await context.newPage();
   await otherAttempt.goto(base + '/login');

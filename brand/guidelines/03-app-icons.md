@@ -16,11 +16,4 @@ The favicon uses three stones. In a browser tab that is dark, the stones turn li
 
 {{asset app-icons/maskable-512}}
 
-These tiles are for a phone's home screen and a web app manifest. The app has no manifest yet. Add one to make PostCairn installable:
-
-```json
-{ "name": "PostCairn", "short_name": "PostCairn", "display": "standalone", "background_color": "#F4F4F2", "theme_color": "#2C3036",
-  "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
-            { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
-            { "src": "/brand/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }
-```
+The app serves its manifest at `/brand/manifest.webmanifest`. It uses the 192 px and 512 px PostCairn icons, including a dedicated maskable icon. The Apple touch icon is linked separately. Browsers can use the adaptive SVG favicon or the 32 px PNG fallback.

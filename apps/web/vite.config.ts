@@ -19,7 +19,7 @@ export default defineConfig(() => {
     || snapshot.brand !== 'chartaab' || snapshot.product !== 'postcairn' || !snapshot.revision) {
     throw new Error('The bundled Chartaab theme and its metadata do not match.');
   }
-  for (const file of ['symbol.svg', 'wordmark.svg', 'favicon.svg', 'icons.svg', 'trail-map.svg', 'manifest.webmanifest',
+  for (const file of ['symbol.svg', 'wordmark.svg', 'favicon.svg', 'favicon-32.png', 'icons.svg', 'trail-map.svg', 'manifest.webmanifest',
     'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']) {
     const artwork = readFileSync(new URL(`./public/brand/${file}`, import.meta.url));
     if (createHash('sha256').update(artwork).digest('hex') !== snapshot.assets?.[file]) {
