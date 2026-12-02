@@ -67,12 +67,12 @@ const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM
 try {
   const context = await browser.newContext({ colorScheme });
   const page = await context.newPage();
-  await page.goto(base);
   assert.equal((await page.request.get(base + '/api/v1/session')).status(), 401);
   const contract = await (await page.request.get(base + '/api/v1/openapi.json')).json();
   assert.equal(contract.openapi, '3.1.0');
   assert.ok(contract.paths['/messages'].post.security[0].PostCairnKey);
   assert.ok(contract.components.schemas.Submission.properties.html);
+  // Open the recovery route first so the mailbox's automatic sign-in cannot interrupt it.
   await page.goto(base + '/api/v1/auth/callback');
   await page.getByRole('alert').filter({ hasText: 'This sign-in expired' }).waitFor();
   await page.getByRole('link', { name: 'Start a new sign-in' }).click();
