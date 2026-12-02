@@ -1,2 +1,5 @@
 packages:
   - apps/*
+
+overrides:
+  '@modelcontextprotocol/sdk>cross-spawn': ^7.1.0
