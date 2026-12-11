@@ -3,7 +3,8 @@ set -eu
 cd -P "$(dirname "$0")"
 
 help() {
-  printf '%s\n' 'Usage: ./postcairn <up | owner | status | logs | stop>' \
+  printf '%s\n' 'Usage: ./postcairn <setup | up | owner | status | logs | stop>' \
+    '  setup    Configure public hostnames for a fresh installation' \
     '  up       Build and start PostCairn, then wait for readiness' \
     '  owner    Display the first-run owner credentials in a private terminal' \
     '  status   Show the running services and mail readiness' \
@@ -13,7 +14,7 @@ help() {
 
 case "${1:-help}" in
   help|-h|--help) help; exit 0 ;;
-  up|owner|status|logs|stop) ;;
+  setup|up|owner|status|logs|stop) ;;
   *) help >&2; exit 2 ;;
 esac
 if ! docker compose version >/dev/null 2>&1; then
@@ -26,6 +27,63 @@ if ! docker info --format '{{.ServerVersion}}' >/dev/null 2>&1; then
 fi
 
 case "$1" in
+  setup)
+    if [ ! -t 0 ]; then
+      printf '%s\n' 'Run ./postcairn setup in an interactive terminal.' >&2
+      exit 1
+    fi
+    if [ -e .env ]; then
+      printf '%s\n' '.env already exists. Edit it directly; setup never overwrites it.' >&2
+      exit 1
+    fi
+    project=$(docker compose config | sed -n '1s/^name: //p')
+    if [ -z "$project" ]; then
+      printf '%s\n' 'Could not determine the Compose project name.' >&2
+      exit 1
+    fi
+    if [ -n "$(docker volume ls -q --filter "label=com.docker.compose.project=$project")" ]; then
+      printf '%s\n' 'Existing PostCairn data found. Hostname changes require a migration; see the public deployment guide.' >&2
+      exit 1
+    fi
+    printf '%s\n' 'Configure a fresh public installation. Use DNS names you control.'
+    printf 'Email domain (example: yourdomain.com): '
+    IFS= read -r domain
+    printf 'Webmail hostname [webmail.%s]: ' "$domain"
+    IFS= read -r webhost
+    printf 'Mail hostname [mail.%s]: ' "$domain"
+    IFS= read -r mailhost
+    webhost=${webhost:-webmail.$domain}
+    mailhost=${mailhost:-mail.$domain}
+    for name in "$domain" "$webhost" "$mailhost"; do
+      case "$name" in
+        localhost|*.localhost|test|*.test|invalid|*.invalid|example|*.example|local|*.local|example.com|*.example.com|example.net|*.example.net|example.org|*.example.org)
+          printf '%s\n' 'Use public DNS names you own, not reserved example domains.' >&2
+          exit 1 ;;
+      esac
+      if ! printf '%s\n' "$name" | LC_ALL=C grep -Eq '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$'; then
+        printf '%s\n' 'Use lowercase DNS names with at least two labels.' >&2
+        exit 1
+      fi
+    done
+    if [ "$webhost" = "$mailhost" ]; then
+      printf '%s\n' 'Webmail and mail hostnames must be different.' >&2
+      exit 1
+    fi
+    umask 077
+    ( set -C; : > .env ) 2>/dev/null || { printf '%s\n' 'Could not create .env.' >&2; exit 1; }
+    cat > .env <<EOF
+POSTCAIRN_MODE=production
+MAIL_DOMAIN=$domain
+MAIL_HOST=$mailhost
+PUBLIC_SITE=https://$webhost
+MAIL_HTTP_SITE=https://$mailhost
+EDGE_PUBLIC_HTTP_PUBLISH=0.0.0.0:80
+EDGE_HTTPS_PUBLISH=0.0.0.0:443
+POSTCAIRN_ISOLATE_MAIL_NETWORK=true
+EOF
+    printf '\nSaved .env. Point both hostnames to this server and open ports 80 and 443 before running ./postcairn up.\n'
+    printf '%s\n' 'Then run ./postcairn owner and follow README.md → Public deployment to configure DNS, mail TLS and SMTP.'
+    ;;
   up)
     if ! docker compose up --build --wait --wait-timeout 180; then
       printf '%s\n' 'Startup failed. Review docker compose ps -a and docker compose logs.' >&2

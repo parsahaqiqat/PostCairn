@@ -61,6 +61,7 @@ Enter the full owner address and password in the sign-in form. In the mailbox, s
 
 | Command | When to use it |
 |---|---|
+| `./postcairn setup` | Prepare public hostnames and HTTPS bindings for a fresh installation. |
 | `./postcairn up` | Build or start the stack and wait for readiness. |
 | `./postcairn owner` | Retrieve the initial installation owner details in a private terminal. |
 | `./postcairn status` | Inspect container state and mail readiness. |
@@ -151,7 +152,9 @@ Keep one SPF record per hostname. The suggested domain policy assumes the MX ser
 
 ### Public deployment
 
-On a fresh Linux host, copy [`.env.example`](.env.example) to `.env` and set `POSTCAIRN_MODE=production` before running `./postcairn up`. Prepare an owned domain, stable public IP, reverse DNS and access to the required ports.
+On a fresh Linux host, prepare an owned domain, stable public IP, reverse DNS and access to the required ports. Run `./postcairn setup` and enter the email domain and webmail and mail hostnames. The command creates `.env` with HTTPS URLs and public web bindings. Point both hostnames to the server and open ports 80 and 443 before running `./postcairn up`. Run `./postcairn owner` to get the first sign-in details, then open the DNS setup page in administration.
+
+For manual configuration, copy [`.env.example`](.env.example) to `.env`, set `POSTCAIRN_MODE=production` and fill in the values below. The setup command is for fresh installations and does not overwrite an existing `.env` or reconfigure existing data.
 
 | Setting | Value to configure |
 |---|---|
