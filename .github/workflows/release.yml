@@ -1,0 +1,75 @@
+name: Publish release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-installation:
+    name: Verify Docker installation (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and start a fresh installation
+        run: ./postcairn up
+      - name: Check readiness and HTTP entry point
+        run: |
+          ./postcairn status
+          curl --fail --silent --show-error http://127.0.0.1:8088/ >/dev/null
+          curl --fail --silent --show-error http://127.0.0.1:8088/api/health/ready >/dev/null
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail=100
+      - name: Clean up fixture
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
+  publish:
+    if: github.event_name == 'push'
+    needs: verify-installation
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Create installation archives
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -eu
+          mkdir -p release
+          git archive --format=tar --prefix=PostCairn/ HEAD | gzip -n > "release/PostCairn-${VERSION}-docker.tar.gz"
+          git archive --format=zip --prefix=PostCairn/ HEAD > "release/PostCairn-${VERSION}-docker.zip"
+          cd release
+          sha256sum ./*.tar.gz ./*.zip > SHA256SUMS.txt
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -eu
+          cat > /tmp/postcairn-release-notes.md <<'NOTES'
+          This release contains Docker installation source for Linux, macOS and Windows with WSL 2. Docker builds the images for the host architecture. The release workflow checks a fresh Docker installation on Linux amd64 and arm64.
+
+          Download the tar.gz on Linux or macOS, or the zip on Windows. Extract it, open a terminal in the PostCairn folder, and run `./postcairn up`. On Windows run these commands from a WSL 2 Linux shell with Docker Desktop integration enabled. Run `./postcairn owner` in a private terminal to get the first sign-in details. The README covers domain and DNS setup.
+
+          This is a release candidate. Public Internet mail, certificate renewal and backup restoration still need validation on the deployment host.
+          NOTES
+          gh release create "$VERSION" release/* --verify-tag --prerelease --title "PostCairn $VERSION" --notes-file /tmp/postcairn-release-notes.md

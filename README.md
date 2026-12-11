@@ -30,6 +30,10 @@ The default setup is a single-node, loopback-only evaluation. A public deploymen
 
 ### Download and start
 
+Download a Docker installation archive from [GitHub Releases](https://github.com/parsahaqiqat/PostCairn/releases). Extract it and open a terminal in the `PostCairn` folder. Linux and macOS users can use the `.tar.gz` archive. Windows users can extract the `.zip` and use a WSL 2 Linux shell with Docker Desktop integration enabled. In WSL, run `chmod +x postcairn` if the extracted file is not executable. Then run `./postcairn up`. The same source package builds Linux containers for supported amd64 and arm64 hosts. Release automation verifies both architectures on Linux.
+
+To clone the repository instead, use the commands below.
+
 Install Git and Docker with the Compose plugin, start Docker, and use a shell with access to the repository. The local Docker build installs the application dependencies.
 
 ```sh
