@@ -70,7 +70,7 @@ export default function FormattedMessage({ markup, images, font }: { markup: str
       ALLOW_DATA_ATTR: false,
       ALLOW_ARIA_ATTR: false,
       RETURN_DOM_FRAGMENT: true,
-    });
+    }) ?? document.createDocumentFragment();
     const references = new Map(images?.map((image) => [image.cid.replace(/^<|>$/g, ''), image]));
     let remaining = 12 * 1024 * 1024;
     const requests = new Map<string, Promise<string | null>>();
