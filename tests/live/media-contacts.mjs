@@ -72,7 +72,7 @@ try {
   }
   const { data: domains } = await api(owner, '/admin/domains');
   const domainId = domains.find((item) => item.name === domain).id;
-  const users = ['cc', 'bcc'].map((kind) => ({ name: `${kind}-${suffix}`, password: randomBytes(24).toString('base64url') }));
+  const users = ['cc', 'bcc', 'paging'].map((kind) => ({ name: `${kind}-${suffix}`, password: randomBytes(24).toString('base64url') }));
   for (const user of users) {
     const created = await api(owner, '/admin/users', { method: 'POST', csrf: identity.csrf, data: {
       domainId, name: user.name, password: user.password, displayName: user.name, temporary: false,
@@ -81,7 +81,7 @@ try {
   }
 
   const pagingUser = await browser.newPage({ colorScheme });
-  await signIn(pagingUser, address(users[0].name), users[0].password);
+  await signIn(pagingUser, address(users[2].name), users[2].password);
   const pagingIdentity = (await api(pagingUser, '/session')).data;
   await pagingUser.getByRole('button', { name: 'Contacts', exact: true }).click();
   const pagingContacts = pagingUser.getByRole('dialog', { name: 'Contacts' });
