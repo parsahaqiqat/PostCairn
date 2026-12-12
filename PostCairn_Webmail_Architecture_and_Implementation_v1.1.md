@@ -24,7 +24,7 @@ Use the [README](README.md#run-locally) to install the current checkout. The ver
 | Security and recovery | Runtime generated secrets, an encrypted private mail blob store, selected encrypted database fields, redacted application logs and repository credential scanning. | Automate encrypted off-host backups and verify recovery of data and encryption material together. |
 | Mailbox MCP | The Dockerized API serves Streamable HTTP at `/mcp`. Users sign in and grant each client selected mailbox permissions. Sending and permanent deletion from Trash require per-action approval in PostCairn. | [Connection setup, permissions and model instructions](docs/mcp.md) |
 
-The project remains private under its current terms. See the [third-party notices](THIRD_PARTY_NOTICES.md) for the licenses that apply to bundled fonts and upstream software. Complete the release checks in [§18](#18-acceptance-criteria-and-adversarial-test-matrix) before publishing a stable release.
+PostCairn is licensed under AGPL-3.0-or-later. See the [project license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for the terms that apply to the project, bundled fonts and upstream software. Complete the release checks in [§18](#18-acceptance-criteria-and-adversarial-test-matrix) before publishing a stable release.
 
 ---
 
