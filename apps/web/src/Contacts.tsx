@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2, UsersRound } from './icons';
 import { read, request } from './live-api';
@@ -25,6 +25,11 @@ export function Contacts({ csrf, onDismiss, onPick }: {
     queryKey: ['contacts', list, offset],
     queryFn: () => read<ContactPage>(`/contacts?list=${list}&offset=${offset}`),
   });
+  useEffect(() => {
+    if (offset > 0 && query.isSuccess && !query.isFetching && query.data.entries.length === 0) {
+      setOffset(Math.max(0, offset - 100));
+    }
+  }, [offset, query.data, query.isSuccess, query.isFetching]);
   const matches = search.trim().toLocaleLowerCase();
   const entries = (query.data?.entries ?? [])
     .filter(({ name, email }) => !matches || (name + ' ' + email).toLocaleLowerCase().includes(matches))

@@ -80,6 +80,24 @@ try {
     assert.equal(created.status, 201, created.error?.code);
   }
 
+  const pagingUser = await browser.newPage({ colorScheme });
+  await signIn(pagingUser, address(users[0].name), users[0].password);
+  const pagingIdentity = (await api(pagingUser, '/session')).data;
+  await pagingUser.getByRole('button', { name: 'Contacts', exact: true }).click();
+  const pagingContacts = pagingUser.getByRole('dialog', { name: 'Contacts' });
+  const manyContacts = Array.from({ length: 101 }, (_, index) => `Page contact ${index},page-${suffix}-${index}@${domain}`);
+  const importedPage = await api(pagingUser, '/contacts/personal/import', { method: 'POST', csrf: pagingIdentity.csrf,
+    data: { csv: ['Name,Email', ...manyContacts].join('\n') } });
+  assert.equal(importedPage.status, 200);
+  await pagingContacts.getByRole('button', { name: 'Close', exact: true }).click();
+  await pagingUser.getByRole('button', { name: 'Contacts', exact: true }).click();
+  await pagingContacts.getByRole('button', { name: 'Next contacts page' }).click();
+  const lastPage = (await api(pagingUser, '/contacts?list=personal&offset=100')).data.entries;
+  assert.equal(lastPage.length, 1);
+  await pagingContacts.getByRole('button', { name: `Remove ${lastPage[0].name}`, exact: true }).click();
+  await pagingContacts.getByRole('button', { name: 'Remove contact', exact: true }).click();
+  await expect(pagingContacts.getByRole('button', { name: 'Previous contacts page' })).toHaveCount(0);
+  await pagingUser.close();
   await owner.getByRole('button', { name: 'Contacts', exact: true }).click();
   const contacts = owner.getByRole('dialog', { name: 'Contacts' });
   await contacts.getByRole('button', { name: 'Add contact' }).click();
