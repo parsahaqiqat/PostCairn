@@ -1,6 +1,6 @@
 # PostCairn
 
-PostCairn is a self-hosted webmail and mail operations project. Stalwart manages mail storage, routing and mailbox credentials. The web app uses Alexandria for Persian and English and the design system from [Chartaab](https://chartaab.ir).
+PostCairn is a self-hosted webmail and mail operations project. Stalwart manages mail storage, routing and mailbox credentials. The web app uses Estedad for Persian and English and the design system from [Chartaab](https://chartaab.ir).
 
 ## Features
 
@@ -9,7 +9,7 @@ PostCairn is a self-hosted webmail and mail operations project. Stalwart manages
 - Domain and mailbox administration, storage quotas, aliases, delegated roles, temporary passwords, DNS guidance and delivery queue management.
 - Multiple OpenID Connect sign-in providers with configurable button names and logos.
 - Mail API keys, sending policies, structured logs, encrypted message storage in MinIO and encrypted application data.
-- Chartaab design tokens, Alexandria typography, responsive layouts and light and dark themes.
+- Chartaab design tokens, Estedad typography, responsive layouts and light and dark themes.
 
 Public deployment verification and the features listed under [Architecture items still open](#architecture-items-still-open) remain outstanding. The default installation is intended for local evaluation.
 
@@ -98,11 +98,11 @@ The verified workflow uses loopback. Public certificate issuance and renewal, In
 
 ## Compose and appearance
 
-In **Compose**, use **Direction** to choose Auto, LTR or RTL. **Align** controls the writing edge independently. Use **Font** to choose Alexandria, Arial, Tahoma, Georgia or Monospace for the message. Set your default in **Appearance → Writing preferences**. Drafts keep the per-message choices. The sent message includes a plain-text alternative and an HTML body with direction, alignment and a fallback font stack. The recipient's own mail client controls which fonts are available. The PostCairn reader defaults to plain text and loads the formatted view on demand.
+In **Compose**, use **Direction** to choose Auto, LTR or RTL. **Align** controls the writing edge independently. Use **Font** to choose Estedad, Arial, Tahoma, Georgia or Monospace for the message. Set your default in **Appearance → Writing preferences**. Drafts keep the per-message choices. The sent message includes a plain-text alternative and an HTML body with direction, alignment and a fallback font stack. The recipient's own mail client controls which fonts are available. The PostCairn reader defaults to plain text and loads the formatted view on demand.
 
 Closing a changed draft offers to save, keep editing or discard the pending changes. An unconfirmed send can be retried with the same content in the open composer. PostCairn reuses the original submission key so the retry can recover the result. Check **Sent** before starting a separate copy.
 
-Use **Appearance** to choose System, Light or Dark on sign-in, in the mailbox, and in Administration. Formatted mail uses the active Chartaab colors and reads the bundled Alexandria font. The surrounding application requests the Latin and Arabic subsets from Google Fonts and can fall back to the bundled font. The bundled theme supplies light and dark palettes. The browser’s forced-colors mode supplies system high-contrast colors and focus indicators.
+Use **Appearance** to choose System, Light or Dark on sign-in, in the mailbox, and in Administration. Formatted mail uses the active Chartaab colors and reads the bundled Estedad font. The surrounding application requests the Latin and Arabic subsets from Google Fonts and can fall back to the bundled font. The bundled theme supplies light and dark palettes. The browser’s forced-colors mode supplies system high-contrast colors and focus indicators.
 
 PostCairn builds from the bundled Chartaab stylesheet, symbol, favicon, and icon sprite. The build checks the stylesheet and assets against the checksums in the local manifest. The sign-in and device verification pages share these assets with the inbox and administration. [Chartaab theme manifest](packages/ui/src/chartaab/metadata.json)
 

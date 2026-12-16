@@ -5,7 +5,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
 COPY apps/api/package.json apps/api/package.json
 RUN --mount=type=cache,id=postcairn-pnpm,target=/pnpm/store,sharing=locked pnpm --filter @postcairn/web install --frozen-lockfile --store-dir /pnpm/store
-COPY Alexandria/Alexandria-VariableFont_wght.ttf Alexandria/OFL.txt Alexandria/
+COPY Estedad/Estedad-Variable.ttf Estedad/OFL.txt Estedad/
 COPY packages/ui/src/chartaab packages/ui/src/chartaab
 COPY packages/mail-format packages/mail-format
 COPY apps/web apps/web

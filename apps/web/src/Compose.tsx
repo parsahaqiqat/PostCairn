@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, FileText, ImagePlus, Paperclip, Trash2, UsersRound, X } from './icons';
 import { AlignLeft, AlignRight, PenLine, Send } from 'lucide-react';
 import { Modal } from './ui';
-import { fontStack } from '../../../packages/mail-format/fonts.mjs';
+import { defaultFont, fontStack } from '../../../packages/mail-format/fonts.mjs';
 import { attachmentCount, imageTypes } from '../../../packages/mail-format/attachments.mjs';
 import { MailFontSelect } from './MailFont';
 import { read, RequestError } from './live-api';
@@ -155,7 +155,7 @@ export function Compose({ draft, isSaved, onSave, onClose, onDiscard, onSend, on
         </div>
         <label className="sr-only" htmlFor="compose-body">Message body</label>
         <textarea id="compose-body" className="compose-body" placeholder="Write your message…"
-          dir={value.direction} style={{ textAlign: value.alignment, fontFamily: value.font && value.font !== 'alexandria' ? fontStack(value.font) : undefined }} value={value.body}
+          dir={value.direction} style={{ textAlign: value.alignment, fontFamily: value.font && value.font !== defaultFont ? fontStack(value.font) : undefined }} value={value.body}
           onChange={(event) => update('body', event.target.value)} />
         <div className="compose-format">
           <div className="format-group" role="group" aria-label="Text direction">

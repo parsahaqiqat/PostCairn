@@ -489,8 +489,7 @@
   "display": {
    "$type": "fontFamily",
    "$value": [
-    "Alexandria",
-    "Vazirmatn",
+    "Estedad",
     "Tahoma",
     "sans-serif"
    ],
@@ -499,12 +498,11 @@
   "text": {
    "$type": "fontFamily",
    "$value": [
-    "Vazirmatn",
-    "Alexandria",
+    "Estedad",
     "Tahoma",
     "sans-serif"
    ],
-   "$description": "The interface and mail, Persian and English in one face."
+   "$description": "The interface and mail, Persian and English in one family."
   },
   "mono": {
    "$type": "fontFamily",

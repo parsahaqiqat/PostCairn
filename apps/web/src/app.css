@@ -2,8 +2,8 @@
 @source "./";
 
 @font-face {
-  font-family: "Alexandria Local";
-  src: url("../../../Alexandria/Alexandria-VariableFont_wght.ttf") format("truetype");
+  font-family: "Estedad";
+  src: url("../../../Estedad/Estedad-Variable.ttf") format("truetype");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -29,7 +29,7 @@
   --navigation-width: var(--layout-sidebar, 264px);
   --navigation-height: var(--layout-top-bar, 60px);
   color-scheme: light;
-  font-family: Alexandria, "Alexandria Local", var(--pc-font-family-body);
+  font-family: "Estedad", var(--pc-font-family-body);
   font-size: 100%;
   color: var(--ink);
   background: var(--canvas);
@@ -208,7 +208,7 @@ svg { flex-shrink: 0; }
 .folder-link svg { width: 17px; height: 17px; stroke-width: 1.65; }
 .folder-link:hover { background: var(--surface); }
 .folder-link[aria-current="page"] { color: var(--accent); background: var(--tinted); font-weight: var(--font-weight-semibold, 600); }
-.folder-count { margin-inline-start: auto; font-size: var(--size-caption, 12px); font-variant-numeric: tabular-nums; }
+.folder-count { margin-inline-start: auto; font-size: var(--size-caption, 12px); }
 
 .preview-status {
   display: flex;

@@ -246,7 +246,7 @@ try {
   const frame = page.frameLocator('iframe[title="Formatted email"]');
   await frame.getByText('Formatting check').waitFor();
   assert.equal(await frame.locator('html').evaluate((element) => getComputedStyle(element).colorScheme), colorScheme);
-  assert.equal(await frame.locator('body').evaluate(async (element) => (await element.ownerDocument.fonts.load('400 15px Alexandria', 'سلام')).length), 1);
+  assert.equal(await frame.locator('body').evaluate(async (element) => (await element.ownerDocument.fonts.load('400 15px Estedad', 'سلام')).length), 1);
   assert.equal(await page.locator('iframe[title="Formatted email"]').getAttribute('sandbox'), '');
   assert.equal(await frame.locator('img, script, [onerror], [style]').count(), 0);
   assert.equal(probeRequests, 0);

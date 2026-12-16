@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import DOMPurify from 'dompurify';
 import type { EmbeddedImage } from './mail';
-import alexandria from '../../../Alexandria/Alexandria-VariableFont_wght.ttf?url';
+import estedad from '../../../Estedad/Estedad-Variable.ttf?url';
 import { fontStack, type MailFont } from '../../../packages/mail-format/fonts.mjs';
 
 const imageType = /^image\/(png|jpeg|gif|webp)$/;
 const imageLimit = 4 * 1024 * 1024;
-const fontUrl = new URL(alexandria, window.location.origin);
+const fontUrl = new URL(estedad, window.location.origin);
 
 function readerStyle(font: MailFont) {
   const root = getComputedStyle(document.documentElement);
@@ -19,7 +19,7 @@ function readerStyle(font: MailFont) {
   const lineHeight = root.getPropertyValue('--leading-long').trim();
   const leading = /^\d+(\.\d+)?$/.test(lineHeight) ? lineHeight : '1.9';
   const scheme = root.colorScheme === 'dark' ? 'dark' : 'light';
-  return `@font-face{font-family:Alexandria;src:url("${fontUrl.href}") format("truetype");font-weight:100 900;font-display:swap}
+  return `@font-face{font-family:Estedad;src:url("${fontUrl.href}") format("truetype");font-weight:100 900;font-display:swap}
     :root{color-scheme:${scheme};color:${color('--pc-color-text-primary', 'CanvasText')};background:${color('--pc-color-background-surface', 'Canvas')}}
     body{font:${size}/${leading} ${fontStack(font)};margin:0;overflow-wrap:anywhere}pre,div[dir]{white-space:pre-wrap}
     [align=left]{text-align:left}[align=right]{text-align:right}[align=center]{text-align:center}img,table{max-width:100%}img{height:auto}`;

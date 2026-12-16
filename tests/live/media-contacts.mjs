@@ -148,7 +148,7 @@ try {
   await signIn(copy, address(users[0].name), users[0].password);
   const ccIdentity = (await api(copy, '/session')).data;
   assert.equal((await api(copy, '/mail/preferences')).data.signature, '');
-  assert.equal((await api(copy, '/mail/preferences')).data.font, 'alexandria');
+  assert.equal((await api(copy, '/mail/preferences')).data.font, 'estedad');
   assert.equal((await api(copy, '/contacts?list=personal')).data.entries.length, 0);
   assert.ok((await api(copy, '/contacts?list=directory')).data.entries.some((entry) => entry.email === address(users[0].name)));
   assert.equal((await api(copy, '/contacts/directory', { method: 'POST', csrf: ccIdentity.csrf, data: { name: 'Denied', email: address('denied') } })).status, 403);

@@ -4,8 +4,8 @@ section: Foundations
 ---
 | Role | Face | Where |
 |---|---|---|
-| Interface and mail | **Vazirmatn** | Everything people read and type. It has Persian and English in one face, with Persian digits that line up. |
-| Titles | **Alexandria** | Page titles, dialog titles, empty states. As in Chartaab. |
+| Interface and mail | **Estedad** 400 to 600 | Everything people read and type. Persian and English in one family, as in Chartaab. |
+| Titles | **Estedad** 600 and 700 | Page titles, dialog titles, empty states. |
 | Code | the system mono | DNS values, API keys, queue IDs. |
 
 - **Direction follows the text.** Every subject, snippet, sender name and message body sets `dir="auto"` or its own direction. A Persian row in an English list reads right to left inside the row.
@@ -13,10 +13,8 @@ section: Foundations
 - **Sizes:** 12 px for metadata, 13 to 14 px for the interface, 15 px for message text, 21 to 29 px for titles.
 - **No tracking on headings.** The app tracks them at −.05em today, which crowds Persian.
 
-`--pc-font-family-body` now prefers Vazirmatn and falls back to Alexandria. Vazirmatn needs loading in `index.html`, beside Alexandria:
+- **Tabular figures only in a column of numbers.** In running text Estedad's equal-width digits stand too far apart.
 
-```html
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..700&display=swap">
-```
+The app serves the font itself, from `Estedad/Estedad-Variable.ttf`, and asks no other site for it. It is Chartaab's build of Estedad, so don't swap in the copy from Google Fonts: its word space, hyphen and separators differ.
 
-{{asset fonts/vazirmatn}}
+{{asset fonts/estedad}}

@@ -81,7 +81,7 @@ async function checkWeb(origin, authOrigin) {
   const front = await request('/');
   assert.equal(front.status, 200);
   assert.match(front.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/);
-  assert.match(await front.text(), /https:\/\/fonts\.googleapis\.com/);
+  assert.doesNotMatch(await front.text(), /fonts\.(googleapis|gstatic)\.com/);
 }
 
 async function checkLogs(origin) {

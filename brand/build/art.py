@@ -9,7 +9,7 @@ import re
 from contours import contour_svg
 from logo_files import endorsement, symbol, symbol_box, word_shape
 from outline import shape_d
-from pc import RAIL, ROOT, Manifest, n, svg, write
+from pc import CHARTAAB, RAIL, ROOT, Manifest, n, svg, write
 from screens import fonts_css
 
 M = Manifest("art")
@@ -49,7 +49,7 @@ def page(name, inner, w, h, theme="light"):
 
 
 def chartaab(px):
-    s = (ROOT.parent.parent / "Chartaab" / "brand" / "logo" / "chartaab-symbol-plain.svg").read_text(encoding="utf-8")
+    s = (CHARTAAB / "logo" / "chartaab-symbol-plain.svg").read_text(encoding="utf-8")
     return re.sub(r"<title>.*?</title>", "", s).replace("<svg ", f'<svg width="{px}" height="{px}" ', 1)
 
 
@@ -57,14 +57,14 @@ def github():
     social = (f'<div style="position:absolute;inset:0;background:{RAIL}"></div><svg style="position:absolute;inset:0" width="1280" height="640" viewBox="0 0 1280 640">{contour_svg(1280, 640, "#FFFFFF", .11, 1.3)}</svg>'
               f'<div style="position:absolute;left:96px;top:150px;display:flex;flex-direction:column;gap:30px">'
               f'<div style="display:flex;align-items:flex-end;gap:34px">{sym(200, "dark")}<div style="width:520px;margin-bottom:24px">{word("#FFFFFF").replace("<svg ", "<svg class=w width=520 ")}</div></div>'
-              f'<p style="margin:0;color:#E9EAEC;font:500 27px/1.45 Vazirmatn;max-width:36ch">Self-hosted mail for teams: webmail in Persian and English, administration, guided DNS setup and a mail API.</p>'
-              f'<span style="display:flex;gap:10px;align-items:center;color:#C9CBCF;font:500 18px Alexandria">{chartaab(20)}A Chartaab product</span></div>')
+              f'<p style="margin:0;color:#E9EAEC;font:500 27px/1.45 Estedad;max-width:36ch">Self-hosted mail for teams: webmail in Persian and English, administration, guided DNS setup and a mail API.</p>'
+              f'<span style="display:flex;gap:10px;align-items:center;color:#C9CBCF;font:500 18px Estedad">{chartaab(20)}A Chartaab product</span></div>')
     JOBS.append(dict(html=page("github-social", social, 1280, 640), png="github/social-preview.png", sel="#frame", scale=1))
     M.add("github", "github/social-preview.png", "social-preview", "GitHub social preview", "1280 x 640: Settings, Social preview.", ["github"])
     for theme, bg, ink, txt, mode in (("light", "#FFFFFF", "#16171B", "#3A3C44", "color"), ("dark", "#0D1117", "#F1F1F3", "#C9D1D9", "dark")):
         head = (f'<div style="position:absolute;inset:0;background:{bg}"></div><div style="position:absolute;inset:0;display:flex;align-items:center;gap:36px;padding-left:20px">'
                 f'{sym(190, mode)}<div style="width:420px">{word(ink).replace("<svg ", "<svg class=w width=420 ")}</div>'
-                f'<p style="margin:0;font:400 22px/1.5 Vazirmatn;color:{txt};max-width:34ch">Your mail on your own server: webmail in Persian and English, administration and guided DNS setup.</p></div>')
+                f'<p style="margin:0;font:400 22px/1.5 Estedad;color:{txt};max-width:34ch">Your mail on your own server: webmail in Persian and English, administration and guided DNS setup.</p></div>')
         JOBS.append(dict(html=page(f"readme-{theme}", head, 1600, 300, theme), png=f"github/readme-header-{theme}.png", sel="#frame", scale=1))
         M.add("github", f"github/readme-header-{theme}.png", f"readme-{theme}", f"README header, {theme}", "1600 x 300. Use both in a <picture> with prefers-color-scheme.", ["github"])
 

@@ -14,7 +14,8 @@ from pen import n  # noqa: F401
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent
 REPO = ROOT.parent / "repo"
-CHARTAAB = ROOT.parent.parent / "Chartaab" / "brand"
+# Chartaab's own kit, wherever this product's folder sits under Projects
+CHARTAAB = next((p / "Chartaab" / "brand" for p in ROOT.parents if (p / "Chartaab" / "brand").is_dir()), ROOT.parent.parent / "Chartaab" / "brand")
 
 # ---------------------------------------------------------------- colour
 BLAZE = "#FF5B23"        # the painted blaze: Chartaab's orange. Ink on it.
@@ -35,8 +36,7 @@ FAINT = "#B9BBBE"
 # on dark grounds the stones lighten so they still read
 GRANITE_N, GRANITE_N_DARK, SLATE_N, SLATE_N_DARK = "#B4B7BA", "#989CA0", "#7E838B", "#686C73"
 
-DISPLAY = "Alexandria"
-UI = "Vazirmatn"
+DISPLAY = UI = "Estedad"   # Chartaab's one family, for titles, the interface and mail
 NAME = "PostCairn"
 ENDORSE = "A Chartaab product"
 

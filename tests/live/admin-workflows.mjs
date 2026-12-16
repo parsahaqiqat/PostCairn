@@ -79,9 +79,9 @@ async function checkAdminDesign(page) {
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
 try {
   const owner = await browser.newPage({ colorScheme, viewport: { width: 1280, height: 900 } });
-  const loadedFonts = new Set();
+  const thirdPartyFonts = new Set();
   owner.on('response', (response) => {
-    if (response.ok() && new URL(response.url()).hostname === 'fonts.gstatic.com') loadedFonts.add(response.url());
+    if (/^fonts\.(googleapis|gstatic)\.com$/.test(new URL(response.url()).hostname)) thirdPartyFonts.add(response.url());
   });
   await owner.goto(base);
   await signIn(owner, 'owner@' + primary, installationSecret('bootstrap/owner'));
@@ -121,12 +121,11 @@ try {
   await expect.poll(() => records.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
   const fonts = await owner.evaluate(async () => {
     await document.fonts.ready;
-    const remote = await document.fonts.load('400 16px Alexandria', 'Hello، سلام');
-    return { remote: remote.filter((face) => face.status === 'loaded').length,
-      fallback: (await document.fonts.load('400 16px "Alexandria Local"', 'Hello، سلام')).some((face) => face.status === 'loaded') };
+    return (await document.fonts.load('400 16px Estedad', 'Hello، سلام')).some((face) => face.status === 'loaded');
   });
-  assert.ok(fonts.fallback);
-  console.log('Domain creation, DNS mappings and mobile layout verified. CDN font requests succeeded:', loadedFonts.size, 'Loaded Google font faces:', fonts.remote);
+  assert.ok(fonts, 'The bundled Estedad font did not load');
+  assert.equal(thirdPartyFonts.size, 0, 'A page asked another site for a font');
+  console.log('Domain creation, DNS mappings, mobile layout and the bundled font verified.');
   await owner.setViewportSize({ width: 1280, height: 900 });
 
   await owner.getByRole('link', { name: 'Domains', exact: true }).click();

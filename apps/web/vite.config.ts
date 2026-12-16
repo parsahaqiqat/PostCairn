@@ -31,13 +31,13 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       {
-        name: 'alexandria-license',
+        name: 'estedad-license',
         apply: 'build',
         generateBundle() {
-          const license = new URL('../../Alexandria/OFL.txt', import.meta.url);
+          const license = new URL('../../Estedad/OFL.txt', import.meta.url);
           this.emitFile({
             type: 'asset',
-            fileName: 'Alexandria-OFL.txt',
+            fileName: 'Estedad-OFL.txt',
             source: readFileSync(license, 'utf8'),
           });
         },

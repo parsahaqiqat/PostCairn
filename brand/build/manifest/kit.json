@@ -161,20 +161,10 @@
  },
  {
   "collection": "fonts",
-  "file": "fonts-src/Vazirmatn[wght].ttf",
-  "slug": "vazirmatn",
-  "name": "Vazirmatn, variable",
-  "description": "The interface and mail: Persian and English in one face. SIL Open Font License.",
-  "tags": [
-   "font"
-  ]
- },
- {
-  "collection": "fonts",
-  "file": "fonts-src/Alexandria[wght].ttf",
-  "slug": "alexandria",
-  "name": "Alexandria, variable",
-  "description": "Titles, as in Chartaab. SIL Open Font License.",
+  "file": "fonts-src/Estedad[wght].ttf",
+  "slug": "estedad",
+  "name": "Estedad, variable",
+  "description": "Titles, the interface and mail: Persian and English in one family, as in Chartaab. SIL Open Font License.",
   "tags": [
    "font"
   ]

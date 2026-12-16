@@ -27,5 +27,5 @@ Hikers build a cairn from rough stones and paint a blaze on it, so the next pers
 - The pen: PostCairn is drawn with the stroke and corners of Chartaab's letters, and C, a and r are Chartaab's own.
 - The orange, as the blaze.
 - The clipped corner, on Compose and the sign-in button.
-- Alexandria for titles.
+- Estedad, for everything people read.
 - The line **A Chartaab product**.

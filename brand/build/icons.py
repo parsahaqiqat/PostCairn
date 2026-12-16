@@ -140,12 +140,11 @@ def main():
     m.add("icon-files", "icons/icons.json", "names", "icons.json", "Names and labels, by group.", ["icon", "data"])
     groups = "".join(f"<section><h2>{g}</h2><div class='grid'>" + "".join(
         f'<figure><div class="ic">{inline(k)}</div><figcaption><b>{v[0]}</b><code>{k}</code></figcaption></figure>' for k, v in items.items()) + "</div></section>" for g, items in GROUPS)
-    css = (f"body{{margin:0;padding:40px 48px;background:#fff;color:{INK};font:13px Vazirmatn,system-ui}}h1{{font:600 26px Alexandria,system-ui;margin:0 0 4px}}"
-           f"p{{margin:0 0 24px;color:{MUTED}}}h2{{font:600 15px Alexandria,system-ui;margin:24px 0 12px}}.grid{{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}}"
+    css = (f"body{{margin:0;padding:40px 48px;background:#fff;color:{INK};font:13px Estedad,system-ui}}h1{{font:600 26px Estedad,system-ui;margin:0 0 4px}}"
+           f"p{{margin:0 0 24px;color:{MUTED}}}h2{{font:600 15px Estedad,system-ui;margin:24px 0 12px}}.grid{{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}}"
            "figure{margin:0;border:1px solid #E3E3E0;border-radius:10px;padding:14px 8px 10px;text-align:center}.ic{height:44px;display:flex;align-items:center;justify-content:center}"
            f".pc-icon{{width:28px;height:28px}}figcaption{{display:flex;flex-direction:column;gap:2px;margin-top:6px;line-height:1.25}}figcaption b{{font-weight:500}}figcaption code{{font:11px ui-monospace,monospace;color:{MUTED}}}")
-    write("icons/overview.html", f'<!doctype html><meta charset="utf-8"><style>@font-face{{font-family:Alexandria;src:url("../fonts-src/Alexandria[wght].ttf")}}'
-          f'@font-face{{font-family:Vazirmatn;src:url("../fonts-src/Vazirmatn[wght].ttf")}}{css}</style><main><h1>PostCairn icons</h1>'
+    write("icons/overview.html", f'<!doctype html><meta charset="utf-8"><style>@font-face{{font-family:Estedad;src:url("../fonts-src/Estedad[wght].ttf");font-weight:100 900}}{css}</style><main><h1>PostCairn icons</h1>'
           f'<p>{len(ICONS)} icons on a 24 px grid, 2 px round strokes, in Chartaab\'s grammar. One set for the whole app.</p>{groups}</main>')
     m.add("icon-files", "icons/overview.png", "overview", "All icons", f"{len(ICONS)} icons by group.", ["icon", "sheet"])
     m.save()

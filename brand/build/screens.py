@@ -11,7 +11,7 @@ from icons import ICONS
 from logo import stone
 from logo_files import symbol, symbol_box, word_shape
 from outline import shape_d
-from pc import ROOT, n, write
+from pc import CHARTAAB, ROOT, n, write
 
 W, H = 1440, 900
 
@@ -147,7 +147,7 @@ def compose():
             f'<div class="ln"><label>Subject</label><span dir="rtl">پاسخ: برنامه جلسه هفته آینده</span></div>'
             f'<div class="fmt"><span class="seg"><span>Auto</span><span>{ic("ltr", "i sm")}LTR</span><span class="on">{ic("rtl", "i sm")}RTL</span></span>'
             f'<span class="seg"><span>{ic("align-left", "i sm")}</span><span class="on">{ic("align-right", "i sm")}</span></span>'
-            f'<span class="btn line" style="height:36px">{ic("font", "i sm")}Vazirmatn{ic("chevron-down", "i sm")}</span></div>'
+            f'<span class="btn line" style="height:36px">{ic("font", "i sm")}Estedad{ic("chevron-down", "i sm")}</span></div>'
             f'<div class="text" dir="rtl"><p>سلام لیلا،</p><p>ممنون. سه‌شنبه برای من مناسب است. پیشنهاد می‌کنم بخش پشتیبان‌گیری را اول جلسه بگذاریم تا سارا بتواند زودتر برود.</p><p>نیما</p>'
             f'<p class="muted" style="font-size:13.5px;border-top:1px solid var(--pc-color-border-default);padding-top:10px">Nima Ahmadi · Infrastructure<br><span dir="rtl">نیما احمدی · زیرساخت</span></p></div>'
             f'<div class="cf"><span class="btn blaze lg">{ic("send")}Send</span><span class="btn line">Save draft</span><span class="btn icon" title="Attach">{ic("attach")}</span>'
@@ -174,7 +174,7 @@ def settings():
     content = (f'<div class="page-head"><div><div class="crumb">Settings</div><h1>Appearance and writing</h1></div></div><div style="max-width:760px">'
                + row("Theme", "Follows your system unless you choose.", f'<span class="seg"><span>{ic("sun", "i sm")}Light</span><span>{ic("moon", "i sm")}Dark</span><span class="on">{ic("monitor", "i sm")}System</span></span>')
                + row("Writing direction", "New messages start this way. Each message can change it.", '<span class="seg"><span class="on">Auto</span><span>LTR</span><span>RTL</span></span>')
-               + row("Message font", "What recipients see if their mail app has it.", f'<span class="field" style="width:230px;justify-content:space-between">Vazirmatn{ic("chevron-down", "i sm")}</span>')
+               + row("Message font", "What recipients see if their mail app has it.", f'<span class="field" style="width:230px;justify-content:space-between">Estedad{ic("chevron-down", "i sm")}</span>')
                + f'<div style="padding:18px 0"><b style="font-size:15px">Signature</b><p class="help" style="margin:3px 0 10px">Added under new messages and replies.</p>'
                f'<div class="field" style="align-items:flex-start;padding:12px;min-height:96px;flex-direction:column;gap:2px"><span>Nima Ahmadi · Infrastructure</span><span dir="rtl" style="align-self:stretch">نیما احمدی · زیرساخت</span></div></div>'
                f'<div style="display:flex;gap:8px"><span class="btn ink lg">Save changes</span><span class="btn line lg">Cancel</span></div></div>')
@@ -206,7 +206,7 @@ def signin(theme="light"):
 
 
 def chartaab():
-    s = (ROOT.parent.parent / "Chartaab" / "brand" / "logo" / "chartaab-symbol-plain.svg").read_text(encoding="utf-8")
+    s = (CHARTAAB / "logo" / "chartaab-symbol-plain.svg").read_text(encoding="utf-8")
     return re.sub(r"<title>.*?</title>", "", s.split(">", 1)[1].rsplit("</svg>", 1)[0])
 
 
@@ -344,8 +344,7 @@ SCREENS = [inbox("light"), inbox("dark"), compose(), empty_junk(), settings(), s
 
 
 def fonts_css(prefix="../../fonts-src/"):
-    return (f"@font-face{{font-family:Vazirmatn;src:url('{prefix}Vazirmatn[wght].ttf') format('truetype');font-weight:100 900}}"
-            f"@font-face{{font-family:Alexandria;src:url('{prefix}Alexandria[wght].ttf') format('truetype');font-weight:100 900}}")
+    return (f"@font-face{{font-family:Estedad;src:url('{prefix}Estedad[wght].ttf') format('truetype');font-weight:100 900}}")
 
 
 def page_html(s):

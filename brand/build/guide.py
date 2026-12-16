@@ -28,7 +28,7 @@ Hikers build a cairn from rough stones and paint a blaze on it, so the next pers
 - The pen: PostCairn is drawn with the stroke and corners of Chartaab's letters, and C, a and r are Chartaab's own.
 - The orange, as the blaze.
 - The clipped corner, on Compose and the sign-in button.
-- Alexandria for titles.
+- Estedad, for everything people read.
 - The line **A Chartaab product**.
 """),
 ("Logo", "Brand", """
@@ -130,8 +130,8 @@ These tiles are for a phone's home screen and a web app manifest. The app has no
 ("Type", "Foundations", """
 | Role | Face | Where |
 |---|---|---|
-| Interface and mail | **Vazirmatn** | Everything people read and type. It has Persian and English in one face, with Persian digits that line up. |
-| Titles | **Alexandria** | Page titles, dialog titles, empty states. As in Chartaab. |
+| Interface and mail | **Estedad** 400 to 600 | Everything people read and type. Persian and English in one family, as in Chartaab. |
+| Titles | **Estedad** 600 and 700 | Page titles, dialog titles, empty states. |
 | Code | the system mono | DNS values, API keys, queue IDs. |
 
 - **Direction follows the text.** Every subject, snippet, sender name and message body sets `dir="auto"` or its own direction. A Persian row in an English list reads right to left inside the row.
@@ -139,13 +139,11 @@ These tiles are for a phone's home screen and a web app manifest. The app has no
 - **Sizes:** 12 px for metadata, 13 to 14 px for the interface, 15 px for message text, 21 to 29 px for titles.
 - **No tracking on headings.** The app tracks them at −.05em today, which crowds Persian.
 
-`--pc-font-family-body` now prefers Vazirmatn and falls back to Alexandria. Vazirmatn needs loading in `index.html`, beside Alexandria:
+- **Tabular figures only in a column of numbers.** In running text Estedad's equal-width digits stand too far apart.
 
-```html
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..700&display=swap">
-```
+The app serves the font itself, from `Estedad/Estedad-Variable.ttf`, and asks no other site for it. It is Chartaab's build of Estedad, so don't swap in the copy from Google Fonts: its word space, hyphen and separators differ.
 
-{{asset fonts/vazirmatn}}
+{{asset fonts/estedad}}
 """),
 ("Icons", "Foundations", """
 {{asset icon-files/overview}}
@@ -329,19 +327,18 @@ This page covers what's in the repository's `brand-kit` branch, and what's left 
 
 | File | What it does |
 |---|---|
-| `packages/ui/src/chartaab/theme.css` | Every variable app.css reads, with PostCairn's values: stone neutrals, a slate rail, dark elevation the right way round, `--pc-font-family-mono` defined, `--pc-font-family-body` set to Vazirmatn and falling back to Alexandria. |
+| `packages/ui/src/chartaab/theme.css` | Every variable app.css reads, with PostCairn's values: stone neutrals, a slate rail, dark elevation the right way round, `--pc-font-family-mono` defined, `--pc-font-family-body` set to Estedad. |
 | `packages/ui/src/chartaab/metadata.json` | New SHA-256s. `brand` stays `chartaab`, because Vite checks it, and `product` says `postcairn`. |
 | `apps/web/public/brand/symbol.svg`, `favicon.svg`, `icons.svg` | The cairn, the favicon that lightens in dark tabs, and one icon set under the `cb-` ids. |
 
 ## For the code, in order
 
-1. Load Vazirmatn in `index.html`.
-2. Replace the Lucide icons with the sprite: `inbox`, `reply`, `reply-all`, `forward`, `send`, `archive`, `unarchive`, `align-left`, `align-right`, `ltr`, `rtl`.
-3. Change the sign-in page to one step, with the trail-map panel (`brand/art/auth-panel.svg`).
-4. Give settings their own page, out of the Appearance dialog.
-5. Give moves an Undo toast, and type the toasts.
-6. Rebuild the composer: docked, recipient chips, a real title, Enter never sends.
-7. Admin:
+1. Replace the Lucide icons with the sprite: `inbox`, `reply`, `reply-all`, `forward`, `send`, `archive`, `unarchive`, `align-left`, `align-right`, `ltr`, `rtl`.
+2. Change the sign-in page to one step, with the trail-map panel (`brand/art/auth-panel.svg`).
+3. Give settings their own page, out of the Appearance dialog.
+4. Give moves an Undo toast, and type the toasts.
+5. Rebuild the composer: docked, recipient chips, a real title, Enter never sends.
+6. Admin:
    - a Status column and row menus in Mailboxes;
    - readable times in every table;
    - Cancel in every confirm.

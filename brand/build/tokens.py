@@ -10,7 +10,7 @@
 The --pc-* layer is the contract app.css is written against; its names don't change. What changes:
   - stone neutrals and a slate rail; the blaze (Chartaab orange) stays the primary action
   - dark mode elevation is the right way round: canvas darker than surface, dialogs lighter than both
-  - --pc-font-family-body prefers Vazirmatn (Persian and English in one face), falling back to Alexandria
+  - --pc-font-family-body is Estedad, Chartaab's one family for Persian and English
   - --pc-font-family-mono and --pc-font-family-display exist (the app asked for the first and got nothing)
 """
 from __future__ import annotations
@@ -93,8 +93,8 @@ foundations = {
         "night": {"ground": colour("#0F1012"), "raised": colour("#1A1B1E"), "line": colour("#2C2E33"), "text": colour("#F1F1F3"), "muted": colour("#A4A6AD")},
     },
     "font": {
-        "display": {"$type": "fontFamily", "$value": ["Alexandria", "Vazirmatn", "Tahoma", "sans-serif"], "$description": "Titles."},
-        "text": {"$type": "fontFamily", "$value": ["Vazirmatn", "Alexandria", "Tahoma", "sans-serif"], "$description": "The interface and mail, Persian and English in one face."},
+        "display": {"$type": "fontFamily", "$value": ["Estedad", "Tahoma", "sans-serif"], "$description": "Titles."},
+        "text": {"$type": "fontFamily", "$value": ["Estedad", "Tahoma", "sans-serif"], "$description": "The interface and mail, Persian and English in one family."},
         "mono": {"$type": "fontFamily", "$value": ["ui-monospace", "Cascadia Mono", "SF Mono", "Menlo", "Consolas", "monospace"], "$description": "DNS values, API keys, queue IDs."},
         "weight": {"regular": {"$type": "fontWeight", "$value": 400}, "medium": {"$type": "fontWeight", "$value": 500},
                    "semibold": {"$type": "fontWeight", "$value": 600}, "bold": {"$type": "fontWeight", "$value": 700}},

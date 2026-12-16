@@ -1,14 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { changed, MailError } from '../../../packages/jmap/client.mjs';
-import { defaultFont, fontName, fontNames } from '../../../packages/mail-format/fonts.mjs';
+import { defaultFont, fontName } from '../../../packages/mail-format/fonts.mjs';
+import { mailFont } from './mail-font.js';
 import { session } from './auth.js';
 import { ApiError, pool, seal, unseal } from './system.js';
 import { installationScope } from './policy.js';
 import { listTemplates } from './templates.js';
 import { sieve, withSieveLock } from './rules.js';
 
-const input = z.object({ signature: z.string().max(2000).refine((value) => !value.includes('\0')), font: z.enum(fontNames).optional() }).strict();
+const input = z.object({ signature: z.string().max(2000).refine((value) => !value.includes('\0')), font: mailFont.optional() }).strict();
 type Preferences = z.infer<typeof input>;
 const path = '/api/v1/mail/preferences';
 const context = (account: string) => `mail-preferences:${account}`;

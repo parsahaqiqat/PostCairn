@@ -5,8 +5,6 @@ import './app.css';
 import { App } from './App';
 import { LiveApp } from './LiveApp';
 
-const cdnFont = document.querySelector<HTMLLinkElement>('#alexandria-cdn');
-if (cdnFont) cdnFont.rel = 'stylesheet';
 const AuthPortal = lazy(() => import('./AuthPortal'));
 const portal = /^\/(login|device)\/?$/.test(window.location.pathname);
 

@@ -3,7 +3,8 @@ import { Readable } from 'node:stream';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { changed, mail, MailError, submission, type mailClient } from '../../../packages/jmap/client.mjs';
-import { defaultFont, fontNames, fontStack } from '../../../packages/mail-format/fonts.mjs';
+import { defaultFont, fontStack } from '../../../packages/mail-format/fonts.mjs';
+import { mailFont } from './mail-font.js';
 import { attachmentCount, attachmentLimit, attachmentTypes, imageLimit, imageTypes } from '../../../packages/mail-format/attachments.mjs';
 import { session } from './auth.js';
 import { requireVerifiedSender } from './dns.js';
@@ -26,7 +27,7 @@ const messageIds = z.array(z.string().regex(/^[^\s<>\u0000-\u001f\u007f]{1,255}$
 
 const draftSchema = z.object({
   id: id.optional(), to: z.array(recipient).max(50), cc: z.array(recipient).max(50), bcc: z.array(recipient).max(50),
-  subject, body: messageText, direction, alignment, font: z.enum(fontNames).optional(), attachments: z.array(upload).max(attachmentCount).default([]),
+  subject, body: messageText, direction, alignment, font: mailFont.optional(), attachments: z.array(upload).max(attachmentCount).default([]),
   inReplyTo: messageIds.optional(), references: messageIds.optional(),
 }).refine(({ attachments }) => attachments.every((part) => types.has(part.type)
   && (!part.inline || images.has(part.type) && part.size <= imageLimit))
